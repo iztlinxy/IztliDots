@@ -8,22 +8,23 @@ ventanas y usa desenfoque en Windows 11.
 - `config.yaml`: barra y widgets integrados con sus opciones predeterminadas.
 - `layouts/floating.qml`: bordes, esquinas y separación.
 - `themes/yasb.qml`: colores y tipografía; sigue el modo claro/oscuro de Windows.
-- `styles.css` y `css/` pertenecen a la configuración anterior y no se utilizan
-  en la versión QML.
 
 ## Usar esta carpeta
 
-En PowerShell, desde la raíz del repositorio, antes de iniciar YASB:
+En PowerShell, desde la raíz del repositorio, guarda la ruta para tu usuario
+y aplícala también a la sesión actual:
 
 ```powershell
 $env:YASB_CONFIG_HOME = (Resolve-Path .\yasb).Path
+[Environment]::SetEnvironmentVariable('YASB_CONFIG_HOME', $env:YASB_CONFIG_HOME, 'User')
+yasbc stop
 yasbc start
+yasbc --config
 ```
 
-Si YASB ya está abierto, ciérralo primero con `yasbc stop` y ejecuta los comandos
-anteriores. La variable solo se establece para esa sesión de PowerShell.
-Como alternativa, copia `config.yaml`, `layouts/` y `themes/` a
-`%USERPROFILE%\.config\yasb`.
+La variable queda guardada para futuras sesiones. Las terminales ya abiertas
+deben volver a abrirse para heredarla. `yasbc --config` debe mostrar la carpeta
+`yasb` de este repositorio.
 
 Los cambios en YAML y en los QML referenciados se recargan automáticamente.
 Para diagnosticar errores, usa `yasbc log`.
