@@ -18,10 +18,10 @@ bars:
     backdrop: true
     widgets:
       left:
-        - ActiveWindow
+        - IztliWindow
       center:
-        - Clock
+        - IztliClock
       right:
-        - Cpu
-        - Memory
-        - Volume
+        - IztliCpu
+        - IztliMemory
+        - IztliVolume

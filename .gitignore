@@ -1,1 +1,5 @@
 *.log
+# Generated QML editor paths depend on the local YASB installation.
+yasb/.qmlls.ini
+yasb/.qmllint.ini
+yasb/.env
