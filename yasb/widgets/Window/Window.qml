@@ -1,15 +1,13 @@
-import QtQuick
 import Yasb
 import "../../components" as Local
 
 Local.StatusLabel {
     id: root
-
-    // Options for this widget.
-    property bool monitorExclusive: false
+    property bool monitorExclusive: true
     property string emptyText: "Escritorio"
-
-    maximumWidth: Math.min(320, bar.width * 0.28)
+    maximumWidth: Math.min(320, bar.width * 0.25)
+    horizontalPadding: 0
+    textColor: bar.theme.colors.textSecondary
     text: tracker.text
 
     ActiveWindowTracker {
