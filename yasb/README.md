@@ -3,7 +3,7 @@
 Marco azul alrededor de los cuatro bordes de cada monitor, con esquinas
 interiores redondeadas y un lateral izquierdo de 40 px.
 La parte superior e inferior reservan 28 px para dibujar las curvas; su linea
-central visible mide 8 px. El borde derecho mide 28 px.
+central visible mide 8 px. El borde derecho mide 8 px.
 
 Los cuatro bordes componen un solo diseño y comparten `layouts/minimal.qml`.
 Windows necesita una ventana de barra por borde; por eso `config.yaml` contiene
@@ -12,10 +12,24 @@ cuatro entradas. Todos los bordes se ocultan en pantalla completa.
 El lateral izquierdo muestra, de arriba abajo:
 
 - `仙` (inmortal), como emblema.
-- Escritorios de GlazeWM del monitor: clic para cambiar, rueda para navegar.
+- Grupo redondeado con No molestar, microfono y escritorios de GlazeWM.
+- Todas las barras muestran los mismos escritorios de todos los monitores,
+  incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
   completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
-- Abajo, simbolo de apagado que abre el menu de sesion y energia.
+- Abajo, aplicaciones abiertas o fijadas, calendario y reloj apilado, red,
+  Bluetooth, volumen y simbolo de apagado que abre el menu de sesion y energia.
+
+Los escritorios se muestran como puntos: el enfocado usa un circulo con su
+numero; los visibles en otros monitores usan puntos mayores; los vacios quedan
+atenuados. Sus nombres completos aparecen al pasar el raton. Las aplicaciones
+se pueden desplazar con la rueda si exceden el espacio de su grupo.
+
+`components/WorkspaceCatalog.qml` combina el estado global de GlazeWM con los
+nombres de la lista `workspaces` de su YAML. Lee `GLAZEWM_CONFIG_PATH`, la carpeta
+`glazewm` del repositorio o la ubicacion predeterminada, y comprueba cambios cada
+cinco segundos. Admite el formato de lista `- name:` de este repositorio.
+Al elegir un escritorio aun no abierto, lo enfoca por nombre mediante la CLI.
 
 La paleta temporal usa azul intenso para el marco, blanco para los elementos
 del lateral y azules claros para el panel, facilitando distinguir sus limites.
@@ -49,7 +63,10 @@ pantalla se conservan.
 - `layouts/minimal.qml`: unico layout; superficie y curvas interiores del marco.
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
 - `themes/yasb.qml`: paleta azul y esquinas de los paneles.
-- `widgets/Immortal/`, `GlazeWorkspaces/`, `SidebarApp/` y `SidebarPower/`: elementos del lateral izquierdo.
+- `widgets/Immortal/`, `SidebarNavigation/` y `GlazeWorkspaces/`: emblema y navegacion superior.
+- `widgets/SidebarApp/`: aplicacion activa al centro.
+- `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
+- `components/WorkspaceCatalog.qml`: lista completa de escritorios, compartida por la barra y el panel.
 - `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
 - `components/DashboardOverview.qml`: pagina Resumen.
 - `components/DashboardMedia.qml`: pagina Media.

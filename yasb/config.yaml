@@ -39,17 +39,17 @@ bars:
     widgets:
       top:
         - Immortal
-        - GlazeWorkspaces
+        - SidebarNavigation
       center:
         - SidebarApp
       bottom:
-        - SidebarPower
+        - SidebarFooter
 
   frame-right:
     layout: minimal
     screens: ["*"]
     edge: right
-    thickness: 28
+    thickness: 8
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true

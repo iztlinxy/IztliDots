@@ -4,7 +4,7 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    implicitHeight: 156
+    implicitHeight: bar.height < 900 ? 112 : 156
     tooltip: tracker.window.title || tracker.text
     Accessible.role: Accessible.StaticText
     Accessible.name: tracker.text
@@ -36,7 +36,7 @@ Local.BarItem {
     Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 40
-        width: 20; height: 108
+        width: 20; height: root.height - 48
         Text {
             anchors.centerIn: parent
             width: parent.height; height: parent.width

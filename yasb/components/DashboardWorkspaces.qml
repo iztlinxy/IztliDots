@@ -6,10 +6,8 @@ import Yasb
 PanelPage {
     id: root
     VirtualDesktops { id: desktops }
-    GlazewmWorkspaceList {
+    WorkspaceCatalog {
         id: glaze
-        screenName: root.bar.screenName
-        monitorExclusive: true
     }
     ScrollView {
         anchors.fill: parent
@@ -40,7 +38,7 @@ PanelPage {
             Label { text: "GlazeWM"; font.pixelSize: 20; color: root.theme.colors.text }
             Label {
                 width: parent.width
-                text: glaze.connected ? "Espacios de trabajo de este monitor"
+                text: glaze.connected ? "Todos los escritorios de todos los monitores"
                     : "GlazeWM no esta conectado. Los escritorios de Windows siguen disponibles."
                 wrapMode: Text.Wrap
                 color: root.theme.colors.textSecondary
@@ -49,12 +47,13 @@ PanelPage {
                 width: parent.width
                 spacing: 10
                 Repeater {
-                    model: glaze.connected ? glaze.workspaces : []
+                    model: glaze.workspaces
                     delegate: PanelAction {
                         required property var modelData
                         bar: root.bar
                         width: 120
                         height: 56
+                        enabled: glaze.connected
                         text: modelData.displayName || modelData.name
                         primary: modelData.status === "focused_populated" || modelData.status === "focused_empty"
                         onClicked: glaze.activateWorkspace(modelData.name)

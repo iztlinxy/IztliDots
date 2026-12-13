@@ -5,48 +5,49 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    implicitHeight: glaze.connected ? desktops.implicitHeight : 24
-    tooltip: glaze.connected ? "Escritorios de GlazeWM" : "GlazeWM desconectado"
+    implicitHeight: Math.max(18, desktops.implicitHeight)
+    tooltip: glaze.connected ? "Todos los escritorios de todos los monitores" : "GlazeWM desconectado"
 
-    GlazewmWorkspaceList {
+    Local.WorkspaceCatalog {
         id: glaze
-        screenName: root.bar.screenName
-        monitorExclusive: true
     }
     Column {
         id: desktops
         anchors.centerIn: parent
         spacing: 2
-        visible: glaze.connected
         Repeater {
             model: glaze.workspaces
             delegate: Button {
                 id: workspace
                 required property var modelData
-                readonly property bool current: modelData.focused || modelData.displayed
-                width: 26; height: 20
+                readonly property bool current: modelData.focused
+                width: 28; height: 16
+                padding: 0
+                enabled: glaze.connected
                 hoverEnabled: true
                 Accessible.name: "Escritorio " + modelData.name
                 ToolTip.visible: hovered
-                ToolTip.text: modelData.displayName || "Escritorio " + modelData.name
+                ToolTip.text: (modelData.displayName || "Escritorio " + modelData.name)
+                    + (modelData.focused ? " · activo" : modelData.displayed ? " · visible en otro monitor" : "")
                 onClicked: glaze.activateWorkspace(modelData.name)
                 background: Rectangle {
                     anchors.centerIn: parent
-                    width: 22; height: 20; radius: 7
+                    width: workspace.current ? 16 : workspace.modelData.displayed ? 9 : 5
+                    height: width; radius: width / 2
                     color: Qt.alpha(root.bar.theme.colors.textOnAccent,
-                        workspace.current ? 0.28 : workspace.hovered ? 0.14 : 0)
+                        workspace.current ? 1 : workspace.modelData.displayed ? 0.8
+                        : workspace.modelData.windowCount > 0 || workspace.hovered ? 0.65 : 0.22)
                 }
                 contentItem: Text {
-                    text: workspace.modelData.displayName || workspace.modelData.name
+                    text: workspace.current ? workspace.modelData.name : ""
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.family: root.bar.theme.bar.font.family
-                    font.pixelSize: 10
+                    font.pixelSize: 9
                     font.weight: workspace.current ? Font.Bold : Font.Normal
-                    color: root.bar.theme.colors.textOnAccent
-                    opacity: workspace.current || workspace.modelData.windowCount > 0 ? 1 : 0.5
+                    color: root.bar.theme.bar.background
                 }
             }
         }
@@ -55,13 +56,13 @@ Local.BarItem {
         anchors.centerIn: parent
         text: "—"
         color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.5)
-        visible: !glaze.connected
+        visible: !glaze.connected && glaze.workspaces.length === 0
     }
     WheelHandler {
         enabled: glaze.connected
         onWheel: event => {
             if (event.angleDelta.y !== 0) {
-                glaze.switchWorkspace(event.angleDelta.y > 0 ? 1 : -1)
+                glaze.step(event.angleDelta.y > 0 ? -1 : 1)
                 event.accepted = true
             }
         }
