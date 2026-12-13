@@ -38,7 +38,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 3
         width: 64; height: 3; radius: 2
-        color: root.bar.theme.colors.accent
+        color: root.bar.theme.colors.selected
         opacity: trigger.containsMouse || panel.visible ? 1 : 0.45
     }
     MouseArea {

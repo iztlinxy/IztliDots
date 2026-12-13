@@ -7,8 +7,9 @@ Bar {
     color: vertical ? theme.bar.background : "transparent"
     border.width: 0
     radius: 0
-    padding: 0
-    spacing: 0
+    padding: edge === "left" ? 8 : 0
+    spacing: edge === "left" ? 6 : 0
+    centerSlot.stretch: false
 
     function publishWidth() {
         Shared.FrameState.setWidth(screenName, edge, width)

@@ -36,7 +36,14 @@ bars:
     always_on_top: true
     hide_on_fullscreen: true
     backdrop: false
-    widgets: {}
+    widgets:
+      top:
+        - Immortal
+        - GlazeWorkspaces
+      center:
+        - SidebarApp
+      bottom:
+        - SidebarPower
 
   frame-right:
     layout: minimal

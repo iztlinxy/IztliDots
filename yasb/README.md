@@ -1,13 +1,24 @@
 # Marco de escritorio para YASB 3.0
 
-Marco negro alrededor de los cuatro bordes de cada monitor, con esquinas
-interiores redondeadas y un lateral izquierdo de 40 px sin widgets.
+Marco azul alrededor de los cuatro bordes de cada monitor, con esquinas
+interiores redondeadas y un lateral izquierdo de 40 px.
 La parte superior e inferior reservan 28 px para dibujar las curvas; su linea
 central visible mide 8 px. El borde derecho mide 28 px.
 
 Los cuatro bordes componen un solo diseño y comparten `layouts/minimal.qml`.
 Windows necesita una ventana de barra por borde; por eso `config.yaml` contiene
 cuatro entradas. Todos los bordes se ocultan en pantalla completa.
+
+El lateral izquierdo muestra, de arriba abajo:
+
+- `仙` (inmortal), como emblema.
+- Escritorios de GlazeWM del monitor: clic para cambiar, rueda para navegar.
+- En el centro, icono y nombre vertical de la aplicacion activa; el titulo
+  completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
+- Abajo, simbolo de apagado que abre el menu de sesion y energia.
+
+La paleta temporal usa azul intenso para el marco, blanco para los elementos
+del lateral y azules claros para el panel, facilitando distinguir sus limites.
 
 ## Abrir el panel
 
@@ -37,7 +48,8 @@ pantalla se conservan.
 - `config.yaml`: los cuatro bordes, grosores, monitores y ocultacion en pantalla completa.
 - `layouts/minimal.qml`: unico layout; superficie y curvas interiores del marco.
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
-- `themes/yasb.qml`: paleta clara, acentos marrones y esquinas de los paneles.
+- `themes/yasb.qml`: paleta azul y esquinas de los paneles.
+- `widgets/Immortal/`, `GlazeWorkspaces/`, `SidebarApp/` y `SidebarPower/`: elementos del lateral izquierdo.
 - `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
 - `components/DashboardOverview.qml`: pagina Resumen.
 - `components/DashboardMedia.qml`: pagina Media.
@@ -46,7 +58,8 @@ pantalla se conservan.
 - `components/PanelAction.qml`, `PanelPage.qml` y `StatCard.qml`: piezas compartidas.
 
 Las carpetas de los widgets anteriores se conservan para reutilizar sus
-controles dentro de Resumen; no se muestran en los bordes del marco.
+controles dentro de Resumen. Los widgets del lateral se declaran por separado
+en `frame-left`, dentro de `config.yaml`.
 Para elegir la carpeta de fondos, edita `settings.folders` en
 `widgets/Wallpapers/Wallpapers.qml`; por defecto usa Imagenes de Windows.
 
