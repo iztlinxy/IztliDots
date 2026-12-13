@@ -7,8 +7,8 @@ bars:
     layout: minimal
     screens:
       - "*"
-    edge: top
-    thickness: 30
+    edge: left
+    thickness: 48
     margin:
       top: 0
       left: 0
@@ -18,10 +18,10 @@ bars:
     always_on_top: true
     backdrop: false
     widgets:
-      left:
+      top:
         - Workspaces
         - Window
       center:
         - Clock
-      right:
+      bottom:
         - Volume

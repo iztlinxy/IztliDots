@@ -1,7 +1,9 @@
+import QtQuick
 import Yasb.Widgets as Builtin
 
 Builtin.Clock {
     settings.locale: "es_MX"
-    settings.format: "HH:mm"
-    settings.alternateFormat: "ddd d MMM yyyy  HH:mm"
+    horizontalAlignment: Text.AlignHCenter
+    settings.format: "HH\nmm"
+    settings.alternateFormat: "dd\nMMM"
 }

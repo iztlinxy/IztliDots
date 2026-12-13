@@ -6,16 +6,16 @@ import Yasb.Bar
 Item {
     id: root
     required property BarBase bar
-    // Show a short row of Windows desktops around the active one.
+    // Keep up to four Windows desktops in a compact vertical list.
     property int maximumVisible: 4
     readonly property int first: Math.max(0, Math.min(desktops.current - 2,
         desktops.desktops.length - maximumVisible))
-    implicitWidth: row.implicitWidth
-    implicitHeight: 24
+    implicitWidth: 24
+    implicitHeight: column.implicitHeight
 
     VirtualDesktops { id: desktops }
-    Row {
-        id: row
+    Column {
+        id: column
         anchors.centerIn: parent
         spacing: 2
         Repeater {

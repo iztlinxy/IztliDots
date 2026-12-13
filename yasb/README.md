@@ -1,12 +1,13 @@
 # YASB 3.0 Preview
 
-Barra mínima horizontal de 30 px en el borde superior de todos los monitores.
+Barra mínima vertical de 48 px en el borde izquierdo de todos los monitores.
 Fondo oscuro opaco, texto gris, sin desenfoque, bordes ni animaciones decorativas.
 Reserva espacio para que las ventanas no cubran la barra.
 
-- Izquierda: escritorios virtuales de Windows y título de la ventana del monitor.
-- Centro: hora en formato de 24 horas.
-- Derecha: volumen y acceso a los controles de sonido.
+- Arriba: escritorios virtuales de Windows e icono de la ventana del monitor;
+  el título aparece al pasar el ratón.
+- Centro: hora y minutos apilados en formato de 24 horas.
+- Abajo: icono de volumen y acceso a los controles de sonido.
 
 ## Usar esta carpeta
 
@@ -22,12 +23,12 @@ yasbc --config
 
 ## Ajustes
 
-- `config.yaml`: posición, altura, monitores y widgets activos.
-- `layouts/minimal.qml`: separación y forma de la barra.
+- `config.yaml`: posición, ancho, monitores y widgets activos. Define una sola barra.
+- `layouts/minimal.qml`: único layout; separación y forma de la barra.
 - `themes/yasb.qml`: colores neutros y fuente Segoe UI de 12 px.
 - `widgets/Workspaces/Workspaces.qml`: hasta cuatro escritorios alrededor del activo;
   clic para cambiar y rueda para navegar. Son los escritorios de Windows.
-- `widgets/Window/Window.qml`: título como texto, limitado al monitor correspondiente.
+- `widgets/Window/Window.qml`: icono con el título al pasar el ratón, limitado al monitor correspondiente.
 - `widgets/Clock/Clock.qml`: reloj integrado de YASB; clic abre el calendario.
 - `widgets/Volume/Volume.qml`: volumen integrado de YASB; clic abre controles,
   rueda ajusta el volumen.
