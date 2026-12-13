@@ -1,27 +1,50 @@
-# YASB 3.0 Preview: https://docs.yasb.dev/preview/configuration
+# A single desktop frame, made of four edge windows sharing one layout.
 update_check: true
 theme: yasb
 
 bars:
-  primary-bar:
+  frame-top:
     layout: minimal
-    screens:
-      - "*"
-    edge: left
-    thickness: 48
-    margin:
-      top: 0
-      left: 0
-      right: 0
-      bottom: 0
+    screens: ["*"]
+    edge: top
+    thickness: 28
     reserve_space: true
     always_on_top: true
+    hide_on_fullscreen: true
     backdrop: false
     widgets:
-      top:
-        - Workspaces
-        - Window
       center:
-        - Clock
-      bottom:
-        - Volume
+        - Dashboard
+
+  frame-bottom:
+    layout: minimal
+    screens: ["*"]
+    edge: bottom
+    thickness: 28
+    reserve_space: true
+    always_on_top: true
+    hide_on_fullscreen: true
+    backdrop: false
+    widgets: {}
+
+  frame-left:
+    layout: minimal
+    screens: ["*"]
+    edge: left
+    thickness: 40
+    reserve_space: true
+    always_on_top: true
+    hide_on_fullscreen: true
+    backdrop: false
+    widgets: {}
+
+  frame-right:
+    layout: minimal
+    screens: ["*"]
+    edge: right
+    thickness: 28
+    reserve_space: true
+    always_on_top: true
+    hide_on_fullscreen: true
+    backdrop: false
+    widgets: {}
