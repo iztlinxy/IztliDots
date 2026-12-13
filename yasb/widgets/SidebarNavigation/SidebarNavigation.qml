@@ -1,12 +1,12 @@
 import QtQuick
 import Yasb
+import Yasb.Widgets as Builtin
 import "../../components" as Local
 import "../GlazeWorkspaces" as Workspaces
 
 Local.BarItem {
     id: root
     implicitHeight: controls.implicitHeight + 12
-    DoNotDisturb { id: dnd }
     AudioInput { id: microphone }
     Rectangle {
         anchors.centerIn: parent
@@ -18,13 +18,17 @@ Local.BarItem {
         id: controls
         anchors.centerIn: parent
         spacing: 4
-        Local.SidebarButton {
+        Builtin.QuickLaunch {
             bar: root.bar
-            glyph: "\ue708"
-            tooltip: dnd.active ? "Desactivar No molestar" : "Activar No molestar"
-            enabled: dnd.available
-            onClicked: dnd.toggle("priority")
-            opacity: dnd.active ? 1 : 0.65
+            width: 28
+            height: 22
+            settings.iconSize: 15
+            settings.textColor: root.bar.theme.colors.textOnAccent
+            settings.placeholder: "Buscar aplicaciones..."
+            settings.apps.enabled: true
+            settings.fileSearch.enabled: false
+            settings.githubNotifications.enabled: false
+            settings.calculator.enabled: true
         }
         Local.SidebarButton {
             bar: root.bar
