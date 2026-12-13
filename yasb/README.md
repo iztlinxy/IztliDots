@@ -1,48 +1,70 @@
-# YASB 3.0 Preview
+# Marco de escritorio para YASB 3.0
 
-Barra mínima vertical de 48 px en el borde izquierdo de todos los monitores.
-Fondo oscuro opaco, texto gris, sin desenfoque, bordes ni animaciones decorativas.
-Reserva espacio para que las ventanas no cubran la barra.
+Marco negro alrededor de los cuatro bordes de cada monitor, con esquinas
+interiores redondeadas y un lateral izquierdo de 40 px sin widgets.
+La parte superior e inferior reservan 28 px para dibujar las curvas; su linea
+central visible mide 8 px. El borde derecho mide 28 px.
 
-- Arriba: escritorios virtuales de Windows e icono de la ventana del monitor;
-  el título aparece al pasar el ratón.
-- Centro: hora y minutos apilados en formato de 24 horas.
-- Abajo: icono de volumen y acceso a los controles de sonido.
+Los cuatro bordes componen un solo diseño y comparten `layouts/minimal.qml`.
+Windows necesita una ventana de barra por borde; por eso `config.yaml` contiene
+cuatro entradas. Todos los bordes se ocultan en pantalla completa.
+
+## Abrir el panel
+
+Pasa el raton por la marca situada en el centro superior de la pantalla.
+Tras 180 ms se abre un panel claro con cuatro pestañas:
+
+- **Resumen:** reloj, fecha, accesos a aplicaciones, busqueda, notificaciones,
+  fondos, centro de control, sonido y bandeja del sistema.
+- **Media:** caratula, espectro circular del audio, titulo, artista, controles,
+  posicion y selector de reproductor.
+- **Rendimiento:** CPU, RAM y grafica de actividad del procesador.
+- **Escritorios:** escritorios de Windows y espacios de GlazeWM si esta conectado.
+
+El panel permanece abierto mientras el raton esta en el activador o dentro del
+panel. Se cierra 450 ms despues de salir, al pulsar Escape o con el boton de
+cerrar. Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
+El panel se cierra cuando su borde superior se oculta en pantalla completa.
+
+Los controles de reproduccion y posicion dependen de lo que la aplicacion
+publique mediante Windows. El brillo solo funciona con monitores compatibles.
+El visualizador usa el audio de salida del sistema, no el microfono, y solo se
+activa mientras la pestaña Media esta abierta. El escritorio y el fondo de
+pantalla se conservan.
+
+## Configuracion
+
+- `config.yaml`: los cuatro bordes, grosores, monitores y ocultacion en pantalla completa.
+- `layouts/minimal.qml`: unico layout; superficie y curvas interiores del marco.
+- `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
+- `themes/yasb.qml`: paleta clara, acentos marrones y esquinas de los paneles.
+- `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
+- `components/DashboardOverview.qml`: pagina Resumen.
+- `components/DashboardMedia.qml`: pagina Media.
+- `components/DashboardPerformance.qml`: pagina Rendimiento.
+- `components/DashboardWorkspaces.qml`: pagina Escritorios.
+- `components/PanelAction.qml`, `PanelPage.qml` y `StatCard.qml`: piezas compartidas.
+
+Las carpetas de los widgets anteriores se conservan para reutilizar sus
+controles dentro de Resumen; no se muestran en los bordes del marco.
+Para elegir la carpeta de fondos, edita `settings.folders` en
+`widgets/Wallpapers/Wallpapers.qml`; por defecto usa Imagenes de Windows.
 
 ## Usar esta carpeta
 
-Desde la raíz del repositorio en PowerShell:
+Desde la raiz del repositorio en PowerShell:
 
 ```powershell
-$env:YASB_CONFIG_HOME = (Resolve-Path .\yasb).Path
-[Environment]::SetEnvironmentVariable('YASB_CONFIG_HOME', $env:YASB_CONFIG_HOME, 'User')
+.\Scripts\Set-DotfilesEnvironment.ps1
+
 yasbc stop
 yasbc start
 yasbc --config
 ```
 
-## Ajustes
+YASB recarga `config.yaml` automaticamente. Despues de editar componentes
+compartidos, ejecuta `yasbc reload`. Para consultar errores usa `yasbc log`.
+Para generar las rutas locales del editor QML ejecuta `yasbc write-qml-ini`.
 
-- `config.yaml`: posición, ancho, monitores y widgets activos. Define una sola barra.
-- `layouts/minimal.qml`: único layout; separación y forma de la barra.
-- `themes/yasb.qml`: colores neutros y fuente Segoe UI de 12 px.
-- `widgets/Workspaces/Workspaces.qml`: hasta cuatro escritorios alrededor del activo;
-  clic para cambiar y rueda para navegar. Son los escritorios de Windows.
-- `widgets/Window/Window.qml`: icono con el título al pasar el ratón, limitado al monitor correspondiente.
-- `widgets/Clock/Clock.qml`: reloj integrado de YASB; clic abre el calendario.
-- `widgets/Volume/Volume.qml`: volumen integrado de YASB; clic abre controles,
-  rueda ajusta el volumen.
-
-El reloj y el volumen usan `Yasb.Widgets`, incluido en la instalación de YASB.
-Los otros widgets y componentes del repositorio quedan disponibles, pero no están activos.
-
-YASB recarga la configuración automáticamente. Para recargar también componentes
-compartidos, ejecuta `yasbc reload`. Usa `yasbc log` para consultar errores de carga.
-
-Para generar las rutas locales del editor QML:
-
-```powershell
-yasbc write-qml-ini
-```
-
-Referencia: [documentación de YASB 3.0](https://docs.yasb.dev/preview/getting-started).
+Referencias: [layouts](https://docs.yasb.dev/preview/layouts) y
+[servicios multimedia](https://docs.yasb.dev/preview/services/service-media).
