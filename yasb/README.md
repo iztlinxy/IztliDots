@@ -11,7 +11,8 @@ cuatro entradas. Todos los bordes se ocultan en pantalla completa.
 
 El lateral izquierdo muestra, de arriba abajo:
 
-- Quick Launch para buscar aplicaciones, con calculadora mediante el prefijo `=`.
+- `仙` (inmortal) abre Quick Launch, sin texto al pasar el raton. Permite buscar
+  aplicaciones y usar la calculadora mediante el prefijo `=`.
 - Grupo redondeado con microfono y escritorios de GlazeWM.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
