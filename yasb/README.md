@@ -52,8 +52,8 @@ al marco inferior. La lista aparece arriba y el campo de busqueda abajo.
 El atajo sustituye al anterior `wm-cycle-focus` de GlazeWM. Escape, la cruz o
 un clic fuera cierran el lanzador; las flechas y Enter permiten elegir.
 
-Al abrir muestra la opcion de fondos. Busca aplicaciones por nombre o escribe
-`=` seguido de una operacion.
+Al abrir muestra las aplicaciones instaladas en orden alfabetico. Busca una
+aplicacion por nombre o escribe `=` seguido de una operacion.
 Con `>wallpapers` aparece la opcion **Wallpapers**: Enter abre las miniaturas.
 Puedes filtrar los fondos por nombre y aplicar uno con clic o Enter.
 Usa Imagenes de Windows, incluyendo subcarpetas como `wallpapers`.

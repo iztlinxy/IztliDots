@@ -13,7 +13,9 @@ Item {
     // Empty uses Windows Pictures, including its wallpapers subfolder.
     property var wallpaperFolders: []
     readonly property string query: field.text.trim()
-    readonly property bool commandMode: !wallpaperMode && (query === "" || query.startsWith(">"))
+    readonly property bool commandMode: !wallpaperMode && query.startsWith(">")
+    readonly property bool homeMode: !wallpaperMode && query === ""
+    readonly property var homeApps: installedApps.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
     readonly property var commands: {
         const term = query.slice(1).trim().toLowerCase()
         return "wallpapers".includes(term) || "fondos".includes(term)
@@ -21,7 +23,8 @@ Item {
     }
     readonly property var images: library.images.filter(item =>
         item.name.toLowerCase().includes(query.toLowerCase()))
-    readonly property var activeList: wallpaperMode ? wallpaperResults : commandMode ? commandResults : appResults
+    readonly property var activeList: wallpaperMode ? wallpaperResults : commandMode ? commandResults
+        : homeMode ? installedResults : appResults
     implicitWidth: 0
     implicitHeight: 0
 
@@ -42,7 +45,7 @@ Item {
     }
     function refreshQuery() {
         errorMessage = ""
-        if (!wallpaperMode && !commandMode) {
+        if (!wallpaperMode && !commandMode && !homeMode) {
             const text = query.startsWith("=") ? "= " + query.slice(1).trim() : query
             search.search(text)
         }
@@ -77,8 +80,10 @@ Item {
         if (index < 0 || index >= activeList.count) return
         if (wallpaperMode) chooseWallpaper(images[index].path)
         else if (commandMode) openWallpapers()
+        else if (homeMode) { installedApps.launch(homeApps[index].id); panel.close() }
         else search.execute(index)
     }
+    LaunchpadApps { id: installedApps }
     QuickLaunchSearch {
         id: search
         maxResults: 40
@@ -152,7 +157,7 @@ Item {
                 StackLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    currentIndex: root.wallpaperMode ? 2 : root.commandMode ? 1 : 0
+                    currentIndex: root.wallpaperMode ? 2 : root.commandMode ? 1 : root.homeMode ? 3 : 0
                     ListView {
                         id: appResults
                         clip: true
@@ -178,7 +183,7 @@ Item {
                             function onModelReset() {
                                 appResults.currentIndex = 0
                                 Qt.callLater(function() {
-                                    if (!root.commandMode && !root.wallpaperMode && appResults.currentItem && !appResults.currentItem.enabled)
+                                    if (!root.commandMode && !root.wallpaperMode && !root.homeMode && appResults.currentItem && !appResults.currentItem.enabled)
                                         root.moveSelection(1)
                                 })
                             }
@@ -222,6 +227,23 @@ Item {
                             onClicked: root.chooseWallpaper(modelData.path)
                         }
                     }
+                    ListView {
+                        id: installedResults
+                        clip: true
+                        model: root.homeApps
+                        spacing: 2
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.vertical: ScrollBar {}
+                        delegate: LauncherResult {
+                            required property var modelData
+                            bar: root.bar
+                            title: modelData.name
+                            description: "Abrir aplicacion"
+                            imageSource: (modelData.icon || "").replace(/\/\d+$/, "/" + installedApps.iconRevision)
+                            selected: ListView.isCurrentItem
+                            onClicked: { installedApps.launch(modelData.id); panel.close() }
+                        }
+                    }
                 }
                 Label {
                     Layout.fillWidth: true
@@ -229,6 +251,7 @@ Item {
                     text: root.errorMessage || (root.wallpaperMode
                         ? library.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Agrega imagenes a la carpeta de fondos." : ""
                         : root.commandMode && !commandResults.count ? "Comando no encontrado. Escribe >wallpapers."
+                        : root.homeMode ? installedApps.loading ? "Cargando aplicaciones..." : !installedResults.count ? "No se encontraron aplicaciones instaladas." : ""
                         : !root.commandMode && !appResults.count ? search.loading ? "Buscando..." : "Sin resultados" : "")
                     wrapMode: Text.Wrap
                     font.pixelSize: 12
