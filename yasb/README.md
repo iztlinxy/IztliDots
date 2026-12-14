@@ -45,6 +45,24 @@ del lateral y azules claros para el panel, facilitando distinguir sus limites.
 
 ## Abrir el panel
 
+### Quick Launch en el borde inferior
+
+Pulsa `仙` o **Alt + Espacio** para abrir el lanzador centrado y unido visualmente
+al marco inferior. La lista aparece arriba y el campo de busqueda abajo.
+El atajo sustituye al anterior `wm-cycle-focus` de GlazeWM. Escape, la cruz o
+un clic fuera cierran el lanzador; las flechas y Enter permiten elegir.
+
+Al abrir muestra la opcion de fondos. Busca aplicaciones por nombre o escribe
+`=` seguido de una operacion.
+Con `>wallpapers` aparece la opcion **Wallpapers**: Enter abre las miniaturas.
+Puedes filtrar los fondos por nombre y aplicar uno con clic o Enter.
+Usa Imagenes de Windows, incluyendo subcarpetas como `wallpapers`.
+La lista `wallpaperFolders` en `components/BottomLauncher.qml` permite elegir
+otras carpetas. No se cambian colores ni se ejecutan las acciones de sistema
+mostradas en la imagen de referencia.
+
+### Panel superior
+
 Pasa el raton por la marca situada en el centro superior de la pantalla.
 Tras 180 ms se abre un panel claro con cuatro pestañas:
 
@@ -76,6 +94,7 @@ pantalla se conservan.
 - `widgets/SidebarApp/`: aplicacion activa al centro.
 - `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
 - `components/WorkspaceCatalog.qml`: lista completa de escritorios, compartida por la barra y el panel.
+- `components/BottomLauncher.qml` y `LauncherResult.qml`: lanzador inferior y selector de fondos.
 - `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
 - `components/DashboardOverview.qml`: pagina Resumen.
 - `components/DashboardMedia.qml`: pagina Media.
@@ -105,5 +124,6 @@ YASB recarga `config.yaml` automaticamente. Despues de editar componentes
 compartidos, ejecuta `yasbc reload`. Para consultar errores usa `yasbc log`.
 Para generar las rutas locales del editor QML ejecuta `yasbc write-qml-ini`.
 
-Referencias: [layouts](https://docs.yasb.dev/preview/layouts) y
+Referencias: [layouts](https://docs.yasb.dev/preview/layouts),
+[busqueda de Quick Launch](https://docs.yasb.dev/preview/services/service-quicklaunch) y
 [servicios multimedia](https://docs.yasb.dev/preview/services/service-media).
