@@ -11,7 +11,7 @@ Local.BarItem {
     readonly property color iconColor: bar.theme.colors.text
     readonly property color activeIconColor: bar.theme.colors.textOnAccent
     readonly property color emptyColor: bar.theme.colors.textDisabled
-    implicitWidth: 32
+    implicitWidth: 28
     implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 16), Math.max(100, Math.floor(bar.height * 0.36)))
 
     function revealFocused() {
@@ -32,13 +32,16 @@ Local.BarItem {
         onWorkspacesChanged: Qt.callLater(root.revealFocused)
     }
     Rectangle {
-        anchors.fill: parent
+        id: capsule
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(28, parent.width)
+        height: parent.height
         radius: width / 2
         color: root.capsuleColor
     }
     Flickable {
         id: viewport
-        anchors.fill: parent
+        anchors.fill: capsule
         anchors.topMargin: 8
         anchors.bottomMargin: 8
         anchors.leftMargin: 3
@@ -66,7 +69,7 @@ Local.BarItem {
                         : hovered ? root.bar.theme.colors.hover : root.capsuleColor
                     width: viewport.width
                     height: contents.implicitHeight + 16
-                    leftPadding: 2; rightPadding: 2
+                    leftPadding: 3; rightPadding: 3
                     topPadding: 8; bottomPadding: 8
                     enabled: glaze.connected
                     hoverEnabled: true
@@ -89,7 +92,7 @@ Local.BarItem {
                         Canvas {
                             id: pacman
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 18; height: 18
+                            width: 14; height: 14
                             visible: workspace.current || workspace.populated
                             readonly property color ink: workspace.foreground
                             readonly property color eye: workspace.surface
@@ -98,6 +101,7 @@ Local.BarItem {
                             onPaint: {
                                 const ctx = getContext("2d")
                                 ctx.reset()
+                                ctx.scale(width / 18, height / 18)
                                 ctx.fillStyle = ink
                                 ctx.beginPath()
                                 ctx.moveTo(9, 9)
@@ -112,7 +116,7 @@ Local.BarItem {
                         }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 6; height: 6; radius: 3
+                            width: 4; height: 4; radius: 2
                             visible: !pacman.visible
                             color: root.emptyColor
                         }
@@ -125,12 +129,12 @@ Local.BarItem {
                                 delegate: Item {
                                     required property var modelData
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 20; height: 20
+                                    width: 16; height: 16
                                     Accessible.name: modelData.title || "Aplicacion"
                                     ControlsImpl.IconImage {
                                         id: appIcon
                                         anchors.fill: parent
-                                        sourceSize: Qt.size(40, 40)
+                                        sourceSize: Qt.size(32, 32)
                                         source: parent.modelData.source
                                         fillMode: Image.PreserveAspectFit
                                         color: workspace.foreground
@@ -140,7 +144,7 @@ Local.BarItem {
                                         visible: appIcon.status !== Image.Ready
                                         text: "\ue7f4"
                                         font.family: root.bar.theme.bar.iconFont.family
-                                        font.pixelSize: 20
+                                        font.pixelSize: 16
                                         color: workspace.foreground
                                     }
                                 }

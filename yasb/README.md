@@ -12,7 +12,7 @@ cuatro entradas. Todos los bordes se ocultan en pantalla completa.
 El lateral izquierdo muestra, de arriba abajo:
 
 - `仙` (inmortal) abre Quick Launch, sin texto al pasar el raton. Permite buscar
-  aplicaciones y usar la calculadora mediante el prefijo `=`.
+  aplicaciones y usar la calculadora mediante el prefijo `=`. Su icono mide 22 px.
 - Capsula ovalada para los escritorios de GlazeWM, debajo de Quick Launch.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
@@ -22,6 +22,8 @@ El lateral izquierdo muestra, de arriba abajo:
   Bluetooth, volumen y simbolo de apagado que abre el menu de sesion y energia.
 
 Los escritorios comparten una capsula que usa el color `card` del tema global.
+Mide 28 px de ancho y queda centrada en el lateral de 40 px, con 6 px de margen
+a cada lado. Los Pac-Man miden 14 px y los iconos de aplicaciones 16 px.
 Los ocupados muestran un Pac-Man con el color `text` y los vacios un punto
 `textDisabled`; el enfocado usa `accent` con Pac-Man e iconos `textOnAccent`.
 Debajo de cada Pac-Man aparecen los iconos de sus aplicaciones en una sola

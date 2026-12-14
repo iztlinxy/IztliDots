@@ -9,7 +9,7 @@ Local.BarItem {
         bar: root.bar
         anchors.centerIn: parent
         settings.icon: "仙"
-        settings.iconSize: 26
+        settings.iconSize: 22
         settings.iconFont.family: "Microsoft YaHei"
         settings.iconFont.weight: Font.DemiBold
         settings.textColor: root.bar.vertical ? root.bar.theme.colors.textOnAccent : root.bar.theme.colors.textSecondary
