@@ -38,7 +38,7 @@ bars:
     backdrop: false
     widgets:
       top:
-        - Immortal
+        - QuickLaunch
         - SidebarNavigation
       center:
         - SidebarApp

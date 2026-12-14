@@ -1,6 +1,5 @@
 import QtQuick
 import Yasb
-import Yasb.Widgets as Builtin
 import "../../components" as Local
 import "../GlazeWorkspaces" as Workspaces
 
@@ -18,18 +17,6 @@ Local.BarItem {
         id: controls
         anchors.centerIn: parent
         spacing: 4
-        Builtin.QuickLaunch {
-            bar: root.bar
-            width: 28
-            height: 22
-            settings.iconSize: 15
-            settings.textColor: root.bar.theme.colors.textOnAccent
-            settings.placeholder: "Buscar aplicaciones..."
-            settings.apps.enabled: true
-            settings.fileSearch.enabled: false
-            settings.githubNotifications.enabled: false
-            settings.calculator.enabled: true
-        }
         Local.SidebarButton {
             bar: root.bar
             glyph: microphone.muted ? "\uf781" : "\ue720"

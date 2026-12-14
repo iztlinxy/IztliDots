@@ -11,8 +11,8 @@ cuatro entradas. Todos los bordes se ocultan en pantalla completa.
 
 El lateral izquierdo muestra, de arriba abajo:
 
-- `仙` (inmortal), como emblema.
-- Grupo redondeado con No molestar, microfono y escritorios de GlazeWM.
+- Quick Launch para buscar aplicaciones, con calculadora mediante el prefijo `=`.
+- Grupo redondeado con microfono y escritorios de GlazeWM.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
@@ -63,7 +63,7 @@ pantalla se conservan.
 - `layouts/minimal.qml`: unico layout; superficie y curvas interiores del marco.
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
 - `themes/yasb.qml`: paleta azul y esquinas de los paneles.
-- `widgets/Immortal/`, `SidebarNavigation/` y `GlazeWorkspaces/`: emblema y navegacion superior.
+- `widgets/QuickLaunch/`, `SidebarNavigation/` y `GlazeWorkspaces/`: buscador y navegacion superior.
 - `widgets/SidebarApp/`: aplicacion activa al centro.
 - `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
 - `components/WorkspaceCatalog.qml`: lista completa de escritorios, compartida por la barra y el panel.
