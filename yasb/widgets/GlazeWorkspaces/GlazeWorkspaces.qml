@@ -1,11 +1,18 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl as ControlsImpl
 import Yasb
 import "../../components" as Local
 
 Local.BarItem {
     id: root
-    implicitHeight: Math.min(Math.max(18, desktops.implicitHeight), Math.max(100, Math.floor(bar.height * 0.36)))
+    readonly property color capsuleColor: "#F8E8E5"
+    readonly property color activeColor: "#A6604E"
+    readonly property color iconColor: "#3E2F2A"
+    readonly property color activeIconColor: "#FFFAF5"
+    readonly property color emptyColor: "#CBBEB7"
+    implicitWidth: 32
+    implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 16), Math.max(100, Math.floor(bar.height * 0.36)))
 
     function revealFocused() {
         const index = glaze.workspaces.findIndex(item => item.focused)
@@ -24,9 +31,18 @@ Local.BarItem {
         showAppIcons: true
         onWorkspacesChanged: Qt.callLater(root.revealFocused)
     }
+    Rectangle {
+        anchors.fill: parent
+        radius: width / 2
+        color: root.capsuleColor
+    }
     Flickable {
         id: viewport
         anchors.fill: parent
+        anchors.topMargin: 8
+        anchors.bottomMargin: 8
+        anchors.leftMargin: 3
+        anchors.rightMargin: 3
         contentWidth: width
         contentHeight: desktops.implicitHeight
         flickableDirection: Flickable.VerticalFlick
@@ -35,7 +51,7 @@ Local.BarItem {
         Column {
             id: desktops
             width: viewport.width
-            spacing: 4
+            spacing: 8
             Repeater {
                 id: workspaceButtons
                 model: glaze.workspaces
@@ -44,10 +60,12 @@ Local.BarItem {
                     required property var modelData
                     readonly property bool current: modelData.focused
                     readonly property var appIcons: modelData.icons || []
-                    width: 28
-                    height: contents.implicitHeight + 6
-                    leftPadding: 1; rightPadding: 1
-                    topPadding: 3; bottomPadding: 3
+                    readonly property bool populated: modelData.windowCount > 0
+                    readonly property color foreground: current ? root.activeIconColor : root.iconColor
+                    width: viewport.width
+                    height: contents.implicitHeight + 16
+                    leftPadding: 2; rightPadding: 2
+                    topPadding: 8; bottomPadding: 8
                     enabled: glaze.connected
                     hoverEnabled: true
                     Accessible.name: "Escritorio " + modelData.name + ", " + modelData.windowCount + " ventanas"
@@ -60,21 +78,20 @@ Local.BarItem {
                         + (glaze.connected ? " · " + modelData.windowCount + " ventanas" : " · GlazeWM desconectado")
                     onClicked: glaze.activateWorkspace(modelData.name)
                     background: Rectangle {
-                        radius: 12
-                        color: Qt.alpha(root.bar.theme.colors.textOnAccent,
-                            workspace.current ? 0.18 : workspace.hovered ? 0.12 : 0)
+                        radius: width / 2
+                        color: workspace.current ? root.activeColor
+                            : workspace.hovered ? Qt.alpha(root.activeColor, 0.1) : "transparent"
                     }
                     contentItem: Column {
                         id: contents
-                        spacing: 3
+                        spacing: 8
                         Canvas {
                             id: pacman
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 18; height: 18
-                            opacity: workspace.current ? 1 : workspace.modelData.displayed ? 0.85
-                                : workspace.modelData.windowCount > 0 || workspace.hovered ? 0.65 : 0.3
-                            readonly property color ink: root.bar.theme.colors.textOnAccent
-                            readonly property color eye: root.bar.theme.bar.background
+                            visible: workspace.current || workspace.populated
+                            readonly property color ink: workspace.foreground
+                            readonly property color eye: workspace.current ? root.activeColor : root.capsuleColor
                             onInkChanged: requestPaint()
                             onEyeChanged: requestPaint()
                             onPaint: {
@@ -92,30 +109,38 @@ Local.BarItem {
                                 ctx.fill()
                             }
                         }
-                        Flow {
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 6; height: 6; radius: 3
+                            visible: !pacman.visible
+                            color: root.emptyColor
+                        }
+                        Column {
                             width: parent.width
-                            spacing: 2
+                            spacing: 8
                             visible: workspace.appIcons.length > 0
                             Repeater {
                                 model: workspace.appIcons
                                 delegate: Item {
                                     required property var modelData
-                                    width: 12; height: 12
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 20; height: 20
                                     Accessible.name: modelData.title || "Aplicacion"
-                                    Image {
+                                    ControlsImpl.IconImage {
                                         id: appIcon
                                         anchors.fill: parent
-                                        sourceSize: Qt.size(24, 24)
+                                        sourceSize: Qt.size(40, 40)
                                         source: parent.modelData.source
                                         fillMode: Image.PreserveAspectFit
+                                        color: workspace.foreground
                                     }
                                     Text {
                                         anchors.centerIn: parent
                                         visible: appIcon.status !== Image.Ready
                                         text: "\ue7f4"
                                         font.family: root.bar.theme.bar.iconFont.family
-                                        font.pixelSize: 12
-                                        color: root.bar.theme.colors.textOnAccent
+                                        font.pixelSize: 20
+                                        color: workspace.foreground
                                     }
                                 }
                             }
@@ -128,7 +153,7 @@ Local.BarItem {
     Text {
         anchors.centerIn: parent
         text: "—"
-        color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.5)
+        color: root.emptyColor
         visible: !glaze.connected && glaze.workspaces.length === 0
     }
     WheelHandler {
