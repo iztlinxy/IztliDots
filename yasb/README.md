@@ -13,7 +13,7 @@ El lateral izquierdo muestra, de arriba abajo:
 
 - `仙` (inmortal) abre Quick Launch, sin texto al pasar el raton. Permite buscar
   aplicaciones y usar la calculadora mediante el prefijo `=`.
-- Microfono y, debajo, una capsula ovalada para los escritorios de GlazeWM.
+- Capsula ovalada para los escritorios de GlazeWM, debajo de Quick Launch.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
@@ -21,12 +21,13 @@ El lateral izquierdo muestra, de arriba abajo:
 - Abajo, aplicaciones abiertas o fijadas, calendario y reloj apilado, red,
   Bluetooth, volumen y simbolo de apagado que abre el menu de sesion y energia.
 
-Los escritorios comparten una capsula rosa clara. Los ocupados muestran un
-Pac-Man oscuro y los vacios un punto tenue; el enfocado usa una capsula
-terracota con Pac-Man e iconos blancos. Debajo de cada Pac-Man aparecen los
-iconos de sus aplicaciones en una sola columna, sin duplicados por app e
-incluyendo ventanas flotantes. Sus nombres y cantidad de ventanas aparecen al
-pasar el raton. Los colores se ajustan en `widgets/GlazeWorkspaces/GlazeWorkspaces.qml`.
+Los escritorios comparten una capsula que usa el color `card` del tema global.
+Los ocupados muestran un Pac-Man con el color `text` y los vacios un punto
+`textDisabled`; el enfocado usa `accent` con Pac-Man e iconos `textOnAccent`.
+Debajo de cada Pac-Man aparecen los iconos de sus aplicaciones en una sola
+columna, sin duplicados por app e incluyendo ventanas flotantes. Sus nombres y
+cantidad de ventanas aparecen al pasar el raton. Los colores se ajustan
+globalmente en `themes/yasb.qml`.
 Si el grupo crece demasiado, se puede arrastrar verticalmente; la rueda cambia
 de escritorio y mantiene visible el enfocado. El grupo inferior de aplicaciones
 conserva su propio desplazamiento.

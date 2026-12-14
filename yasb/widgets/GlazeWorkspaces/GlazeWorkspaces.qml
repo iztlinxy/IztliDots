@@ -6,11 +6,11 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    readonly property color capsuleColor: "#F8E8E5"
-    readonly property color activeColor: "#A6604E"
-    readonly property color iconColor: "#3E2F2A"
-    readonly property color activeIconColor: "#FFFAF5"
-    readonly property color emptyColor: "#CBBEB7"
+    readonly property color capsuleColor: bar.theme.colors.card
+    readonly property color activeColor: bar.theme.colors.accent
+    readonly property color iconColor: bar.theme.colors.text
+    readonly property color activeIconColor: bar.theme.colors.textOnAccent
+    readonly property color emptyColor: bar.theme.colors.textDisabled
     implicitWidth: 32
     implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 16), Math.max(100, Math.floor(bar.height * 0.36)))
 
@@ -62,6 +62,8 @@ Local.BarItem {
                     readonly property var appIcons: modelData.icons || []
                     readonly property bool populated: modelData.windowCount > 0
                     readonly property color foreground: current ? root.activeIconColor : root.iconColor
+                    readonly property color surface: current ? root.activeColor
+                        : hovered ? root.bar.theme.colors.hover : root.capsuleColor
                     width: viewport.width
                     height: contents.implicitHeight + 16
                     leftPadding: 2; rightPadding: 2
@@ -79,8 +81,7 @@ Local.BarItem {
                     onClicked: glaze.activateWorkspace(modelData.name)
                     background: Rectangle {
                         radius: width / 2
-                        color: workspace.current ? root.activeColor
-                            : workspace.hovered ? Qt.alpha(root.activeColor, 0.1) : "transparent"
+                        color: workspace.surface
                     }
                     contentItem: Column {
                         id: contents
@@ -91,7 +92,7 @@ Local.BarItem {
                             width: 18; height: 18
                             visible: workspace.current || workspace.populated
                             readonly property color ink: workspace.foreground
-                            readonly property color eye: workspace.current ? root.activeColor : root.capsuleColor
+                            readonly property color eye: workspace.surface
                             onInkChanged: requestPaint()
                             onEyeChanged: requestPaint()
                             onPaint: {
