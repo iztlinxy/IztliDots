@@ -4,6 +4,7 @@ import Yasb
 QtObject {
     id: root
     property var configuredNames: []
+    property bool showAppIcons: false
     readonly property bool connected: connection.connected
     readonly property var workspaces: {
         const live = new Map(connection.workspaces.map(item => [item.name, item]))
@@ -16,6 +17,14 @@ QtObject {
     }
     readonly property GlazewmWorkspaceList connection: GlazewmWorkspaceList {
         monitorExclusive: false
+        appIcons: ({
+            enabledPopulated: root.showAppIcons,
+            enabledActive: root.showAppIcons,
+            enabledFocused: root.showAppIcons,
+            maxIcons: 0,
+            hideDuplicates: true,
+            hideFloating: false
+        })
     }
     readonly property Timer refreshTimer: Timer {
         interval: 5000; running: true; repeat: true

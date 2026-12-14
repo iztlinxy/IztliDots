@@ -21,10 +21,14 @@ El lateral izquierdo muestra, de arriba abajo:
 - Abajo, aplicaciones abiertas o fijadas, calendario y reloj apilado, red,
   Bluetooth, volumen y simbolo de apagado que abre el menu de sesion y energia.
 
-Los escritorios se muestran como puntos: el enfocado usa un circulo con su
-numero; los visibles en otros monitores usan puntos mayores; los vacios quedan
-atenuados. Sus nombres completos aparecen al pasar el raton. Las aplicaciones
-se pueden desplazar con la rueda si exceden el espacio de su grupo.
+Cada escritorio se representa con un Pac-Man dentro del mismo grupo ovalado.
+El enfocado tiene un fondo resaltado; los visibles en otros monitores conservan
+mas opacidad y los vacios quedan atenuados. Debajo de cada Pac-Man aparecen los
+iconos de sus aplicaciones, sin duplicados por app e incluyendo ventanas
+flotantes. Sus nombres y cantidad de ventanas aparecen al pasar el raton.
+Si el grupo crece demasiado, se puede arrastrar verticalmente; la rueda cambia
+de escritorio y mantiene visible el enfocado. El grupo inferior de aplicaciones
+conserva su propio desplazamiento.
 
 `components/WorkspaceCatalog.qml` combina el estado global de GlazeWM con los
 nombres de la lista `workspaces` de su YAML. Lee `GLAZEWM_CONFIG_PATH`, la carpeta
