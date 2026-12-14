@@ -3,13 +3,13 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    implicitHeight: 36
+    implicitHeight: 28
     tooltip: "Sesion y energia"
     Builtin.PowerMenu {
         bar: root.bar
         anchors.centerIn: parent
         settings.icon: "\ue7e8"
-        settings.iconSize: 20
+        settings.iconSize: 18
         settings.textColor: root.bar.theme.colors.textOnAccent
         settings.showUser: false
         settings.animationDuration: 120

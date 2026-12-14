@@ -13,11 +13,11 @@ Local.BarItem {
         id: sections
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
-        spacing: 8
+        spacing: 10
         Apps.SidebarApps { bar: root.bar; width: parent.width }
         Item {
             width: parent.width
-            height: root.compact ? 60 : 84
+            height: root.compact ? 76 : 84
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 0
@@ -32,24 +32,25 @@ Local.BarItem {
                 y: 22
                 horizontalAlignment: Text.AlignHCenter
                 settings.locale: "es_MX"
-                settings.format: "HH\nmm"
-                settings.alternateFormat: "dd\nMMM"
+                textFormat: Text.RichText
+                settings.format: "hh'<br/>'mm'<br/><span style=\"font-size:9px\">'ap'</span>'"
+                settings.alternateFormat: "dd'<br/>'MMM"
                 color: root.bar.theme.colors.textOnAccent
-                settings.font.pixelSize: root.compact ? 13 : 16
+                settings.font.pixelSize: root.compact ? 13 : 14
             }
         }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 32
+            width: 28
             height: status.implicitHeight + 12
-            radius: 16
+            radius: 14
             color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.07)
             Column {
                 id: status
                 anchors.centerIn: parent
                 spacing: 4
                 Item {
-                    width: 28; height: 22
+                    width: 24; height: 22
                     Builtin.Network {
                         bar: root.bar
                         anchors.centerIn: parent
@@ -60,7 +61,7 @@ Local.BarItem {
                     }
                 }
                 Item {
-                    width: 28; height: 22
+                    width: 24; height: 22
                     Builtin.Bluetooth {
                         bar: root.bar
                         anchors.centerIn: parent
@@ -72,19 +73,26 @@ Local.BarItem {
                     }
                 }
                 Item {
-                    width: 28; height: 22
-                    Builtin.Volume {
+                    width: 24; height: 22
+                    visible: battery.shown
+                    Builtin.Battery {
+                        id: battery
                         bar: root.bar
                         anchors.centerIn: parent
                         settings.iconSize: 16
                         settings.label: ""
                         settings.textColor: root.bar.theme.colors.textOnAccent
-                        settings.showApps: false
-                        settings.beepOnRelease: false
+                        settings.hideUnsupported: true
+                        settings.alternateLabel: ""
+                        settings.blinkCharging: false
                     }
                 }
-                Power.SidebarPower { bar: root.bar; width: 28; implicitHeight: 28 }
             }
+        }
+        Power.SidebarPower {
+            bar: root.bar
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 28
         }
     }
 }

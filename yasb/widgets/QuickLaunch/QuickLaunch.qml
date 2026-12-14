@@ -4,7 +4,7 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    implicitHeight: 36
+    implicitHeight: 28
     Builtin.QuickLaunch {
         bar: root.bar
         anchors.centerIn: parent

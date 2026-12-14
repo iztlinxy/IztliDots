@@ -18,18 +18,18 @@ El lateral izquierdo muestra, de arriba abajo:
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
   completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
-- Abajo, aplicaciones abiertas o fijadas, calendario y reloj apilado, red,
-  Bluetooth, volumen y simbolo de apagado que abre el menu de sesion y energia.
+- Abajo, aplicaciones abiertas o fijadas, calendario y reloj de 12 horas con
+  hora, minutos y am/pm apilados. Una capsula agrupa red, Bluetooth y bateria
+  (solo en equipos compatibles); el boton de energia queda separado al final.
 
-Los escritorios comparten una capsula que usa el color `card` del tema global.
+Los escritorios comparten una capsula sutil derivada del tema global.
 Mide 28 px de ancho y queda centrada en el lateral de 40 px, con 6 px de margen
-a cada lado. Los Pac-Man miden 14 px y los iconos de aplicaciones 16 px.
-Los ocupados muestran un Pac-Man con el color `text` y los vacios un punto
-`textDisabled`; el enfocado usa `accent` con Pac-Man e iconos `textOnAccent`.
-Debajo de cada Pac-Man aparecen los iconos de sus aplicaciones en una sola
-columna, sin duplicados por app e incluyendo ventanas flotantes. Sus nombres y
-cantidad de ventanas aparecen al pasar el raton. Los colores se ajustan
-globalmente en `themes/yasb.qml`.
+a cada lado. Los Pac-Man miden 14 px; el enfocado tiene un circulo de 24 px con
+el color `selected`, los ocupados muestran un Pac-Man claro y los vacios un
+punto tenue. Sus nombres y cantidad de ventanas aparecen al pasar el raton.
+Las aplicaciones se muestran solo en el grupo inferior, con iconos de 18 px,
+sin indicadores laterales ni fondo de seleccion. El microfono sigue retirado.
+Los colores se ajustan globalmente en `themes/yasb.qml`.
 Si el grupo crece demasiado, se puede arrastrar verticalmente; la rueda cambia
 de escritorio y mantiene visible el enfocado. El grupo inferior de aplicaciones
 conserva su propio desplazamiento.
