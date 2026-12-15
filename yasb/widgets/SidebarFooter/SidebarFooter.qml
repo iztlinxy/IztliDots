@@ -3,6 +3,7 @@ import Yasb.Widgets as Builtin
 import "../../components" as Local
 import "../SidebarApps" as Apps
 import "../SidebarPower" as Power
+import "../SidebarPowerPlans" as Plans
 
 Local.BarItem {
     id: root
@@ -86,6 +87,10 @@ Local.BarItem {
                         settings.alternateLabel: ""
                         settings.blinkCharging: false
                     }
+                }
+                Plans.SidebarPowerPlans {
+                    bar: root.bar
+                    width: 24; height: 22
                 }
             }
         }
