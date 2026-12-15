@@ -11,6 +11,16 @@ Button {
     implicitHeight: 22
     padding: 0
     hoverEnabled: true
+    property bool hoverRegionActive: false
+    onHoverRegionActiveChanged: {
+        if (hoverRegionActive) {
+            closeTimer.stop()
+            if (!panel.visible) openTimer.restart()
+        } else {
+            openTimer.stop()
+            if (panel.visible) closeTimer.restart()
+        }
+    }
     readonly property var mainPlans: [
         { id: "a1841308-3541-4fab-bc81-f71556f20b4a", name: "Economizador", icon: "saver" },
         { id: "381b4222-f694-41f0-9685-ff5bb260df2e", name: "Equilibrado", icon: "balanced" },
@@ -19,11 +29,26 @@ Button {
     readonly property string activePlan: PowerPlans.plans.find(plan => plan.id === PowerPlans.activeId)?.name || "Desconocido"
     readonly property string activeIcon: mainPlans.find(plan => plan.id === PowerPlans.activeId)?.icon || "performance"
     Accessible.name: "Planes de energía. Perfil actual: " + activePlan
+    function showPanel() {
+        openTimer.stop()
+        closeTimer.stop()
+        if (!root.Window.window?.visible || panel.visible) return
+        if (!PowerPlans.loading) PowerPlans.refresh()
+        panel.showPanel()
+    }
     onClicked: {
-        if (!panel.visible && !PowerPlans.loading) PowerPlans.refresh()
-        panel.toggle()
+        openTimer.stop()
+        closeTimer.stop()
+        if (panel.visible) panel.close()
+        else showPanel()
     }
     Component.onCompleted: if (!PowerPlans.loading) PowerPlans.refresh()
+    Timer { id: openTimer; interval: 180; onTriggered: root.showPanel() }
+    Timer {
+        id: closeTimer
+        interval: 350
+        onTriggered: if (!root.hoverRegionActive && !panel.hovered) panel.close()
+    }
 
     background: Rectangle {
         radius: 11
@@ -40,22 +65,30 @@ Button {
     }
     Connections {
         target: root.Window.window
-        function onVisibleChanged() { if (!root.Window.window?.visible) panel.hide() }
-        function onXChanged() { if (panel.visible) panel.hide() }
-        function onYChanged() { if (panel.visible) panel.hide() }
+        function onVisibleChanged() {
+            if (!root.Window.window?.visible) { openTimer.stop(); closeTimer.stop(); panel.hide() }
+        }
+        function onXChanged() { openTimer.stop(); closeTimer.stop(); panel.hide() }
+        function onYChanged() { openTimer.stop(); closeTimer.stop(); panel.hide() }
     }
     Local.SidePanel {
         id: panel
         ownerBar: root.bar
         docked: true
+        dockToBottom: true
         anchor: root
         title: "Perfil de energía"
         width: 300
         height: content.implicitHeight + 32 + 2 * dockInset
+        onHoveredChanged: {
+            if (hovered) closeTimer.stop()
+            else if (visible && !root.hoverRegionActive) closeTimer.restart()
+        }
+        onVisibleChanged: if (!visible) { openTimer.stop(); closeTimer.stop() }
         Column {
             id: content
             x: 16; y: 16 + panel.dockInset
-            width: parent.width - 32
+            width: parent.width - 32 - panel.dockInset
             spacing: 8
             Label {
                 width: parent.width

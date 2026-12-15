@@ -10,6 +10,10 @@ Local.BarItem {
     implicitWidth: bar.width
     implicitHeight: sections.implicitHeight
     readonly property bool compact: bar.height < 900
+    HoverHandler {
+        id: footerHover
+        margin: root.bar.padding
+    }
     Column {
         id: sections
         anchors.horizontalCenter: parent.horizontalCenter
@@ -90,6 +94,7 @@ Local.BarItem {
                 }
                 Plans.SidebarPowerPlans {
                     bar: root.bar
+                    hoverRegionActive: footerHover.hovered
                     width: 24; height: 22
                 }
             }

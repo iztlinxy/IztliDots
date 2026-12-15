@@ -6,8 +6,10 @@ BackdropPopup {
     id: root
     required property BarBase ownerBar
     property bool docked: false
+    property bool dockToBottom: false
     readonly property bool attached: docked && (ownerBar.edge === "left" || ownerBar.edge === "right")
     readonly property real dockInset: attached ? 22 : 0
+    readonly property bool hovered: surfaceHover.hovered || dockedHover.hovered
     theme: ownerBar.theme
     side: ownerBar.edge === "top" ? "below" : ownerBar.edge === "bottom" ? "above"
         : ownerBar.edge === "right" ? "left" : "right"
@@ -18,6 +20,15 @@ BackdropPopup {
 
     function toggle() {
         if (visible) { close(); return }
+        showPanel()
+    }
+
+    function showPanel() {
+        placePanel()
+        if (!visible) open()
+    }
+
+    function placePanel() {
         const origin = anchor.mapToGlobal(0, 0)
         const screen = anchor.Screen
         const barOrigin = ownerBar.mapToGlobal(0, 0)
@@ -32,12 +43,18 @@ BackdropPopup {
         x = Math.round(attached ? px : Math.max(screen.virtualX + 8,
             Math.min(px, screen.virtualX + screen.width - width - 8)))
         const top = attached ? barOrigin.y : screen.virtualY + 8
-        const bottom = attached ? barOrigin.y + ownerBar.height : screen.virtualY + screen.height - 8
-        y = Math.round(Math.max(top, Math.min(py, bottom - height)))
-        open()
+        // minimal.qml paints an 8 px line along the bottom; overlap it by one pixel.
+        const bottom = attached && dockToBottom ? screen.virtualY + screen.height - 8 + 1
+            : attached ? barOrigin.y + ownerBar.height : screen.virtualY + screen.height - 8
+        y = Math.round(Math.max(top, dockToBottom && attached ? bottom - height : Math.min(py, bottom - height)))
     }
 
     Component.onDestruction: hide()
+    Connections {
+        target: root
+        function onWidthChanged() { if (root.visible && root.attached && root.dockToBottom) root.placePanel() }
+        function onHeightChanged() { if (root.visible && root.attached && root.dockToBottom) root.placePanel() }
+    }
 
     Rectangle {
         id: surface
@@ -47,6 +64,7 @@ BackdropPopup {
         radius: root.theme.popup.radius
         border.width: 1
         border.color: root.theme.popup.border
+        HoverHandler { id: surfaceHover }
     }
     Canvas {
         id: dockedSurface
@@ -57,6 +75,7 @@ BackdropPopup {
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onVisibleChanged: if (visible) requestPaint()
+        HoverHandler { id: dockedHover }
         onPaint: {
             const ctx = getContext("2d"), r = root.dockInset, w = width, h = height
             ctx.reset()
@@ -65,12 +84,20 @@ BackdropPopup {
             ctx.beginPath()
             ctx.moveTo(0, 0)
             ctx.quadraticCurveTo(0, r, r, r)
-            ctx.lineTo(w - r, r)
-            ctx.quadraticCurveTo(w, r, w, 2 * r)
-            ctx.lineTo(w, h - 2 * r)
-            ctx.quadraticCurveTo(w, h - r, w - r, h - r)
-            ctx.lineTo(r, h - r)
-            ctx.quadraticCurveTo(0, h - r, 0, h)
+            if (root.dockToBottom) {
+                ctx.lineTo(w - 2 * r, r)
+                ctx.quadraticCurveTo(w - r, r, w - r, 2 * r)
+                ctx.lineTo(w - r, h - r)
+                ctx.quadraticCurveTo(w - r, h, w, h)
+                ctx.lineTo(0, h)
+            } else {
+                ctx.lineTo(w - r, r)
+                ctx.quadraticCurveTo(w, r, w, 2 * r)
+                ctx.lineTo(w, h - 2 * r)
+                ctx.quadraticCurveTo(w, h - r, w - r, h - r)
+                ctx.lineTo(r, h - r)
+                ctx.quadraticCurveTo(0, h - r, 0, h)
+            }
             ctx.closePath()
             ctx.fill()
         }
