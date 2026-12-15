@@ -11,9 +11,8 @@ Button {
     implicitHeight: 22
     padding: 0
     hoverEnabled: true
-    property bool hoverRegionActive: false
-    onHoverRegionActiveChanged: {
-        if (hoverRegionActive) {
+    onHoveredChanged: {
+        if (hovered) {
             closeTimer.stop()
             if (!panel.visible) openTimer.restart()
         } else {
@@ -46,8 +45,8 @@ Button {
     Timer { id: openTimer; interval: 180; onTriggered: root.showPanel() }
     Timer {
         id: closeTimer
-        interval: 80
-        onTriggered: if (!root.hoverRegionActive && !panel.hovered) panel.close()
+        interval: 0
+        onTriggered: if (!root.hovered) panel.close()
     }
 
     background: Rectangle {
@@ -80,11 +79,10 @@ Button {
         title: "Perfil de energía"
         width: 300
         height: content.implicitHeight + 32 + 2 * dockInset
-        onHoveredChanged: {
-            if (hovered) closeTimer.stop()
-            else if (visible && !root.hoverRegionActive) closeTimer.restart()
+        onVisibleChanged: {
+            if (!visible) { openTimer.stop(); closeTimer.stop() }
+            else if (!root.hovered) closeTimer.restart()
         }
-        onVisibleChanged: if (!visible) { openTimer.stop(); closeTimer.stop() }
         Column {
             id: content
             x: 16; y: 16 + panel.dockInset
