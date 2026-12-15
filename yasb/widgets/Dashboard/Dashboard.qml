@@ -23,28 +23,24 @@ Item {
         if (!root.Window.window?.visible) return
         closeTimer.stop()
         const screen = root.Screen
-        const origin = root.bar.mapToGlobal(0, 0)
+        const origin = trigger.mapToGlobal(0, trigger.height)
         panel.width = Math.min(1000, screen.width - 112)
         panel.height = Math.min(610, screen.height - 72)
         panel.x = Math.round(screen.virtualX + (screen.width - panel.width) / 2)
-        // Join the 8 px visible line of the top frame, with a one-pixel overlap.
-        panel.y = Math.round(origin.y + 7)
+        // The popup starts below the detection area, so it cannot steal its hover.
+        panel.y = Math.ceil(origin.y)
         if (!panel.visible) panel.open()
     }
 
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 3
-        width: 64; height: 3; radius: 2
-        color: root.bar.theme.colors.selected
-        opacity: trigger.containsMouse || panel.visible ? 1 : 0.45
-    }
     MouseArea {
         id: trigger
-        anchors.fill: parent
+        anchors.top: parent.top
+        width: parent.width
+        // Stay within the visible 8 px frame and leave the popup its own boundary.
+        height: 7
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onEntered: { closeTimer.stop(); openTimer.restart() }
+        onEntered: { closeTimer.stop(); if (!panel.visible) openTimer.restart() }
         onExited: { openTimer.stop(); closeTimer.restart() }
         onClicked: root.showPanel()
     }
@@ -62,17 +58,10 @@ Item {
         function onXChanged() { if (panel.visible) panel.hide() }
         function onYChanged() { if (panel.visible) panel.hide() }
     }
-    Connections {
-        target: Qt.application
-        function onStateChanged() {
-            if (Qt.application.state !== Qt.ApplicationActive) panel.close()
-        }
-    }
-
     BackdropPopup {
         id: panel
         title: "Dashboard"
-        anchor: root
+        anchor: trigger
         theme: root.bar.theme
         font: root.bar.theme.bar.font
         backdropItem: surface

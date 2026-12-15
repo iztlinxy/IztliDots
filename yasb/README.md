@@ -75,7 +75,9 @@ mostradas en la imagen de referencia.
 
 ### Panel superior
 
-Pasa el raton por la marca situada en el centro superior de la pantalla.
+Pasa el raton por una zona invisible de hasta 300 × 7 px en el centro superior
+de la pantalla. No hay una marca clara sobre el frame. El dashboard comienza
+justo debajo de esa zona para no taparla ni interrumpir la deteccion del raton.
 Tras 180 ms se despliega un dashboard de hasta 1000 × 610 px, adaptado al monitor.
 Se une a la franja visible del frame superior con curvas concavas y comparte su
 color de fondo. Solo muestra Dashboard, con seis paneles vacios numerados:
@@ -93,6 +95,7 @@ calendarios, clima, musica, indicadores ni accesos dentro de estos bloques.
 El panel permanece abierto mientras el raton esta en el activador o dentro del
 panel. Se cierra 450 ms despues de salir, al pulsar Escape o con el boton de
 cerrar. Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
+Los cambios de foco entre ventanas no cierran el panel mientras se usa con el raton.
 El panel se cierra cuando su borde superior se oculta en pantalla completa.
 
 Dashboard no carga servicios de clima, audio, rendimiento ni consultas del disco.
