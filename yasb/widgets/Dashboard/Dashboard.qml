@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Yasb
 import Yasb.Bar
 import Yasb.Common
 import "../../components" as Local
@@ -10,7 +11,7 @@ Item {
     required property BarBase bar
     property int hoverDelay: 180
     property int closeDelay: 450
-    property int selectedTab: 1
+    property int selectedTab: 0
     property bool initialized: false
     implicitWidth: Math.min(300, bar.width * 0.35)
     implicitHeight: 28
@@ -26,12 +27,23 @@ Item {
         closeTimer.stop()
         initialized = true
         const screen = root.Screen
-        const origin = root.mapToGlobal(0, root.height)
-        panel.width = Math.min(960, screen.width - 96)
-        panel.height = Math.min(460, screen.height - 100)
+        const origin = root.bar.mapToGlobal(0, 0)
+        panel.width = Math.min(1000, screen.width - 112)
+        panel.height = Math.min(610, screen.height - 72)
         panel.x = Math.round(screen.virtualX + (screen.width - panel.width) / 2)
-        panel.y = Math.round(origin.y)
+        // Join the 8 px visible line of the top frame, with a one-pixel overlap.
+        panel.y = Math.round(origin.y + 7)
         if (!panel.visible) panel.open()
+    }
+
+    WeatherForecast {
+        id: weatherService
+        locationId: "weather"
+        units: "metric"
+        forecastDays: 7
+        updateInterval: 3600000
+        hideDecimal: true
+        timeFormat: "24h"
     }
 
     Rectangle {
@@ -84,34 +96,51 @@ Item {
         font: root.bar.theme.bar.font
         backdropItem: surface
         pinned: true
-        width: 960
-        height: 460
+        width: 1000
+        height: 610
         Component.onDestruction: hide()
 
-        Rectangle {
+        Canvas {
             id: surface
             anchors.fill: parent
-            color: root.bar.theme.popup.background
-            radius: 24
-            border.width: 1
-            border.color: root.bar.theme.colors.border
+            readonly property color ink: root.bar.theme.bar.background
+            onInkChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d"), r = 24, w = width, h = height
+                ctx.reset()
+                ctx.fillStyle = ink
+                ctx.beginPath()
+                ctx.moveTo(0, 0)
+                ctx.quadraticCurveTo(r, 0, r, r)
+                ctx.lineTo(r, h - r)
+                ctx.quadraticCurveTo(r, h, 2 * r, h)
+                ctx.lineTo(w - 2 * r, h)
+                ctx.quadraticCurveTo(w - r, h, w - r, h - r)
+                ctx.lineTo(w - r, r)
+                ctx.quadraticCurveTo(w - r, 0, w, 0)
+                ctx.closePath()
+                ctx.fill()
+            }
             HoverHandler {
                 id: panelHover
                 onHoveredChanged: if (hovered) closeTimer.stop(); else closeTimer.restart()
             }
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 20
-                spacing: 16
+                anchors.leftMargin: 40; anchors.rightMargin: 40
+                anchors.topMargin: 12; anchors.bottomMargin: 18
+                spacing: 12
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
                     Repeater {
                         model: [
-                            { title: "Resumen", glyph: "\ue80f" },
+                            { title: "Dashboard", glyph: "\ue80f" },
                             { title: "Media", glyph: "\ue8d6" },
                             { title: "Rendimiento", glyph: "\ue9d9" },
-                            { title: "Escritorios", glyph: "\ue8a9" }
+                            { title: "Clima", glyph: "\ue753" }
                         ]
                         delegate: Button {
                             id: tab
@@ -124,12 +153,12 @@ Item {
                             onClicked: root.selectedTab = index
                             background: Rectangle {
                                 radius: 10
-                                color: tab.hovered ? root.bar.theme.colors.hover : "transparent"
+                                color: tab.hovered ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.08) : "transparent"
                                 Rectangle {
                                     anchors.bottom: parent.bottom
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 44; height: 3; radius: 2
-                                    color: root.bar.theme.colors.accent
+                                    width: 72; height: 2; radius: 1
+                                    color: root.bar.theme.colors.textOnAccent
                                     visible: root.selectedTab === tab.index
                                 }
                             }
@@ -140,14 +169,14 @@ Item {
                                     text: tab.modelData.glyph
                                     font.family: root.bar.theme.bar.iconFont.family
                                     font.pixelSize: 18
-                                    color: root.bar.theme.colors.accent
+                                    color: root.bar.theme.colors.textOnAccent
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: tab.modelData.title
                                     font.family: root.bar.theme.bar.font.family
                                     font.pixelSize: 13
-                                    color: root.bar.theme.colors.text
+                                    color: root.bar.theme.colors.textOnAccent
                                 }
                             }
                         }
@@ -157,20 +186,53 @@ Item {
                         glyph: "\ue711"
                         tooltip: "Cerrar"
                         onClicked: panel.close()
+                        contentItem: Text {
+                            text: "\ue711"
+                            font.family: root.bar.theme.bar.iconFont.family
+                            font.pixelSize: 14
+                            color: root.bar.theme.colors.textOnAccent
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 12
+                            color: parent.hovered ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
+                        }
                     }
                 }
-                Rectangle { Layout.fillWidth: true; height: 1; color: root.bar.theme.colors.divider }
-                Loader {
+                Rectangle { Layout.fillWidth: true; height: 1; color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.18) }
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    active: root.initialized
-                    sourceComponent: [overview, media, performance, workspaces][root.selectedTab]
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: root.selectedTab !== 0
+                        radius: 22
+                        color: root.bar.theme.popup.background
+                    }
+                    Loader {
+                        anchors.fill: parent
+                        anchors.margins: root.selectedTab === 0 ? 0 : 18
+                        active: root.initialized
+                        sourceComponent: [overview, media, performance, weatherPage, workspaces][root.selectedTab]
+                    }
                 }
             }
         }
     }
-    Component { id: overview; Local.DashboardOverview { bar: root.bar; active: panel.visible } }
+    Component {
+        id: overview
+        Local.DashboardOverview {
+            bar: root.bar
+            active: panel.visible
+            weather: weatherService
+            onWeatherRequested: root.selectedTab = 3
+            onWorkspacesRequested: root.selectedTab = 4
+        }
+    }
     Component { id: media; Local.DashboardMedia { bar: root.bar; active: panel.visible } }
     Component { id: performance; Local.DashboardPerformance { bar: root.bar; active: panel.visible } }
+    Component { id: weatherPage; Local.DashboardWeather { bar: root.bar; active: panel.visible; weather: weatherService } }
     Component { id: workspaces; Local.DashboardWorkspaces { bar: root.bar; active: panel.visible } }
+
 }
