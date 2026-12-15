@@ -10,8 +10,7 @@ Item {
     required property BarBase bar
     property bool wallpaperMode: false
     property string errorMessage: ""
-    // Empty uses Windows Pictures, including its wallpapers subfolder.
-    property var wallpaperFolders: []
+    property var wallpaperFolders: ["C:/Users/iztli/Pictures/wallpapers"]
     readonly property string query: field.text.trim()
     readonly property bool commandMode: !wallpaperMode && query.startsWith(">")
     readonly property bool homeMode: !wallpaperMode && query === ""

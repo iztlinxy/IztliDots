@@ -56,7 +56,7 @@ Al abrir muestra las aplicaciones instaladas en orden alfabetico. Busca una
 aplicacion por nombre o escribe `=` seguido de una operacion.
 Con `>wallpapers` aparece la opcion **Wallpapers**: Enter abre las miniaturas.
 Puedes filtrar los fondos por nombre y aplicar uno con clic o Enter.
-Usa Imagenes de Windows, incluyendo subcarpetas como `wallpapers`.
+Usa `C:\Users\iztli\Pictures\wallpapers`, incluyendo sus subcarpetas.
 La lista `wallpaperFolders` en `components/BottomLauncher.qml` permite elegir
 otras carpetas. No se cambian colores ni se ejecutan las acciones de sistema
 mostradas en la imagen de referencia.
@@ -106,7 +106,7 @@ Las carpetas de los widgets anteriores se conservan para reutilizar sus
 controles dentro de Resumen. Los widgets del lateral se declaran por separado
 en `frame-left`, dentro de `config.yaml`.
 Para elegir la carpeta de fondos, edita `settings.folders` en
-`widgets/Wallpapers/Wallpapers.qml`; por defecto usa Imagenes de Windows.
+`widgets/Wallpapers/Wallpapers.qml`; usa `C:\Users\iztli\Pictures\wallpapers`.
 
 ## Usar esta carpeta
 

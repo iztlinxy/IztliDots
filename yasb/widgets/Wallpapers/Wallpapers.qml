@@ -7,8 +7,7 @@ Local.BarItem {
     Builtin.Wallpapers {
         bar: root.bar
         anchors.centerIn: parent
-        // Empty uses the Windows Pictures folder, including its subfolders.
-        settings.folders: []
+        settings.folders: ["C:/Users/iztli/Pictures/wallpapers"]
         settings.iconSize: 18
         settings.animation: ""
         settings.animationDuration: 0
