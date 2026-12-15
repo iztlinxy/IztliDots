@@ -1,74 +1,51 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 import Yasb.Bar
 
 Item {
     id: root
     required property BarBase bar
-
-    component NumberedPanel: Rectangle {
-        required property int number
-        color: root.bar.theme.colors.card
-        radius: 22
-        Accessible.role: Accessible.StaticText
-        Accessible.name: "Panel " + number
-        Label {
-            anchors.centerIn: parent
-            text: parent.number
-            font.pixelSize: 28
-            font.weight: Font.DemiBold
-            color: root.bar.theme.colors.text
-        }
+    readonly property var panelRects: {
+        const w = Math.max(0, width), h = Math.max(0, height)
+        const gap = Math.min(12, w / 12, h / 12)
+        const rightWidth = Math.round((w - gap) * 0.245)
+        const leftWidth = w - gap - rightWidth
+        const topHeight = Math.round((h - gap) * 0.30)
+        const bottomY = topHeight + gap
+        const bottomHeight = h - bottomY
+        const firstWidth = Math.round((leftWidth - gap) * 0.44)
+        const narrowWidth = Math.round((leftWidth - 2 * gap) * 0.18)
+        const middleWidth = leftWidth - 2 * narrowWidth - 2 * gap
+        return [
+            Qt.rect(0, 0, firstWidth, topHeight),
+            Qt.rect(firstWidth + gap, 0, leftWidth - firstWidth - gap, topHeight),
+            Qt.rect(0, bottomY, narrowWidth, bottomHeight),
+            Qt.rect(narrowWidth + gap, bottomY, middleWidth, bottomHeight),
+            Qt.rect(leftWidth - narrowWidth, bottomY, narrowWidth, bottomHeight),
+            Qt.rect(leftWidth + gap, 0, rightWidth, h)
+        ]
     }
 
-    RowLayout {
-        anchors.fill: parent
-        spacing: 12
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 12
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(140, root.height * 0.29)
-                spacing: 12
-                NumberedPanel {
-                    number: 1
-                    Layout.preferredWidth: root.width * 0.29
-                    Layout.fillHeight: true
-                }
-                NumberedPanel {
-                    number: 2
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
+    Repeater {
+        model: root.panelRects
+        delegate: Rectangle {
+            required property var modelData
+            required property int index
+            x: modelData.x
+            y: modelData.y
+            width: modelData.width
+            height: modelData.height
+            color: root.bar.theme.colors.card
+            radius: 22
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "Panel " + (index + 1)
+            Label {
+                anchors.centerIn: parent
+                text: parent.index + 1
+                font.pixelSize: 28
+                font.weight: Font.DemiBold
+                color: root.bar.theme.colors.text
             }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 12
-                NumberedPanel {
-                    number: 3
-                    Layout.preferredWidth: 78
-                    Layout.fillHeight: true
-                }
-                NumberedPanel {
-                    number: 4
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
-                NumberedPanel {
-                    number: 5
-                    Layout.preferredWidth: 90
-                    Layout.fillHeight: true
-                }
-            }
-        }
-        NumberedPanel {
-            number: 6
-            Layout.preferredWidth: Math.max(200, root.width * 0.255)
-            Layout.fillHeight: true
         }
     }
 }
