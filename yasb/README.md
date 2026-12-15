@@ -23,7 +23,8 @@ El lateral izquierdo muestra, de arriba abajo:
   (solo en equipos compatibles) y un selector de planes de energia. Este permite
   elegir Economizador (hoja), Equilibrado (balanza) o Alto rendimiento (cohete)
   mediante tres iconos en una fila. Muestra el perfil activo en texto y resalta
-  su icono, sin tooltips.
+  su icono, sin tooltips. El panel se une al marco izquierdo mediante curvas
+  concavas, como una extension de la barra, y comparte su color de fondo.
   El boton de sesion y energia queda separado al final.
 
 Los escritorios comparten una capsula sutil derivada del tema global.

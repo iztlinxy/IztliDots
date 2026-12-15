@@ -47,13 +47,14 @@ Button {
     Local.SidePanel {
         id: panel
         ownerBar: root.bar
+        docked: true
         anchor: root
         title: "Perfil de energía"
         width: 300
-        height: content.implicitHeight + 32
+        height: content.implicitHeight + 32 + 2 * dockInset
         Column {
             id: content
-            x: 16; y: 16
+            x: 16; y: 16 + panel.dockInset
             width: parent.width - 32
             spacing: 8
             Label {
@@ -61,13 +62,13 @@ Button {
                 text: "Perfil de energía: " + root.activePlan
                 wrapMode: Text.Wrap
                 font.pixelSize: 14
-                color: root.bar.theme.colors.text
+                color: root.bar.theme.colors.textOnAccent
             }
             Rectangle {
                 width: parent.width
                 height: 48
                 radius: 24
-                color: root.bar.theme.colors.card
+                color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.07)
                 Row {
                     anchors.fill: parent
                     anchors.margins: 4
@@ -93,10 +94,10 @@ Button {
                                     anchors.centerIn: parent
                                     width: 40; height: 40
                                     radius: 20
-                                    color: option.selected ? root.bar.theme.colors.selected
-                                        : option.hovered || option.activeFocus ? root.bar.theme.colors.hover : "transparent"
+                                    color: option.selected ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.22)
+                                        : option.hovered || option.activeFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
                                     border.width: option.activeFocus ? 1 : 0
-                                    border.color: root.bar.theme.colors.accent
+                                    border.color: root.bar.theme.colors.textOnAccent
                                 }
                             }
                             contentItem: Item {
@@ -104,7 +105,7 @@ Button {
                                     anchors.centerIn: parent
                                     width: 22; height: 22
                                     profile: option.modelData.icon
-                                    color: option.available ? root.bar.theme.colors.text : root.bar.theme.colors.textDisabled
+                                    color: Qt.alpha(root.bar.theme.colors.textOnAccent, option.available ? 1 : 0.35)
                                 }
                             }
                         }
@@ -116,7 +117,7 @@ Button {
                 visible: PowerPlans.loading || PowerPlans.error !== ""
                 text: PowerPlans.error || "Actualizando planes..."
                 wrapMode: Text.Wrap
-                color: PowerPlans.error ? root.bar.theme.colors.critical : root.bar.theme.colors.textSecondary
+                color: root.bar.theme.colors.textOnAccent
             }
         }
     }
