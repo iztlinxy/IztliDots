@@ -10,7 +10,10 @@ Item {
     required property BarBase bar
     property bool wallpaperMode: false
     property string errorMessage: ""
-    property var wallpaperFolders: ["C:/Users/iztli/Pictures/wallpapers"]
+    readonly property var wallpaperFolders: {
+        const path = Environment.value("YASB_WALLPAPERS_PATH").trim()
+        return path ? [path] : []
+    }
     readonly property string query: field.text.trim()
     readonly property bool commandMode: !wallpaperMode && query.startsWith(">")
     readonly property bool homeMode: !wallpaperMode && query === ""

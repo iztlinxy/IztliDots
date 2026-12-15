@@ -68,9 +68,8 @@ Al abrir muestra las aplicaciones instaladas en orden alfabetico. Busca una
 aplicacion por nombre o escribe `=` seguido de una operacion.
 Con `>wallpapers` aparece la opcion **Wallpapers**: Enter abre las miniaturas.
 Puedes filtrar los fondos por nombre y aplicar uno con clic o Enter.
-Usa `C:\Users\iztli\Pictures\wallpapers`, incluyendo sus subcarpetas.
-La lista `wallpaperFolders` en `components/BottomLauncher.qml` permite elegir
-otras carpetas. No se cambian colores ni se ejecutan las acciones de sistema
+Usa la carpeta definida por `YASB_WALLPAPERS_PATH` en `.env`, incluyendo sus
+subcarpetas. No se cambian colores ni se ejecutan las acciones de sistema
 mostradas en la imagen de referencia.
 
 ### Panel superior
@@ -104,6 +103,7 @@ Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraro
 ## Configuracion
 
 - `config.yaml`: los cuatro bordes, grosores, monitores y ocultacion en pantalla completa.
+- `.env`: rutas y claves locales; excluido de Git. `.env.example` es la plantilla compartida.
 - `layouts/minimal.qml`: unico layout; superficie y curvas interiores del marco.
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
 - `themes/yasb.qml`: paleta azul y esquinas de los paneles.
@@ -121,8 +121,13 @@ Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraro
 Solo se conservan los widgets utilizados por el marco y sus paneles.
 Los paneles de Dashboard se declaran en `components/DashboardOverview.qml`.
 Los widgets del lateral se declaran en `frame-left`, dentro de `config.yaml`.
-Para elegir la carpeta de fondos del lanzador, edita `wallpaperFolders` en
-`components/BottomLauncher.qml`; usa `C:\Users\iztli\Pictures\wallpapers`.
+Para elegir la carpeta de fondos del lanzador, edita `YASB_WALLPAPERS_PATH` en
+`yasb/.env`. Si aun no existe, copia `yasb/.env.example` a `yasb/.env` y ajusta
+la ruta; usa barras `/` en Windows. Sin esta variable, la lista de fondos queda vacia.
+Puedes agregar otras rutas o claves como `NOMBRE=valor` y leerlas en QML con
+`Environment.value("NOMBRE")`. No guardes claves reales en `.env.example`.
+YASB carga `.env` desde su carpeta de configuracion al iniciar; despues de editarlo,
+ejecuta `yasbc reload`. Consulta la [documentacion de Environment](https://docs.yasb.dev/preview/types/type-environment).
 
 ## Usar esta carpeta
 
