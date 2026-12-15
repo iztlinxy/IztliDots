@@ -31,7 +31,7 @@ bars:
     layout: minimal
     screens: ["*"]
     edge: left
-    thickness: 40
+    thickness: 48
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true

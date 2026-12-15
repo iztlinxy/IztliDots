@@ -1,7 +1,7 @@
 # Marco de escritorio para YASB 3.0
 
 Marco azul alrededor de los cuatro bordes de cada monitor, con esquinas
-interiores redondeadas y un lateral izquierdo de 40 px.
+interiores redondeadas y un lateral izquierdo de 48 px.
 La parte superior e inferior reservan 28 px para dibujar las curvas; su linea
 central visible mide 8 px. El borde derecho mide 8 px.
 
@@ -23,7 +23,7 @@ El lateral izquierdo muestra, de arriba abajo:
   (solo en equipos compatibles); el boton de energia queda separado al final.
 
 Los escritorios comparten una capsula sutil derivada del tema global.
-Mide 28 px de ancho y queda centrada en el lateral de 40 px, con 6 px de margen
+Mide 28 px de ancho y queda centrada en el lateral de 48 px, con 10 px de margen
 a cada lado. Los Pac-Man miden 14 px; el enfocado tiene un circulo de 24 px con
 el color `selected`, los ocupados muestran un Pac-Man claro y los vacios un
 punto tenue. Sus nombres y cantidad de ventanas aparecen al pasar el raton.
