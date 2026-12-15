@@ -19,7 +19,8 @@ El lateral izquierdo muestra, de arriba abajo:
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
   completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
 - Abajo, aplicaciones abiertas o fijadas, calendario y reloj de 12 horas con
-  hora, minutos y am/pm apilados. Una capsula agrupa red, Bluetooth, bateria
+  hora y minutos centrados en filas separadas y am/pm en una sola linea debajo.
+  El bloque ajusta su altura al contenido. Una capsula agrupa red, Bluetooth, bateria
   (solo en equipos compatibles) y un selector de planes de energia. Este permite
   elegir Economizador (hoja), Equilibrado (balanza) o Alto rendimiento (cohete)
   mediante tres iconos en una fila. Muestra el perfil activo en texto y resalta

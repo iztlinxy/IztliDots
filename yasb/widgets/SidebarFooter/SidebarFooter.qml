@@ -16,22 +16,27 @@ Local.BarItem {
         width: parent.width
         spacing: 10
         Apps.SidebarApps { bar: root.bar; width: parent.width }
-        Item {
+        Column {
             width: parent.width
-            height: root.compact ? 76 : 84
+            spacing: 6
             Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 0
+                width: parent.width
+                height: 18
                 text: "\ue787"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.family: root.bar.theme.bar.iconFont.family
                 font.pixelSize: 15
                 color: root.bar.theme.colors.textOnAccent
             }
             Builtin.Clock {
                 bar: root.bar
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 22
+                width: parent.width
+                padding: 0
                 horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.NoWrap
+                lineHeightMode: Text.FixedHeight
+                lineHeight: root.compact ? 18 : 20
                 settings.locale: "es_MX"
                 textFormat: Text.RichText
                 settings.format: "hh'<br/>'mm'<br/><span style=\"font-size:9px\">'ap'</span>'"
