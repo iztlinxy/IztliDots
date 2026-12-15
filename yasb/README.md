@@ -25,7 +25,7 @@ El lateral izquierdo muestra, de arriba abajo:
   mediante tres iconos en una fila. Muestra el perfil activo en texto y resalta
   su icono, sin tooltips. Al pasar el raton por el bloque inferior izquierdo,
   el menu se abre tras 180 ms. Permanece abierto mientras el raton este en ese
-  bloque o en el panel y se cierra 350 ms despues de salir de ambos.
+  bloque o en el panel y se cierra 80 ms despues de salir de ambos.
   El panel se une a los marcos izquierdo e inferior mediante curvas concavas,
   como una extension de la barra, y comparte su color de fondo.
   El boton de sesion y energia queda separado al final.

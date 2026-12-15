@@ -46,7 +46,7 @@ Button {
     Timer { id: openTimer; interval: 180; onTriggered: root.showPanel() }
     Timer {
         id: closeTimer
-        interval: 350
+        interval: 80
         onTriggered: if (!root.hoverRegionActive && !panel.hovered) panel.close()
     }
 
