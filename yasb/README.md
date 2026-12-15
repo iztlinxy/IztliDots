@@ -77,35 +77,25 @@ mostradas en la imagen de referencia.
 Pasa el raton por la marca situada en el centro superior de la pantalla.
 Tras 180 ms se despliega un dashboard de hasta 1000 × 610 px, adaptado al monitor.
 Se une a la franja visible del frame superior con curvas concavas y comparte su
-color de fondo. Las tarjetas conservan la paleta global. Tiene cuatro pestañas:
+color de fondo. Solo muestra Dashboard, con seis paneles vacios numerados:
 
-- **Dashboard:** clima y sistema arriba; reloj vertical, calendario mensual e
-  indicadores circulares de CPU, RAM y disco debajo; musica en una tarjeta
-  vertical a la derecha, con caratula, visualizador y controles de reproduccion.
-  La tarjeta de sistema muestra el equipo y tiempo encendido, junto con accesos
-  a aplicaciones, notificaciones, fondos, centro de control y bandeja del sistema.
-- **Media:** caratula, espectro circular del audio, titulo, artista, controles,
-  posicion y selector de reproductor.
-- **Rendimiento:** CPU, RAM y grafica de actividad del procesador.
-- **Clima:** busqueda de ciudad, condiciones actuales y pronostico de siete dias.
-  La ciudad elegida se conserva mediante el servicio de clima de YASB. Sin una
-  ubicacion configurada, la tarjeta invita a elegirla y no muestra datos ficticios.
+- **1:** bloque superior izquierdo.
+- **2:** bloque superior central.
+- **3:** bloque inferior izquierdo estrecho.
+- **4:** bloque inferior central ancho.
+- **5:** bloque inferior derecho estrecho, junto al panel 4.
+- **6:** columna derecha que ocupa toda la altura de los paneles.
 
-El calendario permite cambiar de mes con las flechas; pulsa su encabezado para
-volver al mes actual. El boton Escritorios en la tarjeta de sistema conserva el
-acceso a los escritorios de Windows y espacios de GlazeWM.
+Cada panel contiene solo su numero y conserva la paleta global. No hay relojes,
+calendarios, clima, musica, indicadores ni accesos dentro de estos bloques.
 
 El panel permanece abierto mientras el raton esta en el activador o dentro del
 panel. Se cierra 450 ms despues de salir, al pulsar Escape o con el boton de
 cerrar. Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
 El panel se cierra cuando su borde superior se oculta en pantalla completa.
 
-Los controles de reproduccion y posicion dependen de lo que la aplicacion
-publique mediante Windows. El brillo solo funciona con monitores compatibles.
-El visualizador usa el audio de salida del sistema, no el microfono. Se activa
-en Dashboard durante la reproduccion y en la pestaña Media mientras este abierta.
-El indicador de disco consulta el uso de la unidad de Windows cada 20 segundos
-solo mientras Dashboard esta activo. El escritorio y el fondo se conservan.
+Dashboard no carga servicios de clima, audio, rendimiento ni consultas del disco.
+Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraron.
 
 ## Configuracion
 
@@ -118,24 +108,17 @@ solo mientras Dashboard esta activo. El escritorio y el fondo se conservan.
 - `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
 - `widgets/SidebarPowerPlans/`: selector de los tres planes de energia principales de Windows.
 - `components/PowerProfileIcon.qml`: iconos de hoja, balanza y cohete del selector.
-- `components/WorkspaceCatalog.qml`: lista completa de escritorios, compartida por la barra y el panel.
+- `components/WorkspaceCatalog.qml`: lista completa de escritorios de GlazeWM para el lateral.
 - `components/BottomLauncher.qml` y `LauncherResult.qml`: lanzador inferior y selector de fondos.
-- `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
-- `components/DashboardOverview.qml`: distribucion de tarjetas de Dashboard.
-- `components/DashboardCalendar.qml`: calendario mensual con navegacion.
-- `components/DashboardGauge.qml`: indicadores circulares de CPU, RAM y disco.
-- `components/DashboardPlayerCard.qml`: tarjeta vertical de musica y visualizador.
-- `components/DashboardWeather.qml` y `DashboardWeatherIcon.qml`: pagina de clima e iconos.
-- `components/DashboardMedia.qml`: pagina Media.
-- `components/DashboardPerformance.qml`: pagina Rendimiento.
-- `components/DashboardWorkspaces.qml`: pagina Escritorios.
-- `components/PanelAction.qml`, `PanelPage.qml` y `StatCard.qml`: piezas compartidas.
+- `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y marco del panel.
+- `components/DashboardOverview.qml`: distribucion de los seis paneles numerados de Dashboard.
+- `components/BarItem.qml` y `SidePanel.qml`: piezas compartidas del lateral.
 
 Solo se conservan los widgets utilizados por el marco y sus paneles.
-Los controles de Dashboard se cargan desde `components/DashboardOverview.qml`.
+Los paneles de Dashboard se declaran en `components/DashboardOverview.qml`.
 Los widgets del lateral se declaran en `frame-left`, dentro de `config.yaml`.
-Para elegir la carpeta de fondos, edita `settings.folders` en
-`widgets/Wallpapers/Wallpapers.qml`; usa `C:\Users\iztli\Pictures\wallpapers`.
+Para elegir la carpeta de fondos del lanzador, edita `wallpaperFolders` en
+`components/BottomLauncher.qml`; usa `C:\Users\iztli\Pictures\wallpapers`.
 
 ## Usar esta carpeta
 
