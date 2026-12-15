@@ -21,6 +21,7 @@ El lateral izquierdo muestra, de arriba abajo:
 - Abajo, aplicaciones abiertas o fijadas, calendario y reloj de 12 horas con
   hora y minutos centrados en filas separadas y A. M./P. M. en una sola linea
   debajo, con el mismo tamaño que los numeros.
+  El reloj es solo informativo: los clics no abren el calendario ni cambian el formato.
   El bloque ajusta su altura al contenido. Una capsula agrupa red, Bluetooth, bateria
   (solo en equipos compatibles) y un selector de planes de energia. Este permite
   elegir Economizador (hoja), Equilibrado (balanza) o Alto rendimiento (cohete)

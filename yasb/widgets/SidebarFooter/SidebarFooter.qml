@@ -30,6 +30,7 @@ Local.BarItem {
                 color: root.bar.theme.colors.textOnAccent
             }
             Builtin.Clock {
+                enabled: false
                 bar: root.bar
                 width: parent.width
                 padding: 0
