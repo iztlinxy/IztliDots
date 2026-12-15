@@ -19,8 +19,12 @@ El lateral izquierdo muestra, de arriba abajo:
 - En el centro, icono y nombre vertical de la aplicacion activa; el titulo
   completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
 - Abajo, aplicaciones abiertas o fijadas, calendario y reloj de 12 horas con
-  hora, minutos y am/pm apilados. Una capsula agrupa red, Bluetooth y bateria
-  (solo en equipos compatibles); el boton de energia queda separado al final.
+  hora, minutos y am/pm apilados. Una capsula agrupa red, Bluetooth, bateria
+  (solo en equipos compatibles) y un selector de planes de energia. Este permite
+  elegir Economizador (hoja), Equilibrado (balanza) o Alto rendimiento (cohete)
+  mediante tres iconos en una fila. Muestra el perfil activo en texto y resalta
+  su icono, sin tooltips.
+  El boton de sesion y energia queda separado al final.
 
 Los escritorios comparten una capsula sutil derivada del tema global.
 Mide 28 px de ancho y queda centrada en el lateral de 48 px, con 10 px de margen
@@ -93,6 +97,8 @@ pantalla se conservan.
 - `widgets/QuickLaunch/`, `SidebarNavigation/` y `GlazeWorkspaces/`: buscador y navegacion superior.
 - `widgets/SidebarApp/`: aplicacion activa al centro.
 - `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
+- `widgets/SidebarPowerPlans/`: selector de los tres planes de energia principales de Windows.
+- `components/PowerProfileIcon.qml`: iconos de hoja, balanza y cohete del selector.
 - `components/WorkspaceCatalog.qml`: lista completa de escritorios, compartida por la barra y el panel.
 - `components/BottomLauncher.qml` y `LauncherResult.qml`: lanzador inferior y selector de fondos.
 - `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y navegacion del panel.
