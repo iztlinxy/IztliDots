@@ -102,9 +102,9 @@ pantalla se conservan.
 - `components/DashboardWorkspaces.qml`: pagina Escritorios.
 - `components/PanelAction.qml`, `PanelPage.qml` y `StatCard.qml`: piezas compartidas.
 
-Las carpetas de los widgets anteriores se conservan para reutilizar sus
-controles dentro de Resumen. Los widgets del lateral se declaran por separado
-en `frame-left`, dentro de `config.yaml`.
+Solo se conservan los widgets utilizados por el marco y sus paneles.
+Los controles de Resumen se cargan desde `components/DashboardOverview.qml`.
+Los widgets del lateral se declaran en `frame-left`, dentro de `config.yaml`.
 Para elegir la carpeta de fondos, edita `settings.folders` en
 `widgets/Wallpapers/Wallpapers.qml`; usa `C:\Users\iztli\Pictures\wallpapers`.
 
