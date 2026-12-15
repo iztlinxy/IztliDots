@@ -40,7 +40,7 @@ Local.BarItem {
                 lineHeight: root.compact ? 18 : 20
                 settings.locale: "es_MX"
                 textFormat: Text.RichText
-                settings.format: "hh'<br/>'mm'<br/>'AP"
+                settings.format: "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
                 settings.alternateFormat: "dd'<br/>'MMM"
                 color: root.bar.theme.colors.textOnAccent
                 settings.font.pixelSize: root.compact ? 13 : 14
