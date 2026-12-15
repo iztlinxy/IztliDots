@@ -27,8 +27,9 @@ El lateral izquierdo muestra, de arriba abajo:
   elegir Economizador (hoja), Equilibrado (balanza) o Alto rendimiento (cohete)
   mediante tres iconos en una fila. Muestra el perfil activo en texto y resalta
   su icono, sin tooltips. Al pasar el raton por el icono de planes de energia,
-  el menu se abre tras 180 ms. Se cierra al salir de ese icono, sin retardo
-  configurado (0 ms), incluso al mover el raton sobre el panel.
+  el menu se abre tras 180 ms. Permanece abierto sobre el icono, el panel y la
+  pequeña zona de paso entre ambos. Se cierra al salir de esas areas, sin retardo
+  configurado (0 ms).
   El panel se une a los marcos izquierdo e inferior mediante curvas concavas,
   como una extension de la barra, y comparte su color de fondo.
   El boton de sesion y energia queda separado al final.

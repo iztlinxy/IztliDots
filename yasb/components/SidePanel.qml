@@ -64,7 +64,11 @@ BackdropPopup {
         radius: root.theme.popup.radius
         border.width: 1
         border.color: root.theme.popup.border
-        HoverHandler { id: surfaceHover }
+        HoverHandler {
+            id: surfaceHover
+            parent: surface.parent
+            enabled: root.visible && !root.attached
+        }
     }
     Canvas {
         id: dockedSurface
@@ -75,7 +79,11 @@ BackdropPopup {
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onVisibleChanged: if (visible) requestPaint()
-        HoverHandler { id: dockedHover }
+        HoverHandler {
+            id: dockedHover
+            parent: dockedSurface.parent
+            enabled: root.visible && root.attached
+        }
         onPaint: {
             const ctx = getContext("2d"), r = root.dockInset, w = width, h = height
             ctx.reset()

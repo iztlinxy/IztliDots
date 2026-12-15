@@ -11,14 +11,11 @@ Button {
     implicitHeight: 22
     padding: 0
     hoverEnabled: true
+    readonly property bool pointerWithinMenu: hovered || panel.hovered || bridgeHover.hovered
+    onPointerWithinMenuChanged: updateCloseTimer()
     onHoveredChanged: {
-        if (hovered) {
-            closeTimer.stop()
-            if (!panel.visible) openTimer.restart()
-        } else {
-            openTimer.stop()
-            if (panel.visible) closeTimer.restart()
-        }
+        if (hovered && !panel.visible) openTimer.restart()
+        else openTimer.stop()
     }
     readonly property var mainPlans: [
         { id: "a1841308-3541-4fab-bc81-f71556f20b4a", name: "Economizador", icon: "saver" },
@@ -28,10 +25,18 @@ Button {
     readonly property string activePlan: PowerPlans.plans.find(plan => plan.id === PowerPlans.activeId)?.name || "Desconocido"
     readonly property string activeIcon: mainPlans.find(plan => plan.id === PowerPlans.activeId)?.icon || "performance"
     Accessible.name: "Planes de energía. Perfil actual: " + activePlan
+    function updateCloseTimer() {
+        if (!panel.visible || pointerWithinMenu) closeTimer.stop()
+        else closeTimer.restart()
+    }
     function showPanel() {
         openTimer.stop()
         closeTimer.stop()
         if (!root.Window.window?.visible || panel.visible) return
+        const origin = root.mapToItem(root.bar, 0, 0)
+        pointerBridge.x = root.bar.edge === "right" ? -origin.x - 1 : 0
+        pointerBridge.width = root.bar.edge === "left"
+            ? Math.max(root.width, root.bar.width - origin.x + 1) : root.width - pointerBridge.x
         if (!PowerPlans.loading) PowerPlans.refresh()
         panel.showPanel()
     }
@@ -46,7 +51,15 @@ Button {
     Timer {
         id: closeTimer
         interval: 0
-        onTriggered: if (!root.hovered) panel.close()
+        onTriggered: if (!root.pointerWithinMenu) panel.close()
+    }
+    Item {
+        id: pointerBridge
+        parent: root
+        visible: panel.visible
+        width: root.width
+        height: root.height
+        HoverHandler { id: bridgeHover }
     }
 
     background: Rectangle {
@@ -81,7 +94,7 @@ Button {
         height: content.implicitHeight + 32 + 2 * dockInset
         onVisibleChanged: {
             if (!visible) { openTimer.stop(); closeTimer.stop() }
-            else if (!root.hovered) closeTimer.restart()
+            else root.updateCloseTimer()
         }
         Column {
             id: content
