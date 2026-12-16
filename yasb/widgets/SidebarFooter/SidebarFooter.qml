@@ -10,7 +10,7 @@ Local.BarItem {
         id: sections
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
-        spacing: 10
+        spacing: root.bar.height < 640 ? 5 : 10
         Sidebar.SidebarTray { bar: root.bar; anchors.horizontalCenter: parent.horizontalCenter }
         Sidebar.SidebarClock { bar: root.bar; width: parent.width }
         Sidebar.SidebarStatus { bar: root.bar; anchors.horizontalCenter: parent.horizontalCenter }

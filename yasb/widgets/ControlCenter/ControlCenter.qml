@@ -48,13 +48,7 @@ Item {
     }
     Connections {
         target: root.Window.window
-        function onVisibleChanged() {
-            if (!root.Window.window?.visible) {
-                reveal.stop()
-                dismiss.stop()
-                panel.hide()
-            }
-        }
+        function onVisibleChanged() { reveal.stop(); dismiss.stop() }
         function onXChanged() { if (panel.visible) panel.hide() }
         function onYChanged() { if (panel.visible) panel.hide() }
     }

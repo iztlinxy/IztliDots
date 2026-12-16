@@ -49,6 +49,10 @@ BackdropPopup {
         y = Math.round(Math.max(top, dockToBottom && attached ? bottom - height : Math.min(py, bottom - height)))
     }
 
+    Connections {
+        target: root.ownerBar.Window.window
+        function onVisibleChanged() { if (!root.ownerBar.Window.window?.visible) root.hide() }
+    }
     Component.onDestruction: hide()
     Connections {
         target: root

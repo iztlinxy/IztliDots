@@ -19,6 +19,8 @@ QtObject {
         { key: "battery", label: "Batería", initial: true },
         { key: "powerPlans", label: "Planes de energía", initial: true },
         { key: "visualizer", label: "Visualizador de música", initial: true },
+        { key: "desktopClock", label: "Reloj sobre el fondo", initial: false },
+        { key: "desktopVisualizer", label: "Visualizador sobre el fondo", initial: false },
         { key: "osd", label: "Indicadores de nivel", initial: true },
         { key: "micOsd", label: "Indicador de micrófono", initial: false }
     ]

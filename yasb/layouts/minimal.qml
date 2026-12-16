@@ -34,7 +34,7 @@ Bar {
             if (root.vertical) return
             const sides = Shared.FrameState.widths[root.screenName] || {}
             const w = width, h = height, edge = 8
-            const left = sides.left || 40, right = sides.right || 8
+            const left = sides.left || 48, right = sides.right || 8
             const r = Math.max(0, Math.min(20, h - edge))
             if (root.edge === "bottom") { ctx.translate(0, h); ctx.scale(1, -1) }
             ctx.fillStyle = root.theme.bar.background

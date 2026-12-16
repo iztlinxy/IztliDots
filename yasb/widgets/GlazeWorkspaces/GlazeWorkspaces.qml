@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import Yasb.Bar
 import "../../services" as Services
 import "../../components" as Local
 
@@ -13,7 +14,10 @@ Local.BarItem {
     readonly property color activeIconColor: bar.theme.colors.textOnAccent
     readonly property color emptyColor: bar.theme.colors.textTertiary
     implicitWidth: 28
-    implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 12), Math.max(34, Math.min(Math.floor(bar.height * 0.36), bar.height - 490)))
+    readonly property Bar frame: bar as Bar
+    readonly property real available: bar.height - bar.topPadding - bar.bottomPadding
+        - (frame?.bottomSlot.contentLength ?? 0) - 28 - 3 * bar.spacing
+    implicitHeight: Math.max(34, Math.min(desktops.implicitHeight + 12, Math.floor(bar.height * 0.36), available))
 
     function revealFocused() {
         const index = glaze.workspaces.findIndex(item => item.focused)

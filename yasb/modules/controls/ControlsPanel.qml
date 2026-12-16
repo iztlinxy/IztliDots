@@ -39,6 +39,7 @@ Column {
         contentHeight: page.height
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {
+            visible: size < 1
             width: 6
             policy: ScrollBar.AsNeeded
             background: Item {}

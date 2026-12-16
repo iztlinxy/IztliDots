@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Yasb
+import "../../services"
 import "../../settings"
 import "../../components"
 
@@ -11,7 +12,7 @@ Column {
     required property AudioInput input
     required property DisplayBrightness display
     signal dismissed()
-    spacing: 12
+    spacing: 9
 
     WifiNetworks { id: wifi; watching: root.visible }
     BluetoothMonitor { id: bluetooth; watching: root.visible }
@@ -61,10 +62,27 @@ Column {
             onClicked: root.openSettings("gaming-gamemode")
         }
     }
+    Row {
+        spacing: 8
+        ActionTile {
+            text: selected ? "Permitir reposo" : "Sin reposo 1 h"
+            glyph: "\ue823"
+            selected: Utilities.awake.running
+            Accessible.name: selected ? "Permitir suspensión" : "Mantener pantalla y equipo activos una hora"
+            onClicked: selected ? Utilities.awake.kill() : Utilities.awake.run()
+        }
+        ActionTile {
+            text: "Recortes"
+            glyph: "\ue8c8"
+            Accessible.name: "Capturar o grabar con Recortes"
+            onClicked: { root.dismissed(); Utilities.snippingTool.start() }
+        }
+    }
     Text {
         width: parent.width
         visible: !!text
-        text: wifi.error || bluetooth.error
+        text: wifi.error || bluetooth.error || (Utilities.awake.error && Utilities.awake.error !== "Stopped"
+            ? "No se pudo mantener el equipo activo." : "")
         textFormat: Text.PlainText
         color: Caelestia.error
         wrapMode: Text.WordWrap
