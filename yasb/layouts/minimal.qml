@@ -10,6 +10,9 @@ Bar {
     padding: edge === "left" ? 8 : 0
     spacing: edge === "left" ? 6 : 0
     centerSlot.stretch: false
+    // Keep the active window at the physical centre even when the footer is taller.
+    centerSlot.y: root.vertical ? Math.round((root.height - root.topPadding - root.bottomPadding - root.centerSlot.height) / 2) : 0
+    bottomSlot.y: root.vertical ? root.height - root.topPadding - root.bottomPadding - root.bottomSlot.height : 0
 
     function publishWidth() {
         Shared.FrameState.setWidth(screenName, edge, width)

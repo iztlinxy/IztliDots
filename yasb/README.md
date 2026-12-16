@@ -16,13 +16,17 @@ El lateral izquierdo muestra, de arriba abajo:
 - Capsula ovalada para los escritorios de GlazeWM, debajo de Quick Launch.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
+- En el centro del lateral aparece el icono y el titulo vertical de la ventana
+  activa. Al pasar el raton se abre una vista previa en vivo con el nombre de la
+  aplicacion; haz clic en la miniatura o su cabecera para activar la ventana.
+  El titulo se recorta al espacio disponible para no tapar los otros controles.
 - Abajo, una flecha abre la bandeja del sistema en un panel unido al lateral,
   con curvas concavas y el mismo fondo del marco. Muestra todos los iconos de
   la bandeja (incluidos los fijados) en una cuadricula de hasta cinco columnas,
   con iconos de 18 px y sus menus nativos al hacer clic derecho. Admite clic,
   doble clic y clic central. Otro clic en la flecha, Escape o un clic fuera
   cierran el panel; permanece abierto mientras se usa el menu de un icono.
-  No se muestran la aplicacion activa ni la lista de ventanas abiertas.
+  La bandeja no incluye una lista de ventanas abiertas.
 - Calendario y reloj de 12 horas con
   hora y minutos centrados en filas separadas y A. M./P. M. en una sola linea
   debajo, con el mismo tamaño que los numeros.
@@ -125,6 +129,7 @@ El pronóstico se conserva entre aperturas.
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
 - `themes/yasb.qml`: paleta azul y esquinas de los paneles.
 - `widgets/QuickLaunch/`, `SidebarNavigation/` y `GlazeWorkspaces/`: buscador y navegacion superior.
+- `widgets/SidebarActiveWindow/`: titulo vertical y vista previa de la ventana activa.
 - `widgets/SidebarFooter/`, `SidebarTray/` y `SidebarPower/`: bandeja del sistema, reloj y controles inferiores.
 - `widgets/SidebarPowerPlans/`: selector de los tres planes de energia principales de Windows.
 - `components/PowerProfileIcon.qml`: iconos de hoja, balanza y cohete del selector.
