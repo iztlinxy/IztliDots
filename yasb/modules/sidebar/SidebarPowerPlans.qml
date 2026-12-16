@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import Yasb
@@ -68,7 +70,7 @@ Button {
             : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
     }
     contentItem: Item {
-        Local.PowerProfileIcon {
+        PowerProfileIcon {
             anchors.centerIn: parent
             width: 16; height: 16
             profile: root.activeIcon
@@ -91,13 +93,13 @@ Button {
         anchor: root
         title: "Perfil de energía"
         width: 300
-        height: content.implicitHeight + 32 + 2 * dockInset
+        height: panelBody.implicitHeight + 32 + 2 * dockInset
         onVisibleChanged: {
             if (!visible) { openTimer.stop(); closeTimer.stop() }
             else root.updateCloseTimer()
         }
         Column {
-            id: content
+            id: panelBody
             x: 16; y: 16 + panel.dockInset
             width: parent.width - 32 - panel.dockInset
             spacing: 8
@@ -145,7 +147,7 @@ Button {
                                 }
                             }
                             contentItem: Item {
-                                Local.PowerProfileIcon {
+                                PowerProfileIcon {
                                     anchors.centerIn: parent
                                     width: 22; height: 22
                                     profile: option.modelData.icon

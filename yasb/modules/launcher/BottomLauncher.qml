@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -86,27 +88,14 @@ Item {
         else search.execute(index)
     }
     LaunchpadApps { id: installedApps }
-    QuickLaunchSearch {
+    AppSearch {
         id: search
-        maxResults: 40
-        providers: {
-            const config = {}
-            const disabled = ["bookmarks", "clipboard_history", "color", "binance", "currency", "dev_tools",
-                "emoji", "file_search", "github_notifications", "hacker_news", "ip_info", "kill_process",
-                "port_viewer", "settings", "snippets", "ssh", "system_commands", "unit_converter", "vscode",
-                "web_search", "window_switcher", "windows_terminal", "world_clock", "wsl"]
-            disabled.forEach(name => config[name] = { enabled: false })
-            config.apps = { enabled: true, prefix: "*", show_recent: false, show_description: true }
-            config.calculator = { enabled: true, prefix: "=" }
-            return config
-        }
         onCloseRequested: panel.close()
         onQueryRequested: text => { field.text = text; root.refreshQuery() }
     }
     WallpaperLibrary {
         id: library
         folders: root.wallpaperFolders
-        animation: ""
     }
     Component.onDestruction: panel.hide()
     BackdropPopup {
@@ -215,6 +204,7 @@ Item {
                         delegate: LauncherResult {
                             required property var modelData
                             bar: root.bar
+                            id: wallpaperRow
                             title: modelData.name
                             description: "Aplicar como fondo de pantalla"
                             imageSource: preview.source
@@ -223,7 +213,7 @@ Item {
                             selected: ListView.isCurrentItem
                             WallpaperThumbnail {
                                 id: preview
-                                path: modelData.path
+                                path: wallpaperRow.modelData.path
                                 size: Qt.size(216, 124)
                             }
                             onClicked: root.chooseWallpaper(modelData.path)

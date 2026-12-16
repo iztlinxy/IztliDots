@@ -1,6 +1,8 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
-import Yasb
+import "../../services" as Services
 import "../../components" as Local
 
 Local.BarItem {
@@ -25,7 +27,7 @@ Local.BarItem {
     }
     onHeightChanged: Qt.callLater(revealFocused)
 
-    Local.WorkspaceCatalog {
+    Services.WorkspaceCatalog {
         id: glaze
         onWorkspacesChanged: Qt.callLater(root.revealFocused)
     }

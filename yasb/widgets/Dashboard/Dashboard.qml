@@ -4,7 +4,7 @@ import QtQuick
 import Yasb
 import Yasb.Bar
 import Yasb.Common
-import "../../components" as Local
+import "../../modules/dashboard" as Local
 
 Item {
     id: root

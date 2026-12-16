@@ -1,5 +1,8 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Yasb
+import "../../modules/launcher" as Launcher
 import "../../components" as Local
 
 Local.BarItem {
@@ -9,9 +12,9 @@ Local.BarItem {
     Accessible.role: Accessible.Button
     Accessible.name: "Abrir Quick Launch"
     function toggleLauncher() {
-        if (launcher.status !== Loader.Ready)
-            launcher.setSource(Qt.resolvedUrl("../../components/BottomLauncher.qml"), { bar: root.bar })
-        if (launcher.item) launcher.item.toggle()
+        launcher.active = true
+        const popup = launcher.item as Launcher.BottomLauncher
+        if (popup) popup.toggle()
     }
     Accessible.onPressAction: toggleLauncher()
     Keys.onReturnPressed: toggleLauncher()
@@ -23,6 +26,8 @@ Local.BarItem {
     }
     Loader {
         id: launcher
+        active: false
+        sourceComponent: Launcher.BottomLauncher { bar: root.bar }
     }
     Text {
         anchors.centerIn: parent

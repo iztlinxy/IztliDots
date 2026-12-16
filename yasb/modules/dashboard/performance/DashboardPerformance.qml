@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Yasb
+import "../../../services"
 
 Item {
     id: root
@@ -13,31 +14,7 @@ Item {
 
     CpuMonitor { id: cpu; updateInterval: 2000 }
     MemoryMonitor { id: memory; updateInterval: 3000 }
-    Process {
-        id: probe
-        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", `
-$cpu = [Microsoft.Win32.Registry]::GetValue('HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0', 'ProcessorNameString', '')
-$drives = foreach ($d in [IO.DriveInfo]::GetDrives()) {
-    if ($d.DriveType -in 'Fixed','Removable' -and $d.IsReady -and $d.TotalSize -gt 0) {
-        @{ name = $d.Name.TrimEnd('\\'); total = $d.TotalSize; used = $d.TotalSize - $d.TotalFreeSpace }
-    }
-}
-$temp = $null
-foreach ($provider in 'LibreHardwareMonitor','OpenHardwareMonitor') {
-    if (Get-Process -Name $provider -ErrorAction SilentlyContinue) {
-        $sensor = Get-CimInstance -Namespace "root\\$provider" -ClassName Sensor -Filter "SensorType='Temperature'" -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^CPU (Package|Core|CCD|Tctl)' -and $_.Value -gt 0 } |
-            Sort-Object Value -Descending | Select-Object -First 1
-        if ($sensor) { $temp = $sensor.Value; break }
-    }
-}
-@{ cpu = $cpu.Trim(); system = $env:SystemDrive; drives = @($drives); temperature = $temp } | ConvertTo-Json -Depth 3 -Compress
-`]
-        format: "json"
-        active: root.visible
-        interval: root.expanded ? 10000 : 30000
-        timeout: 5000
-    }
+    HardwareProbe { id: probe; active: root.visible; interval: root.expanded ? 10000 : 30000 }
     readonly property var drives: probe.data?.drives ?? []
     readonly property var systemDisk: drives.find(d => d.name === probe.data?.system) ?? drives[0]
     readonly property real cpuUsage: cpu.data.percent?.total ?? -1

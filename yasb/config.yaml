@@ -39,7 +39,7 @@ bars:
     widgets:
       top:
         - QuickLaunch
-        - SidebarNavigation
+        - GlazeWorkspaces
       center:
         - SidebarActiveWindow
       bottom:

@@ -40,10 +40,11 @@ Button {
         maxLength: 0
         onWindowChanged: if (!hasWindow) panel.hide()
     }
+    component WindowActions: Item { readonly property WindowList windows: WindowList {} }
     Loader {
         id: windowActions
         active: panel.visible
-        sourceComponent: Item { readonly property WindowList windows: WindowList {} }
+        sourceComponent: WindowActions {}
     }
     function showPreview() {
         if (!shown || !root.Window.window?.visible) return
@@ -55,7 +56,8 @@ Button {
     }
     function activateWindow() {
         const hwnd = tracker.window.hwnd
-        if (hwnd && windowActions.item) windowActions.item.windows.switchTo(hwnd)
+        const actions = windowActions.item as WindowActions
+        if (hwnd && actions) actions.windows.switchTo(hwnd)
         panel.close()
     }
     Timer { id: openTimer; interval: 180; onTriggered: root.showPreview() }
@@ -118,11 +120,11 @@ Button {
         pinned: true
         title: "Vista previa de la ventana activa"
         width: Math.min(380, root.Screen.width - root.bar.width - 16)
-        height: content.implicitHeight + 24 + 2 * dockInset
+        height: panelBody.implicitHeight + 24 + 2 * dockInset
         onHeightChanged: if (visible) placePanel()
         onVisibleChanged: if (!visible) { openTimer.stop(); closeTimer.stop() }
         Column {
-            id: content
+            id: panelBody
             x: 12; y: panel.dockInset + 12
             width: panel.width - 24
             spacing: 12
