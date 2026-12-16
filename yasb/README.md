@@ -92,8 +92,17 @@ derecha y muestra la portada, el progreso y los controles disponibles.
 
 - **Media** amplía el reproductor y permite cambiar de posición si la aplicación
   lo admite.
-- **Rendimiento** muestra el uso de CPU, memoria y espacio en el disco del sistema.
-  También puedes pasar el ratón sobre los anillos para ver los porcentajes.
+- **Rendimiento** muestra CPU y GPU arriba, con almacenamiento, red y memoria
+  debajo. La batería solo aparece si Windows la detecta. La columna se llena
+  según el porcentaje y muestra si se está cargando. Sin batería, las demás
+  tarjetas aprovechan todo el ancho.
+  El selector de almacenamiento permite cambiar entre unidades locales.
+  La gráfica de red muestra descarga y subida, con totales de la sesión.
+  La temperatura de CPU se obtiene de LibreHardwareMonitor u OpenHardwareMonitor
+  si están en ejecución y exponen un sensor compatible. Si faltan temperaturas,
+  se muestra la frecuencia de CPU o el uso de memoria de video, según corresponda.
+  En la vista principal, los anillos muestran CPU, RAM y disco del sistema.
+  Pasa el ratón para ver el porcentaje o haz clic para abrir Rendimiento.
 - **Clima** permite buscar y seleccionar una ciudad y ver el pronóstico de siete
   días. Usa la ubicación guardada en YASB con el identificador `weather`.
   También se abre con un clic en la tarjeta del clima.
@@ -124,6 +133,7 @@ El pronóstico se conserva entre aperturas.
 - `components/DashboardOverview.qml`: pestañas, perfil, reloj y distribución del Dashboard.
 - `components/DashboardCalendar.qml`, `DashboardMedia.qml`, `DashboardPerformance.qml` y
   `DashboardWeather.qml`: calendario, reproductor, medidores y clima.
+- `components/Performance*.qml`: tarjetas de rendimiento, gráfica de red y anillos.
 - `components/BarItem.qml` y `SidePanel.qml`: piezas compartidas del lateral.
 
 Solo se conservan los widgets utilizados por el marco y sus paneles.
