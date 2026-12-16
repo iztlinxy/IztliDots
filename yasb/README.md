@@ -109,8 +109,8 @@ derecha y muestra la portada, el progreso y los controles disponibles.
   También se abre con un clic en la tarjeta del clima.
 
 El panel permanece abierto mientras el raton esta en el activador o dentro del
-panel. Se cierra 450 ms despues de salir, al pulsar Escape o con el boton de
-cerrar. Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
+panel. Se cierra 450 ms despues de salir o al pulsar Escape.
+Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
 Los cambios de foco entre ventanas no cierran el panel mientras se usa con el raton.
 El panel se cierra cuando su borde superior se oculta en pantalla completa.
 

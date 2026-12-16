@@ -10,7 +10,6 @@ Item {
     id: root
     required property BarBase bar
     required property WeatherForecast weather
-    signal dismissed()
     property int page: 0
     property date now: new Date()
     readonly property string icons: bar.theme.bar.iconFont.family
@@ -80,14 +79,6 @@ Item {
                 }
             }
         }
-    }
-    DashboardButton {
-        anchors.right: parent.right
-        width: 26; height: 26
-        text: "Cerrar Dashboard"
-        glyph: "\ue711"
-        size: 11
-        onClicked: root.dismissed()
     }
     Rectangle { y: 59; width: parent.width; height: 1; color: "#1affffff" }
     Rectangle {

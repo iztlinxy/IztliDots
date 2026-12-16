@@ -119,7 +119,6 @@ Item {
                 sourceComponent: Local.DashboardOverview {
                     bar: root.bar
                     weather: forecast
-                    onDismissed: panel.close()
                 }
             }
         }
