@@ -40,8 +40,6 @@ bars:
       top:
         - QuickLaunch
         - SidebarNavigation
-      center:
-        - SidebarApp
       bottom:
         - SidebarFooter
 

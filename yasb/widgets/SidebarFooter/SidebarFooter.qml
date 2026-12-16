@@ -1,7 +1,7 @@
 import QtQuick
 import Yasb.Widgets as Builtin
 import "../../components" as Local
-import "../SidebarApps" as Apps
+import "../SidebarTray" as Tray
 import "../SidebarPower" as Power
 import "../SidebarPowerPlans" as Plans
 
@@ -15,7 +15,7 @@ Local.BarItem {
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
         spacing: 10
-        Apps.SidebarApps { bar: root.bar; width: parent.width }
+        Tray.SidebarTray { bar: root.bar; anchors.horizontalCenter: parent.horizontalCenter }
         Column {
             width: parent.width
             spacing: 6

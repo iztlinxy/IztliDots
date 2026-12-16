@@ -16,9 +16,14 @@ El lateral izquierdo muestra, de arriba abajo:
 - Capsula ovalada para los escritorios de GlazeWM, debajo de Quick Launch.
 - Todas las barras muestran los mismos escritorios de todos los monitores,
   incluidos los vacios aun no abiertos. Clic para cambiar; rueda para navegar.
-- En el centro, icono y nombre vertical de la aplicacion activa; el titulo
-  completo se muestra al pasar el raton. Sin ventana activa muestra Escritorio.
-- Abajo, aplicaciones abiertas o fijadas, calendario y reloj de 12 horas con
+- Abajo, una flecha abre la bandeja del sistema en un panel unido al lateral,
+  con curvas concavas y el mismo fondo del marco. Muestra todos los iconos de
+  la bandeja (incluidos los fijados) en una cuadricula de hasta cinco columnas,
+  con iconos de 18 px y sus menus nativos al hacer clic derecho. Admite clic,
+  doble clic y clic central. Otro clic en la flecha, Escape o un clic fuera
+  cierran el panel; permanece abierto mientras se usa el menu de un icono.
+  No se muestran la aplicacion activa ni la lista de ventanas abiertas.
+- Calendario y reloj de 12 horas con
   hora y minutos centrados en filas separadas y A. M./P. M. en una sola linea
   debajo, con el mismo tamaño que los numeros.
   El reloj es solo informativo: los clics no abren el calendario ni cambian el formato.
@@ -39,12 +44,11 @@ Mide 28 px de ancho y queda centrada en el lateral de 48 px, con 10 px de margen
 a cada lado. Los Pac-Man miden 14 px; el enfocado tiene un circulo de 24 px con
 el color `selected`, los ocupados muestran un Pac-Man claro y los vacios un
 punto tenue. Sus nombres y cantidad de ventanas aparecen al pasar el raton.
-Las aplicaciones se muestran solo en el grupo inferior, con iconos de 18 px,
-sin indicadores laterales ni fondo de seleccion. El microfono sigue retirado.
+Los iconos de aplicaciones aparecen solo dentro de la bandeja desplegable.
+El microfono sigue retirado.
 Los colores se ajustan globalmente en `themes/yasb.qml`.
 Si el grupo crece demasiado, se puede arrastrar verticalmente; la rueda cambia
-de escritorio y mantiene visible el enfocado. El grupo inferior de aplicaciones
-conserva su propio desplazamiento.
+de escritorio y mantiene visible el enfocado.
 
 `components/WorkspaceCatalog.qml` combina el estado global de GlazeWM con los
 nombres de la lista `workspaces` de su YAML. Lee `GLAZEWM_CONFIG_PATH`, la carpeta
@@ -108,8 +112,7 @@ Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraro
 - `layouts/FrameState/`: comparte el ancho de los laterales por monitor para alinear las esquinas.
 - `themes/yasb.qml`: paleta azul y esquinas de los paneles.
 - `widgets/QuickLaunch/`, `SidebarNavigation/` y `GlazeWorkspaces/`: buscador y navegacion superior.
-- `widgets/SidebarApp/`: aplicacion activa al centro.
-- `widgets/SidebarFooter/`, `SidebarApps/` y `SidebarPower/`: aplicaciones, reloj y controles inferiores.
+- `widgets/SidebarFooter/`, `SidebarTray/` y `SidebarPower/`: bandeja del sistema, reloj y controles inferiores.
 - `widgets/SidebarPowerPlans/`: selector de los tres planes de energia principales de Windows.
 - `components/PowerProfileIcon.qml`: iconos de hoja, balanza y cohete del selector.
 - `components/WorkspaceCatalog.qml`: lista completa de escritorios de GlazeWM para el lateral.
