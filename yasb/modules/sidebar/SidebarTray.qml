@@ -30,15 +30,15 @@ Button {
 
     background: Rectangle {
         radius: 14
-        color: root.down ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.18)
-            : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
+        color: root.down ? Qt.alpha(root.bar.theme.colors.text, 0.18)
+            : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
     }
     contentItem: Text {
         text: "\u203a"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.pixelSize: 22
-        color: root.bar.theme.colors.textOnAccent
+        color: root.bar.theme.colors.text
         rotation: panel.visible ? 180 : 0
         Behavior on rotation { NumberAnimation { duration: 120 } }
     }
@@ -68,7 +68,7 @@ Button {
             anchors.fill: parent
             radius: 10
             color: hover.hovered || icon.activeFocus
-                ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
+                ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
         }
         Image {
             anchors.centerIn: parent
@@ -129,7 +129,7 @@ Button {
             anchors.centerIn: parent
             visible: panel.iconCount === 0
             text: "Sin iconos"
-            color: root.bar.theme.colors.textOnAccent
+            color: root.bar.theme.colors.text
         }
     }
 }

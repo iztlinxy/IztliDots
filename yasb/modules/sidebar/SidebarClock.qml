@@ -15,7 +15,7 @@ Column {
         verticalAlignment: Text.AlignVCenter
         font.family: root.bar.theme.bar.iconFont.family
         font.pixelSize: 15
-        color: root.bar.theme.colors.textOnAccent
+        color: root.bar.theme.colors.text
     }
     Builtin.Clock {
         enabled: false
@@ -30,7 +30,7 @@ Column {
         textFormat: Text.RichText
         settings.format: "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
         settings.alternateFormat: "dd'<br/>'MMM"
-        color: root.bar.theme.colors.textOnAccent
+        color: root.bar.theme.colors.text
         settings.font.pixelSize: root.compact ? 13 : 14
     }
 }

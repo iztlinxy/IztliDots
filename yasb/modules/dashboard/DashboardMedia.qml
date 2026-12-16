@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb
 
@@ -10,7 +11,7 @@ Rectangle {
     width: expanded ? 768 : 182
     height: 410
     radius: 52
-    color: "#0affffff"
+    color: Caelestia.card
     NowPlaying { id: player; positionInterval: 1000 }
 
     Item {
@@ -30,21 +31,21 @@ Rectangle {
                 ctx.scale(c / 78, c / 78)
                 ctx.lineWidth = 5
                 ctx.lineCap = "round"
-                ctx.strokeStyle = "#494949"
+                ctx.strokeStyle = Caelestia.divider
                 ctx.beginPath()
                 ctx.arc(0, 0, 73, Math.PI, Math.PI * 2)
                 ctx.stroke()
-                ctx.strokeStyle = "white"
+                ctx.strokeStyle = Caelestia.primary
                 ctx.beginPath()
                 ctx.arc(0, 0, 73, Math.PI, Math.PI * (1 + fraction))
                 ctx.stroke()
-                ctx.fillStyle = "#fff"
+                ctx.fillStyle = Caelestia.primary
                 for (const x of [-73, 73]) {
                     ctx.beginPath()
                     ctx.arc(x, 0, 2.4, 0, Math.PI * 2)
                     ctx.fill()
                 }
-                ctx.fillStyle = "#434343"
+                ctx.fillStyle = Caelestia.secondaryContainer
                 ctx.beginPath()
                 for (let i = 0; i <= 240; i++) {
                     const angle = i * Math.PI / 120
@@ -68,7 +69,7 @@ Rectangle {
             text: "\ue8b9"
             font.family: "Segoe Fluent Icons"
             font.pixelSize: root.expanded ? 66 : 42
-            color: "#ccc"
+            color: Caelestia.muted
         }
     }
 
@@ -91,13 +92,16 @@ Rectangle {
                     textFormat: Text.PlainText
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    color: index === 0 ? "white" : "#aaa"
+                    color: index === 0 ? Caelestia.text : Caelestia.muted
                     font.pixelSize: (index === 0 ? 18 : 15) + (root.expanded ? 6 : 0)
                     font.weight: index === 0 ? Font.DemiBold : Font.Normal
                 }
             }
         }
         Slider {
+            palette.highlight: Caelestia.primary
+            palette.button: Caelestia.primary
+            palette.mid: Caelestia.divider
             visible: root.expanded
             enabled: player.canSeek && player.duration > 0
             Accessible.name: "Posición de reproducción"

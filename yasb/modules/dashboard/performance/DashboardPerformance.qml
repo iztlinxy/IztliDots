@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../../settings"
 import QtQuick.Controls
 import Yasb
 import "../../../services"
@@ -33,7 +34,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !root.expanded
-        color: "#0affffff"
+        color: Caelestia.card
         radius: 16
     }
     Repeater {
@@ -63,7 +64,7 @@ Item {
                     visible: stat.index !== 2
                     anchors.centerIn: parent
                     text: stat.index === 0 ? "\ue950" : "\ue964"
-                    color: stat.percent < 0 ? "#888" : "#f5f5f5"
+                    color: stat.percent < 0 ? Caelestia.outline : Caelestia.text
                     font.family: "Segoe Fluent Icons"
                     font.pixelSize: 22
                 }
@@ -74,7 +75,7 @@ Item {
                     width: 17; height: 24; radius: 3
                     color: "transparent"
                     border.width: 2
-                    border.color: stat.percent < 0 ? "#888" : "#f5f5f5"
+                    border.color: stat.percent < 0 ? Caelestia.outline : Caelestia.text
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 5; width: 9; height: 9; radius: 5

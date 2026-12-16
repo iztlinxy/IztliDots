@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../settings"
 
 Canvas {
     id: ring
@@ -17,7 +18,7 @@ Canvas {
         ctx.reset()
         ctx.lineWidth = c * (open ? 0.12 : 0.14)
         ctx.lineCap = "round"
-        ctx.strokeStyle = "#494949"
+        ctx.strokeStyle = Caelestia.divider
         ctx.beginPath()
         ctx.arc(c, c, r, start, start + sweep)
         ctx.stroke()
@@ -25,12 +26,12 @@ Canvas {
         const fraction = Math.min(1, percent / 100)
         if (fraction > 0) {
             ctx.beginPath()
-            ctx.strokeStyle = "#f4f4f4"
+            ctx.strokeStyle = Caelestia.primary
             ctx.arc(c, c, r, start, start + sweep * fraction)
             ctx.stroke()
         }
         const dot = open ? start + sweep : start - 0.36
-        ctx.fillStyle = "#eee"
+        ctx.fillStyle = Caelestia.primary
         ctx.beginPath()
         ctx.arc(c + r * Math.cos(dot), c + r * Math.sin(dot), c * 0.046, 0, 2 * Math.PI)
         ctx.fill()

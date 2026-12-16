@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../../settings"
 import QtQuick.Controls.Basic as Basic
 import Yasb
 
@@ -61,13 +62,13 @@ Item {
                 text: meter.percent >= 0 ? Math.round(meter.percent) + "%" : "—"
                 font.pixelSize: 23
                 font.weight: Font.DemiBold
-                color: "#f2f2f2"
+                color: Caelestia.text
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "En uso"
                 font.pixelSize: 13
-                color: "#ccc"
+                color: Caelestia.muted
             }
         }
         open: true
@@ -79,7 +80,7 @@ Item {
         width: Math.round(root.mainWidth * 0.38)
         height: root.height - y
         radius: 35
-        color: "#0bffffff"
+        color: Caelestia.card
         Meter {
             id: diskMeter
             x: 9; y: 33
@@ -94,7 +95,7 @@ Item {
             Text {
                 width: parent.width
                 text: "Almacenamiento"
-                color: "#eee"
+                color: Caelestia.text
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
                 fontSizeMode: Text.HorizontalFit
@@ -106,7 +107,7 @@ Item {
                 font.pixelSize: 15
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 10
-                color: "#ccc"
+                color: Caelestia.muted
             }
         }
         Basic.ComboBox {
@@ -122,14 +123,14 @@ Item {
             onActivated: index => root.selectedName = root.drives[index].name
             background: Rectangle {
                 radius: 19
-                color: selector.hovered ? "#515151" : "#444"
+                color: selector.hovered ? Caelestia.highest : Caelestia.high
             }
             contentItem: Text {
                 text: selector.currentText ? "Unidad " + selector.currentText : "Sin unidades"
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                color: "#eee"
+                color: Caelestia.text
             }
             indicator: Text {
                 anchors.right: parent.right
@@ -139,14 +140,14 @@ Item {
                 text: "\ue70d"
                 font.family: "Segoe Fluent Icons"
                 font.pixelSize: 12
-                color: "#ddd"
+                color: Caelestia.muted
             }
             popup: Basic.Popup {
                 y: -height - 4
                 width: selector.width
                 height: Math.min(160, choices.contentHeight + 8)
                 padding: 4
-                background: Rectangle { radius: 15; color: "#424242" }
+                background: Rectangle { radius: 15; color: Caelestia.high }
                 contentItem: ListView {
                     id: choices
                     clip: true
@@ -163,13 +164,13 @@ Item {
                 highlighted: selector.highlightedIndex === index
                 contentItem: Text {
                     text: "Unidad " + option.modelData
-                    color: "#eee"
+                    color: Caelestia.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
                     radius: 11
-                    color: option.highlighted || option.hovered ? "#555" : "transparent"
+                    color: option.highlighted || option.hovered ? Caelestia.highest : "transparent"
                 }
             }
         }
@@ -186,7 +187,7 @@ Item {
         width: Math.max(128, Math.round(root.mainWidth * 0.19))
         height: root.height - y
         radius: 15
-        color: "#0bffffff"
+        color: Caelestia.card
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 19
@@ -196,13 +197,13 @@ Item {
                 text: "\ue964"
                 font.family: "Segoe Fluent Icons"
                 font.pixelSize: 18
-                color: "#eee"
+                color: Caelestia.text
             }
             Text {
                 text: "Memoria"
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
-                color: "#eee"
+                color: Caelestia.text
             }
         }
         Meter {
@@ -217,7 +218,7 @@ Item {
             width: parent.width - 12
             horizontalAlignment: Text.AlignHCenter
             text: root.capacity(root.ram.used, root.ram.total)
-            color: "#ddd"
+            color: Caelestia.muted
             font.pixelSize: 14
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 11
@@ -230,7 +231,7 @@ Item {
         anchors.right: parent.right
         width: 108; height: parent.height
         radius: 16
-        color: "#444"
+        color: Caelestia.high
         readonly property int charge: Math.max(0, Math.min(100, battery.data.percent ?? 0))
         readonly property string status: battery.data.charging ? "Cargando"
             : charge === 100 ? "Completa" : battery.data.pluggedIn ? "Conectada" : "En uso"
@@ -275,7 +276,7 @@ Item {
                 }
             }
         }
-        BatteryText { anchors.fill: parent; ink: "#fff" }
+        BatteryText { anchors.fill: parent; ink: Caelestia.text }
         Item {
             anchors.bottom: parent.bottom
             width: parent.width
@@ -285,8 +286,8 @@ Item {
                 anchors.bottom: parent.bottom
                 width: parent.width; height: batteryCard.height
                 radius: batteryCard.radius
-                color: "#cdcdcd"
-                BatteryText { anchors.fill: parent; ink: "#292929" }
+                color: Caelestia.primary
+                BatteryText { anchors.fill: parent; ink: Caelestia.primaryInk }
             }
         }
     }

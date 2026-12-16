@@ -70,7 +70,7 @@ Button {
     }
     background: Rectangle {
         radius: 12
-        color: root.hovered || root.visualFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.09) : "transparent"
+        color: root.hovered || root.visualFocus ? Qt.alpha(root.bar.theme.colors.text, 0.09) : "transparent"
     }
     contentItem: Item {
         Image {
@@ -87,7 +87,7 @@ Button {
             text: "\ue737"
             font.family: root.bar.theme.bar.iconFont.family
             font.pixelSize: 16
-            color: root.bar.theme.colors.textOnAccent
+            color: root.bar.theme.colors.text
         }
         Item {
             y: 28; width: parent.width; height: Math.max(0, parent.height - y)
@@ -98,7 +98,7 @@ Button {
                 text: tracker.text
                 textFormat: Text.PlainText
                 font: root.bar.theme.bar.font
-                color: root.bar.theme.colors.textOnAccent
+                color: root.bar.theme.colors.text
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
@@ -147,7 +147,7 @@ Button {
                             text: tracker.text
                             textFormat: Text.PlainText
                             font.pixelSize: 14
-                            color: root.bar.theme.colors.textOnAccent
+                            color: root.bar.theme.colors.text
                             elide: Text.ElideRight
                         }
                         Text {
@@ -155,7 +155,7 @@ Button {
                             text: tracker.window.app_name || tracker.window.process?.name || ""
                             textFormat: Text.PlainText
                             font.pixelSize: 12
-                            color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.7)
+                            color: Qt.alpha(root.bar.theme.colors.text, 0.7)
                             elide: Text.ElideRight
                         }
                     }
@@ -164,13 +164,13 @@ Button {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "\u203a"
                         font.pixelSize: 24
-                        color: root.bar.theme.colors.textOnAccent
+                        color: root.bar.theme.colors.text
                     }
                 }
             }
             Rectangle {
                 width: parent.width; height: Math.round(width * 9 / 16)
-                radius: 6; color: "#252525"
+                radius: 6; color: root.bar.theme.colors.card
                 Loader {
                     anchors.fill: parent
                     anchors.margins: 3

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb
 
@@ -17,7 +18,7 @@ Item {
     component SkyIcon: Text {
         required property string condition
         font.family: "Segoe Fluent Icons"
-        color: "#ccc"
+        color: Caelestia.tertiary
         text: condition === "sunnyDay" ? "\ue706" : condition === "clearNight" ? "\ue708"
             : condition.startsWith("thunder") ? "\ue945"
             : "\ue753"
@@ -36,7 +37,7 @@ Item {
                     height: drops.snow ? width : width * 2
                     radius: width / 2
                     rotation: 20
-                    color: "#ccc"
+                    color: Caelestia.muted
                 }
             }
         }
@@ -47,7 +48,7 @@ Item {
         y: root.expanded ? 64 : 0
         width: root.width; height: root.expanded ? 196 : 121
         radius: 38
-        color: hover.hovered ? "#16ffffff" : "#0affffff"
+        color: hover.hovered ? Caelestia.highest : Caelestia.card
         HoverHandler {
             id: hover
             enabled: !root.expanded
@@ -72,14 +73,14 @@ Item {
                 width: parent.width
                 visible: root.expanded && root.weather.hasLocation
                 text: root.weather.location.name || ""
-                color: "#ddd"; font.pixelSize: 19
+                color: Caelestia.muted; font.pixelSize: 19
                 elide: Text.ElideRight
             }
             Text {
                 id: temperature
                 width: parent.width
                 text: root.weather.ready ? root.weather.values.temp : "—°C"
-                color: "white"
+                color: Caelestia.text
                 font.pixelSize: root.expanded ? 46 : 35
                 font.weight: Font.DemiBold
                 fontSizeMode: Text.HorizontalFit
@@ -92,7 +93,7 @@ Item {
                 text: !root.weather.hasLocation ? "Elegir ciudad" : root.weather.ready
                     ? root.weather.values.condition_text : root.weather.loading ? "Cargando…" : "Sin datos"
                 font.pixelSize: root.expanded ? 19 : 15
-                color: "#ddd"
+                color: Caelestia.muted
                 horizontalAlignment: temperature.horizontalAlignment
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -102,7 +103,7 @@ Item {
                 visible: root.expanded && root.weather.ready
                 text: "Sensación " + root.weather.values.feelslike + "    Humedad " + root.weather.values.humidity
                     + "    Viento " + root.weather.values.wind
-                color: "#ccc"
+                color: Caelestia.muted
                 font.pixelSize: 15
             }
         }
@@ -119,9 +120,9 @@ Item {
             leftPadding: 18
             verticalAlignment: TextInput.AlignVCenter
             font.pixelSize: 16
-            color: "white"
-            placeholderTextColor: "#bbb"
-            background: Rectangle { radius: 20; color: "#15ffffff" }
+            color: Caelestia.text
+            placeholderTextColor: Caelestia.muted
+            background: Rectangle { radius: 20; color: Caelestia.high }
             onTextEdited: root.weather.search(text.trim())
             onAccepted: if (root.picking && !root.weather.searching && root.weather.searchResults.length)
                 root.pick(root.weather.searchResults[0])
@@ -162,14 +163,14 @@ Item {
                     required property int index
                     width: (root.width - 6 * 8) / 7
                     height: 111; radius: 20
-                    color: "#0affffff"
+                    color: Caelestia.card
                     Column {
                         anchors.centerIn: parent
                         spacing: 9
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: daily.index ? Qt.locale("es_MX").dayName(daily.modelData.weekday, Locale.ShortFormat) : "Hoy"
-                            color: "#eee"; font.pixelSize: 15
+                            color: Caelestia.text; font.pixelSize: 15
                         }
                         SkyIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -179,7 +180,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Math.round(daily.modelData.low) + "° / " + Math.round(daily.modelData.high) + "°"
-                            color: "#ddd"; font.pixelSize: 14
+                            color: Caelestia.muted; font.pixelSize: 14
                         }
                     }
                 }
@@ -193,7 +194,7 @@ Item {
                 : root.weather.error || (root.weather.ready ? "Pronóstico de Open-Meteo" : "")
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            color: "#ccc"; font.pixelSize: 13
+            color: Caelestia.muted; font.pixelSize: 13
         }
     }
     function pick(place) {

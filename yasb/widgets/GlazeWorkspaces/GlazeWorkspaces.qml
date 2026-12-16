@@ -7,11 +7,11 @@ import "../../components" as Local
 
 Local.BarItem {
     id: root
-    readonly property color capsuleColor: Qt.alpha(bar.theme.colors.textOnAccent, 0.04)
-    readonly property color activeColor: bar.theme.colors.selected
-    readonly property color iconColor: bar.theme.colors.textOnAccent
-    readonly property color activeIconColor: bar.theme.bar.background
-    readonly property color emptyColor: Qt.alpha(bar.theme.colors.textOnAccent, 0.15)
+    readonly property color capsuleColor: bar.theme.colors.card
+    readonly property color activeColor: bar.theme.colors.accent
+    readonly property color iconColor: bar.theme.colors.text
+    readonly property color activeIconColor: bar.theme.colors.textOnAccent
+    readonly property color emptyColor: bar.theme.colors.textTertiary
     implicitWidth: 28
     implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 12), Math.max(100, Math.floor(bar.height * 0.36)))
 

@@ -1,12 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../../settings"
 import Yasb
 
 Rectangle {
     id: root
     radius: 25
-    color: "#0bffffff"
+    color: Caelestia.card
     property var samples: []
     readonly property var stats: monitor.data
     readonly property bool online: !monitor.loading && !monitor.error && stats.connected
@@ -34,7 +35,7 @@ Rectangle {
     Text {
         x: 17; y: 15
         text: "⇅  Red"
-        color: "#eee"
+        color: Caelestia.text
         font.pixelSize: 18
         font.weight: Font.DemiBold
     }
@@ -56,7 +57,7 @@ Rectangle {
                     if (i === 0) ctx.moveTo(x, y)
                     else ctx.lineTo(x, y)
                 }
-                ctx.strokeStyle = key === "x" ? "#f7f7f7" : "#999"
+                ctx.strokeStyle = key === "x" ? Caelestia.primary : Caelestia.tertiary
                 ctx.lineWidth = 1.5
                 ctx.stroke()
                 ctx.lineTo(width, height)
@@ -70,7 +71,7 @@ Rectangle {
             anchors.centerIn: parent
             visible: !root.online
             text: monitor.loading ? "Conectando…" : monitor.error ? "Sin datos" : "Sin conexión"
-            color: "#aaa"
+            color: Caelestia.muted
         }
     }
     Column {
@@ -89,7 +90,7 @@ Rectangle {
                     id: caption
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData
-                    color: "#ccc"
+                    color: Caelestia.muted
                     font.pixelSize: 14
                 }
                 Text {
@@ -100,7 +101,7 @@ Rectangle {
                     font.pixelSize: line.index === 2 ? 12 : 14
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 10
-                    color: "#eee"
+                    color: Caelestia.text
                     text: !root.online ? "—" : line.index === 2
                         ? "↓" + root.size(root.stats.sessionDownloaded) + "  ↑" + root.size(root.stats.sessionUploaded)
                         : root.size(line.index === 0 ? root.stats.downloadRate : root.stats.uploadRate) + "/s"

@@ -89,10 +89,7 @@ Item {
             onPaint: {
                 const ctx = getContext("2d"), r = 24 * width / 848, w = width, h = height
                 ctx.reset()
-                const shade = ctx.createLinearGradient(0, 0, w * 0.6, h)
-                shade.addColorStop(0, "#333333")
-                shade.addColorStop(1, "#252525")
-                ctx.fillStyle = shade
+                ctx.fillStyle = root.bar.theme.bar.background
                 ctx.beginPath()
                 ctx.moveTo(0, 0)
                 ctx.quadraticCurveTo(r, 0, r, r)

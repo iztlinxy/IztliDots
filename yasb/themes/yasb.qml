@@ -1,34 +1,35 @@
 import QtQuick
+import "../settings"
 import Yasb.Themes
 
 Theme {
     colors {
-        accent: "#256CC0"
-        background: "#EFF6FF"
-        backgroundSecondary: "#EFF6FF"
-        text: "#17365B"
-        textSecondary: "#50749C"
-        textTertiary: "#7393B6"
-        textDisabled: "#A8BED8"
-        textOnAccent: "#FFFFFF"
-        card: "#DFECFC"
-        cardBorder: "#C3DAF5"
-        border: "#A9C9EE"
-        divider: "#CCDEF4"
-        hover: "#CCE2FC"
-        pressed: "#B5D3F8"
-        selected: "#BBD9FC"
-        control: "#DFECFC"
-        controlHover: "#CCE2FC"
-        controlPressed: "#B5D3F8"
-        controlBorder: "#A9C9EE"
-        smoke: "#30102746"
-        success: "#347FAD"
-        warning: "#7578BA"
-        critical: "#B65D86"
+        accent: Caelestia.primary
+        background: Caelestia.surface
+        backgroundSecondary: Caelestia.low
+        text: Caelestia.text
+        textSecondary: Caelestia.muted
+        textTertiary: Caelestia.outline
+        textDisabled: Qt.alpha(Caelestia.muted, 0.45)
+        textOnAccent: Caelestia.primaryInk
+        card: Caelestia.card
+        cardBorder: Caelestia.divider
+        border: Caelestia.divider
+        divider: Caelestia.divider
+        hover: Caelestia.highest
+        pressed: Caelestia.secondaryContainer
+        selected: Caelestia.primaryContainer
+        control: Caelestia.high
+        controlHover: Caelestia.highest
+        controlPressed: Caelestia.secondaryContainer
+        controlBorder: Caelestia.divider
+        smoke: Qt.alpha(Caelestia.scrim, 0.45)
+        success: Caelestia.success
+        warning: Caelestia.tertiary
+        critical: Caelestia.error
     }
     bar {
-        background: "#174D85"
+        background: colors.background
         border: colors.border
         font.family: "Segoe UI"
         font.pixelSize: 13

@@ -35,7 +35,7 @@ Local.BarItem {
         font.family: "Microsoft YaHei"
         font.weight: Font.DemiBold
         font.pixelSize: 22
-        color: root.bar.vertical ? root.bar.theme.colors.textOnAccent : root.bar.theme.colors.textSecondary
+        color: root.bar.vertical ? root.bar.theme.colors.accent : root.bar.theme.colors.textSecondary
     }
     MouseArea {
         anchors.fill: parent

@@ -10,7 +10,7 @@ Local.BarItem {
         anchors.centerIn: parent
         settings.icon: "\ue7e8"
         settings.iconSize: 18
-        settings.textColor: root.bar.theme.colors.textOnAccent
+        settings.textColor: root.bar.theme.colors.text
         settings.showUser: false
         settings.animationDuration: 120
         settings.buttons: [

@@ -8,7 +8,7 @@ Rectangle {
     width: 28
     height: status.implicitHeight + 12
     radius: 14
-    color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.07)
+    color: root.bar.theme.colors.card
     Column {
         id: status
         anchors.centerIn: parent
@@ -20,7 +20,7 @@ Rectangle {
                 anchors.centerIn: parent
                 settings.iconSize: 16
                 settings.label: ""
-                settings.textColor: root.bar.theme.colors.textOnAccent
+                settings.textColor: root.bar.theme.colors.text
                 settings.hideIfEthernet: false
             }
         }
@@ -31,9 +31,9 @@ Rectangle {
                 anchors.centerIn: parent
                 settings.iconSize: 16
                 settings.label: ""
-                settings.textColor: root.bar.theme.colors.textOnAccent
-                settings.connectedColor: root.bar.theme.colors.textOnAccent
-                settings.offColor: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.35)
+                settings.textColor: root.bar.theme.colors.text
+                settings.connectedColor: root.bar.theme.colors.accent
+                settings.offColor: Qt.alpha(root.bar.theme.colors.text, 0.35)
             }
         }
         Item {
@@ -45,7 +45,7 @@ Rectangle {
                 anchors.centerIn: parent
                 settings.iconSize: 16
                 settings.label: ""
-                settings.textColor: root.bar.theme.colors.textOnAccent
+                settings.textColor: root.bar.theme.colors.text
                 settings.hideUnsupported: true
                 settings.alternateLabel: ""
                 settings.blinkCharging: false

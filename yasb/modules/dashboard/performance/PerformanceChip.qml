@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../settings"
 import QtQuick.Controls
 
 Rectangle {
@@ -13,7 +14,7 @@ Rectangle {
     readonly property bool thermal: temperature > 0
     readonly property real level: thermal ? temperature : fallbackPercent
     radius: 25
-    color: "#0bffffff"
+    color: Caelestia.card
 
     PerformanceRing {
         id: ring
@@ -25,7 +26,7 @@ Rectangle {
             font.family: "Segoe Fluent Icons"
             font.pixelSize: 17
             text: root.gpu ? "\ue7f4" : "\ue950"
-            color: "#eee"
+            color: Caelestia.text
         }
     }
     Text {
@@ -33,7 +34,7 @@ Rectangle {
         text: root.title
         font.pixelSize: 18
         font.weight: Font.DemiBold
-        color: "#f5f5f5"
+        color: Caelestia.text
     }
     Text {
         x: 70; y: 42
@@ -42,7 +43,7 @@ Rectangle {
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.pixelSize: 14
-        color: "#ccc"
+        color: Caelestia.muted
         HoverHandler { id: hover }
         ToolTip.visible: truncated && hover.hovered
         ToolTip.text: text
@@ -52,7 +53,7 @@ Rectangle {
         x: 18
         anchors.bottom: track.top
         anchors.bottomMargin: 8
-        color: "#eee"
+        color: Caelestia.text
         font.pixelSize: 15
         text: root.thermal ? Math.round(root.temperature) + " °C" : root.fallback
         leftPadding: root.thermal ? 21 : 0
@@ -62,7 +63,7 @@ Rectangle {
             text: "\ue9ca"
             font.family: "Segoe Fluent Icons"
             font.pixelSize: 16
-            color: "white"
+            color: Caelestia.text
         }
     }
     Rectangle {
@@ -71,18 +72,18 @@ Rectangle {
         y: parent.height - 25
         width: Math.min(185, badge.x - x - 24)
         height: 7; radius: 4
-        color: "#494949"
+        color: Caelestia.divider
         Rectangle {
             width: parent.width * Math.max(0, Math.min(100, root.level)) / 100
             height: parent.height; radius: 4
-            color: "#eee"
+            color: Caelestia.text
         }
         Rectangle {
             anchors.right: parent.right
             anchors.rightMargin: 2
             anchors.verticalCenter: parent.verticalCenter
             width: 3; height: 3; radius: 2
-            color: "#ddd"
+            color: Caelestia.muted
         }
     }
     Text {
@@ -90,7 +91,7 @@ Rectangle {
         y: 18
         text: "Uso"
         font.pixelSize: 14
-        color: "#ccc"
+        color: Caelestia.muted
     }
     Canvas {
         id: badge
@@ -101,7 +102,7 @@ Rectangle {
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            ctx.fillStyle = "#424242"
+            ctx.fillStyle = root.gpu ? Caelestia.secondaryContainer : Caelestia.primaryContainer
             ctx.beginPath()
             for (let i = 0; i <= 200; i++) {
                 const angle = Math.PI * i / 100
@@ -116,7 +117,7 @@ Rectangle {
             text: root.usage >= 0 ? Math.round(root.usage) + "%" : "—"
             font.pixelSize: 23
             font.weight: Font.DemiBold
-            color: "#fafafa"
+            color: Caelestia.text
         }
     }
 }

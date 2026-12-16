@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import "performance"
 import QtQuick.Templates as T
 import Yasb
@@ -45,7 +46,7 @@ Item {
                 background: Rectangle {
                     height: 55
                     radius: 12
-                    color: tab.hovered || tab.visualFocus ? "#14ffffff" : "transparent"
+                    color: tab.hovered || tab.visualFocus ? Caelestia.highest : "transparent"
                 }
                 contentItem: Column {
                     topPadding: 8
@@ -56,24 +57,24 @@ Item {
                         text: tab.modelData.glyph
                         font.family: root.icons
                         font.pixelSize: 17
-                        color: "white"
+                        color: root.page === tab.index ? Caelestia.primary : Caelestia.muted
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tab.modelData.name
                         font.pixelSize: 15
-                        color: "white"
+                        color: root.page === tab.index ? Caelestia.primary : Caelestia.muted
                     }
                 }
             }
         }
     }
-    Rectangle { y: 59; width: parent.width; height: 1; color: "#1affffff" }
+    Rectangle { y: 59; width: parent.width; height: 1; color: Caelestia.divider }
     Rectangle {
         x: root.page * 192 + 57
         y: 57
         width: 78; height: 3; radius: 2
-        color: "white"
+        color: Caelestia.primary
         Behavior on x { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
     }
 

@@ -66,15 +66,15 @@ Button {
 
     background: Rectangle {
         radius: 11
-        color: root.down ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.18)
-            : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
+        color: root.down ? Qt.alpha(root.bar.theme.colors.text, 0.18)
+            : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
     }
     contentItem: Item {
         PowerProfileIcon {
             anchors.centerIn: parent
             width: 16; height: 16
             profile: root.activeIcon
-            color: root.bar.theme.colors.textOnAccent
+            color: root.bar.theme.colors.text
         }
     }
     Connections {
@@ -108,13 +108,13 @@ Button {
                 text: "Perfil de energía: " + root.activePlan
                 wrapMode: Text.Wrap
                 font.pixelSize: 14
-                color: root.bar.theme.colors.textOnAccent
+                color: root.bar.theme.colors.text
             }
             Rectangle {
                 width: parent.width
                 height: 48
                 radius: 24
-                color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.07)
+                color: root.bar.theme.colors.card
                 Row {
                     anchors.fill: parent
                     anchors.margins: 4
@@ -140,10 +140,10 @@ Button {
                                     anchors.centerIn: parent
                                     width: 40; height: 40
                                     radius: 20
-                                    color: option.selected ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.22)
-                                        : option.hovered || option.activeFocus ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
+                                    color: option.selected ? root.bar.theme.colors.selected
+                                        : option.hovered || option.activeFocus ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
                                     border.width: option.activeFocus ? 1 : 0
-                                    border.color: root.bar.theme.colors.textOnAccent
+                                    border.color: root.bar.theme.colors.text
                                 }
                             }
                             contentItem: Item {
@@ -151,7 +151,7 @@ Button {
                                     anchors.centerIn: parent
                                     width: 22; height: 22
                                     profile: option.modelData.icon
-                                    color: Qt.alpha(root.bar.theme.colors.textOnAccent, option.available ? 1 : 0.35)
+                                    color: Qt.alpha(root.bar.theme.colors.text, option.available ? 1 : 0.35)
                                 }
                             }
                         }
@@ -163,7 +163,7 @@ Button {
                 visible: PowerPlans.loading || PowerPlans.error !== ""
                 text: PowerPlans.error || "Actualizando planes..."
                 wrapMode: Text.Wrap
-                color: root.bar.theme.colors.textOnAccent
+                color: root.bar.theme.colors.text
             }
         }
     }

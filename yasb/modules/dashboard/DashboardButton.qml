@@ -1,4 +1,5 @@
 import QtQuick
+import "../../settings"
 import QtQuick.Templates as T
 
 T.Button {
@@ -15,15 +16,15 @@ T.Button {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
     background: Rectangle {
         radius: height / 2
-        color: button.down ? "#40ffffff" : button.hovered || button.visualFocus ? "#28ffffff"
-            : button.filled ? "#17ffffff" : "transparent"
+        color: button.down ? Caelestia.secondaryContainer : button.hovered || button.visualFocus ? Caelestia.highest
+            : button.filled ? Caelestia.high : "transparent"
     }
     contentItem: Text {
         text: button.glyph || button.text
         font.family: button.glyph ? "Segoe Fluent Icons" : "Segoe UI"
         font.pixelSize: button.size
         font.weight: button.glyph ? Font.Normal : Font.DemiBold
-        color: "#f5f5f5"
+        color: Caelestia.text
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

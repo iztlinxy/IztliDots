@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Effects
 import Yasb
 
@@ -18,18 +19,18 @@ Rectangle {
     }
     Timer { interval: 60000; repeat: true; running: true; onTriggered: session.refresh() }
     width: 313; height: 121; radius: 30
-    color: "#0affffff"
+    color: Caelestia.card
     Rectangle {
         x: 38; y: 15
         width: 91; height: 91; radius: 46
-        color: "#12ffffff"
+        color: Caelestia.high
         Text {
             anchors.centerIn: parent
             visible: userPicture.status !== Image.Ready
             text: "\ue8fa"
             font.family: root.icons
             font.pixelSize: 35
-            color: "#d0d0d0"
+            color: Caelestia.muted
         }
         Item {
             anchors.fill: parent
@@ -60,7 +61,7 @@ Rectangle {
         Rectangle {
             x: -19
             width: 42; height: 42; radius: 17
-            color: "#dedede"
+            color: Caelestia.primary
             rotation: -12
             Grid {
                 anchors.centerIn: parent
@@ -69,7 +70,7 @@ Rectangle {
                 spacing: 2
                 Repeater {
                     model: 4
-                    Rectangle { width: 9; height: 9; color: "#252525" }
+                    Rectangle { width: 9; height: 9; color: Caelestia.primaryInk }
                 }
             }
         }
@@ -78,13 +79,13 @@ Rectangle {
         x: 139; y: 19
         width: Math.min(158, username.implicitWidth + 46)
         height: 34; radius: 17
-        color: "#15ffffff"
+        color: Caelestia.high
         Text {
             x: 11; anchors.verticalCenter: parent.verticalCenter
             text: "\ue7f4"
             font.family: root.icons
             font.pixelSize: 14
-            color: "#dedede"
+            color: Caelestia.primary
         }
         Text {
             id: username
@@ -94,20 +95,20 @@ Rectangle {
             textFormat: Text.PlainText
             font.pixelSize: 15
             font.italic: true
-            color: "#efefef"
+            color: Caelestia.text
             elide: Text.ElideRight
         }
     }
     Rectangle {
         x: 102; y: 77
         width: 42; height: 31; radius: 14
-        color: "#aaa"
+        color: Caelestia.primary
         Text {
             anchors.centerIn: parent
             text: "\ue823"
             font.family: root.icons
             font.pixelSize: 16
-            color: "#242424"
+            color: Caelestia.primaryInk
         }
     }
     Text {
@@ -115,6 +116,6 @@ Rectangle {
         text: "Activo " + root.uptime(session.uptime)
         elide: Text.ElideRight
         font.pixelSize: 15
-        color: "#e0e0e0"
+        color: Caelestia.muted
     }
 }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 
 Rectangle {
@@ -12,7 +13,7 @@ Rectangle {
     readonly property string month: locale.standaloneMonthName(first.getMonth())
     width: 347; height: 278
     radius: 26
-    color: "#0affffff"
+    color: Caelestia.card
 
     DashboardButton {
         x: 16; y: 16
@@ -49,7 +50,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 15
             font.weight: Font.Medium
-            color: "#efefef"
+            color: Caelestia.text
         }
     }
     MonthGrid {
@@ -78,14 +79,14 @@ Rectangle {
                         const r = 15.6 + Math.cos(8 * angle) * 1.1
                         ctx.lineTo(17 + r * Math.cos(angle), 17 + r * Math.sin(angle))
                     }
-                    ctx.fillStyle = "white"
+                    ctx.fillStyle = Caelestia.primary
                     ctx.fill()
                 }
             }
             Text {
                 anchors.centerIn: parent
                 text: day.model.day
-                color: day.current ? "#252525" : day.model.month === root.first.getMonth() ? "#eee" : "#888"
+                color: day.current ? Caelestia.primaryInk : day.model.month === root.first.getMonth() ? Caelestia.text : Caelestia.outline
                 font.pixelSize: 14
                 font.weight: day.current ? Font.Bold : Font.Normal
             }

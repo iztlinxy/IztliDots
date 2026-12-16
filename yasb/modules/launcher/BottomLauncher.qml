@@ -277,6 +277,9 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             color: root.bar.theme.colors.text
+                            placeholderTextColor: root.bar.theme.colors.textSecondary
+                            selectionColor: root.bar.theme.colors.accent
+                            selectedTextColor: root.bar.theme.colors.textOnAccent
                             placeholderText: root.wallpaperMode ? "Filtrar fondos..." : "Buscar aplicaciones o >wallpapers"
                             font.pixelSize: 14
                             selectByMouse: true
