@@ -63,7 +63,7 @@ Rectangle {
                 ctx.lineTo(width, height)
                 ctx.lineTo(width * (40 - points.length) / 39, height)
                 ctx.closePath()
-                ctx.fillStyle = key === "x" ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.06)"
+                ctx.fillStyle = key === "x" ? Qt.alpha(Caelestia.primary, 0.12) : Qt.alpha(Caelestia.tertiary, 0.08)
                 ctx.fill()
             }
         }

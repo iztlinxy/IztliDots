@@ -102,6 +102,7 @@ Item {
         onRequested: root.page = 2
     }
     DashboardMedia {
+        bar: root.bar
         x: expanded ? 0 : 586
         y: 74
         visible: root.page === 0 || expanded

@@ -1,1 +1,2 @@
 singleton Caelestia 1.0 Caelestia.qml
+singleton Desktop 1.0 Desktop.qml

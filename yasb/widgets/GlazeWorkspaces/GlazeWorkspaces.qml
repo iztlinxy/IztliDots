@@ -13,7 +13,7 @@ Local.BarItem {
     readonly property color activeIconColor: bar.theme.colors.textOnAccent
     readonly property color emptyColor: bar.theme.colors.textTertiary
     implicitWidth: 28
-    implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 12), Math.max(100, Math.floor(bar.height * 0.36)))
+    implicitHeight: Math.min(Math.max(34, desktops.implicitHeight + 12), Math.max(34, Math.min(Math.floor(bar.height * 0.36), bar.height - 490)))
 
     function revealFocused() {
         const index = glaze.workspaces.findIndex(item => item.focused)

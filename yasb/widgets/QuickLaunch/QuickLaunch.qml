@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Yasb
+import "../../settings"
 import "../../modules/launcher" as Launcher
 import "../../components" as Local
 
@@ -20,7 +21,7 @@ Local.BarItem {
     Keys.onReturnPressed: toggleLauncher()
     Keys.onSpacePressed: toggleLauncher()
     Hotkey {
-        keys: root.bar.edge === "left" ? "alt+space" : ""
+        keys: root.bar.edge === "left" ? Desktop.launcherKey : ""
         screen: "active"
         onActivated: root.toggleLauncher()
     }

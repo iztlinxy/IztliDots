@@ -6,13 +6,14 @@ import "../../settings"
 Rectangle {
     id: root
     required property date now
+    readonly property bool clock24: Desktop.enabled("clock24")
     width: 101; height: 278; radius: 16
     color: Caelestia.card
     Column {
         anchors.centerIn: parent
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: String(root.now.getHours() % 12 || 12).padStart(2, "0")
+            text: String(root.clock24 ? root.now.getHours() : root.now.getHours() % 12 || 12).padStart(2, "0")
             font.pixelSize: 34; font.weight: Font.Bold
             color: Caelestia.primary
         }
@@ -32,6 +33,7 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: !root.clock24
             text: root.now.getHours() < 12 ? "AM" : "PM"
             font.pixelSize: 21; font.weight: Font.Bold
             color: Caelestia.text

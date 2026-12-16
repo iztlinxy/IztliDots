@@ -1,4 +1,5 @@
 import QtQuick
+import "../../settings"
 import Yasb.Bar
 import Yasb.Widgets as Builtin
 
@@ -28,7 +29,7 @@ Column {
         lineHeight: root.compact ? 18 : 20
         settings.locale: "es_MX"
         textFormat: Text.RichText
-        settings.format: "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
+        settings.format: Desktop.enabled("clock24") ? "HH'<br/>'mm" : "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
         settings.alternateFormat: "dd'<br/>'MMM"
         color: root.bar.theme.colors.text
         settings.font.pixelSize: root.compact ? 13 : 14

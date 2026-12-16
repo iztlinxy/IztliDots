@@ -1,24 +1,48 @@
-import Yasb.Widgets as Builtin
-import "../../components" as Local
+pragma ComponentBehavior: Bound
 
-Local.BarItem {
+import QtQuick
+import QtQuick.Templates as T
+import Yasb.Bar
+import "../../components"
+import "../../settings"
+
+T.Button {
     id: root
+    required property BarBase bar
     implicitHeight: 28
-    tooltip: "Sesion y energia"
-    Builtin.PowerMenu {
-        bar: root.bar
-        anchors.centerIn: parent
-        settings.icon: "\ue7e8"
-        settings.iconSize: 18
-        settings.textColor: root.bar.theme.colors.text
-        settings.showUser: false
-        settings.animationDuration: 120
-        settings.buttons: [
-            { action: "lock", label: "Bloquear" },
-            { action: "sleep", label: "Suspender" },
-            { action: "signout", label: "Cerrar sesion" },
-            { action: "restart", label: "Reiniciar" },
-            { action: "shutdown", label: "Apagar" }
-        ]
+    implicitWidth: 28
+    hoverEnabled: true
+    Accessible.name: "Sesión y energía"
+    Accessible.expanded: panel.visible
+    onClicked: panel.toggle()
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    background: Rectangle {
+        radius: 14
+        color: root.hovered || root.visualFocus || panel.visible ? Caelestia.primaryContainer : "transparent"
+    }
+    contentItem: Text {
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: "\ue7e8"
+        font.family: root.bar.theme.bar.iconFont.family
+        font.pixelSize: 18
+        color: Caelestia.primary
+    }
+    SidePanel {
+        id: panel
+        ownerBar: root.bar
+        anchor: root
+        title: "Sesión"
+        docked: true
+        dockToBottom: true
+        width: 344 + dockInset
+        height: actions.implicitHeight + 40 + dockInset
+        onVisibleChanged: if (!visible) actions.pending = null
+        SessionMenu {
+            id: actions
+            x: 20
+            y: panel.dockInset + 18
+            onDismissed: panel.close()
+        }
     }
 }

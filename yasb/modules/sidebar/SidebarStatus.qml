@@ -1,59 +1,74 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Yasb.Bar
 import Yasb.Widgets as Builtin
+import "../../settings"
 
 Rectangle {
     id: root
     required property BarBase bar
     width: 28
+    visible: status.implicitHeight > 0
     height: status.implicitHeight + 12
     radius: 14
-    color: root.bar.theme.colors.card
+    color: Caelestia.card
+
     Column {
         id: status
         anchors.centerIn: parent
-        spacing: 4
-        Item {
-            width: 24; height: 22
-            Builtin.Network {
+        spacing: root.bar.height < 760 ? 1 : 4
+        StatusItem {
+            active: Desktop.enabled("notifications")
+            sourceComponent: Builtin.Notifications { bar: root.bar; settings.iconSize: 16; settings.badgeColor: Caelestia.primary }
+        }
+        StatusItem {
+            active: Desktop.enabled("keyboard")
+            sourceComponent: Builtin.Language {
                 bar: root.bar
-                anchors.centerIn: parent
-                settings.iconSize: 16
-                settings.label: ""
-                settings.textColor: root.bar.theme.colors.text
-                settings.hideIfEthernet: false
+                settings.label: "{lang[iso_language_code]}"
+                settings.alternateLabel: "{lang[country_code]}"
+                settings.icon: ""
+                settings.font.pixelSize: 11
+                settings.font.weight: Font.Bold
+                settings.capsLockColor: Caelestia.tertiary
             }
         }
-        Item {
-            width: 24; height: 22
-            Builtin.Bluetooth {
+        StatusItem {
+            active: Desktop.enabled("volume")
+            sourceComponent: Builtin.Volume { bar: root.bar; settings.label: ""; settings.scrollStep: Desktop.volumeStep }
+        }
+        StatusItem {
+            active: Desktop.enabled("microphone")
+            sourceComponent: Builtin.Microphone { bar: root.bar; settings.label: "" }
+        }
+        StatusItem {
+            active: Desktop.enabled("network")
+            sourceComponent: Builtin.Network { bar: root.bar; settings.label: ""; settings.hideIfEthernet: false }
+        }
+        StatusItem {
+            active: Desktop.enabled("bluetooth")
+            sourceComponent: Builtin.Bluetooth {
                 bar: root.bar
-                anchors.centerIn: parent
-                settings.iconSize: 16
                 settings.label: ""
-                settings.textColor: root.bar.theme.colors.text
-                settings.connectedColor: root.bar.theme.colors.accent
-                settings.offColor: Qt.alpha(root.bar.theme.colors.text, 0.35)
+                settings.connectedColor: Caelestia.primary
+                settings.offColor: Caelestia.outline
             }
         }
-        Item {
-            width: 24; height: 22
-            visible: battery.shown
-            Builtin.Battery {
-                id: battery
+        StatusItem {
+            active: Desktop.enabled("battery")
+            visible: (item as Builtin.Battery)?.shown ?? false
+            sourceComponent: Builtin.Battery {
                 bar: root.bar
-                anchors.centerIn: parent
-                settings.iconSize: 16
                 settings.label: ""
-                settings.textColor: root.bar.theme.colors.text
                 settings.hideUnsupported: true
                 settings.alternateLabel: ""
                 settings.blinkCharging: false
             }
         }
-        SidebarPowerPlans {
-            bar: root.bar
-            width: 24; height: 22
+        StatusItem {
+            active: Desktop.enabled("powerPlans")
+            sourceComponent: SidebarPowerPlans { bar: root.bar }
         }
     }
 }

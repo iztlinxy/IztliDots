@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Yasb
+import "../../settings"
 import Yasb.Bar
 import Yasb.Common
 import "../../modules/dashboard" as Local
@@ -9,8 +10,8 @@ import "../../modules/dashboard" as Local
 Item {
     id: root
     required property BarBase bar
-    property int hoverDelay: 180
-    property int closeDelay: 450
+    property int hoverDelay: Desktop.hoverDelay
+    property int closeDelay: Desktop.closeDelay
     implicitWidth: Math.min(300, bar.width * 0.35)
     implicitHeight: 28
     activeFocusOnTab: true
@@ -28,7 +29,19 @@ Item {
         forecastDays: 7
     }
 
-    function showPanel() {
+    Hotkey {
+        keys: Desktop.dashboardKey
+        screen: "active"
+        onActivated: panel.visible ? panel.close() : root.showPanel()
+    }
+    Connections {
+        target: Desktop
+        function onOpenDashboard(screenName: string, page: int) {
+            if (screenName === root.bar.screenName) root.showPanel(page)
+        }
+    }
+
+    function showPanel(page = 0) {
         if (!root.Window.window?.visible) return
         closeTimer.stop()
         const screen = root.Screen
@@ -41,6 +54,8 @@ Item {
         // The popup starts below the detection area, so it cannot steal its hover.
         panel.y = Math.ceil(origin.y)
         if (!panel.visible) panel.open()
+        const overview = cards.item as Local.DashboardOverview
+        if (overview) overview.page = page
     }
 
     MouseArea {
@@ -51,7 +66,7 @@ Item {
         height: 7
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onEntered: { closeTimer.stop(); if (!panel.visible) openTimer.restart() }
+        onEntered: { closeTimer.stop(); if (!panel.visible && Desktop.enabled("dashboardHover")) openTimer.restart() }
         onExited: { openTimer.stop(); closeTimer.restart() }
         onClicked: root.showPanel()
     }
@@ -108,6 +123,7 @@ Item {
             }
             // Keep all six cards in proportion, including on small displays.
             Loader {
+                id: cards
                 anchors.centerIn: parent
                 width: 768
                 height: 484

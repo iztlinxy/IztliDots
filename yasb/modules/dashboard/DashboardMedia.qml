@@ -4,10 +4,13 @@ import QtQuick
 import "../../settings"
 import QtQuick.Controls
 import Yasb
+import Yasb.Bar
+import Yasb.Widgets as Builtin
 
 Rectangle {
     id: root
     required property bool expanded
+    required property BarBase bar
     width: expanded ? 768 : 182
     height: 410
     radius: 52
@@ -137,7 +140,24 @@ Rectangle {
                 onClicked: player.next()
             }
         }
+        Loader {
+            id: spectrum
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 322
+            active: root.visible && player.playing && Desktop.enabled("visualizer")
+            sourceComponent: Builtin.AudioVisualizer {
+                bar: root.bar
+                settings.hideIdle: false
+                settings.barCount: root.expanded ? 48 : 22
+                settings.barWidth: 3
+                settings.barGap: 3
+                settings.graphHeight: 52
+                settings.color: Caelestia.primary
+                settings.edgeFade: 18
+            }
+        }
         Image {
+            visible: !spectrum.active
             anchors.horizontalCenter: parent.horizontalCenter
             y: 306
             width: 124; height: 88
