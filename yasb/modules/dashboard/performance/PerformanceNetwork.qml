@@ -8,6 +8,7 @@ Rectangle {
     id: root
     radius: 25
     color: Caelestia.card
+    readonly property color upload: Caelestia.accent === "peach" ? Caelestia.rose : Caelestia.tertiary
     property var samples: []
     readonly property var stats: monitor.data
     readonly property bool online: !monitor.loading && !monitor.error && stats.connected
@@ -44,6 +45,8 @@ Rectangle {
         x: 17; y: 53
         width: parent.width - 34; height: parent.height - 163
         onWidthChanged: requestPaint()
+        readonly property color accent: Caelestia.primary
+        onAccentChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d"), points = root.samples
             ctx.reset()
@@ -57,13 +60,13 @@ Rectangle {
                     if (i === 0) ctx.moveTo(x, y)
                     else ctx.lineTo(x, y)
                 }
-                ctx.strokeStyle = key === "x" ? Caelestia.primary : Caelestia.tertiary
+                ctx.strokeStyle = key === "x" ? Caelestia.primary : root.upload
                 ctx.lineWidth = 1.5
                 ctx.stroke()
                 ctx.lineTo(width, height)
                 ctx.lineTo(width * (40 - points.length) / 39, height)
                 ctx.closePath()
-                ctx.fillStyle = key === "x" ? Qt.alpha(Caelestia.primary, 0.12) : Qt.alpha(Caelestia.tertiary, 0.08)
+                ctx.fillStyle = key === "x" ? Qt.alpha(Caelestia.primary, 0.12) : Qt.alpha(root.upload, 0.08)
                 ctx.fill()
             }
         }

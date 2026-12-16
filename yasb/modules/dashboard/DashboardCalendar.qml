@@ -70,6 +70,8 @@ Rectangle {
                 width: 34; height: 34
                 visible: day.current
                 onVisibleChanged: if (visible) requestPaint()
+                readonly property color accent: Caelestia.primary
+                onAccentChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d")
                     ctx.reset()

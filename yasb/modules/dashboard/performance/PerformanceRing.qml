@@ -10,6 +10,8 @@ Canvas {
     onWidthChanged: requestPaint()
     onVisibleChanged: if (visible) requestPaint()
 
+    readonly property color accent: Caelestia.primary
+    onAccentChanged: requestPaint()
     onPaint: {
         const ctx = getContext("2d"), c = width / 2
         const r = c * 0.91

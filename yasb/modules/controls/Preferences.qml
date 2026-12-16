@@ -14,6 +14,7 @@ Column {
         wrapMode: Text.WordWrap
         color: Caelestia.error
     }
+    AccentPicker {}
     Repeater {
         model: Desktop.options
         delegate: ActionTile {

@@ -6,6 +6,8 @@ import QtQuick.Layouts
 import Yasb
 import Yasb.Bar
 import Yasb.Common
+import "../../settings"
+import "Actions.js" as Actions
 
 Item {
     id: root
@@ -20,11 +22,7 @@ Item {
     readonly property bool commandMode: !wallpaperMode && query.startsWith(">")
     readonly property bool homeMode: !wallpaperMode && query === ""
     readonly property var homeApps: installedApps.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
-    readonly property var commands: {
-        const term = query.slice(1).trim().toLowerCase()
-        return "wallpapers".includes(term) || "fondos".includes(term)
-            ? [{ title: "Wallpapers", description: "Cambiar el fondo de pantalla", glyph: "\ue7aa" }] : []
-    }
+    readonly property var commands: commandMode ? Actions.matching(query.slice(1)) : []
     readonly property var images: library.images.filter(item =>
         item.name.toLowerCase().includes(query.toLowerCase()))
     readonly property var activeList: wallpaperMode ? wallpaperResults : commandMode ? commandResults
@@ -50,7 +48,7 @@ Item {
     function refreshQuery() {
         errorMessage = ""
         if (!wallpaperMode && !commandMode && !homeMode) {
-            const text = query.startsWith("=") ? "= " + query.slice(1).trim() : query
+            const text = /^[=@~]/.test(query) ? query[0] + " " + query.slice(1).trim() : query
             search.search(text)
         }
         activeList.currentIndex = 0
@@ -79,11 +77,35 @@ Item {
         if (library.setWallpaper(path)) panel.close()
         else errorMessage = "No se pudo cambiar el fondo. Intenta con otra imagen."
     }
+    function dispatch(action) {
+        if (!action) return
+        if (action.id === "wallpapers") {
+            openWallpapers()
+        } else if (action.id === "random") {
+            if (library.scanning || !library.images.length) {
+                errorMessage = library.scanning ? "Buscando fondos…" : "No hay fondos disponibles."
+                return
+            }
+            chooseWallpaper(library.images[Math.floor(Math.random() * library.images.length)].path)
+        } else if (action.prefix) {
+            field.text = action.prefix
+            field.cursorPosition = field.text.length
+            field.forceActiveFocus()
+            refreshQuery()
+        } else {
+            panel.close()
+            const screenName = bar.screenName
+            Qt.callLater(() => {
+                if (action.page !== undefined) Desktop.openDashboard(screenName, action.page)
+                else Desktop.openControls(screenName, action.id === "settings")
+            })
+        }
+    }
     function executeSelection() {
         const index = activeList.currentIndex
         if (index < 0 || index >= activeList.count) return
         if (wallpaperMode) chooseWallpaper(images[index].path)
-        else if (commandMode) openWallpapers()
+        else if (commandMode) dispatch(commands[index])
         else if (homeMode) { installedApps.launch(homeApps[index].id); panel.close() }
         else search.execute(index)
     }
@@ -96,6 +118,7 @@ Item {
     WallpaperLibrary {
         id: library
         folders: root.wallpaperFolders
+        transition: ""
     }
     Component.onDestruction: panel.hide()
     BackdropPopup {
@@ -191,7 +214,7 @@ Item {
                             description: modelData.description
                             glyph: modelData.glyph
                             selected: ListView.isCurrentItem
-                            onClicked: root.openWallpapers()
+                            onClicked: root.dispatch(modelData)
                         }
                     }
                     ListView {
@@ -230,7 +253,7 @@ Item {
                             required property var modelData
                             bar: root.bar
                             title: modelData.name
-                            description: "Abrir aplicacion"
+                            description: "Abrir aplicación"
                             imageSource: (modelData.icon || "").replace(/\/\d+$/, "/" + installedApps.iconRevision)
                             selected: ListView.isCurrentItem
                             onClicked: { installedApps.launch(modelData.id); panel.close() }
@@ -241,8 +264,8 @@ Item {
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: root.errorMessage || (root.wallpaperMode
-                        ? library.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Agrega imagenes a la carpeta de fondos." : ""
-                        : root.commandMode && !commandResults.count ? "Comando no encontrado. Escribe >wallpapers."
+                        ? library.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Configura YASB_WALLPAPERS_PATH en .env." : ""
+                        : root.commandMode && !commandResults.count ? "Sin acciones. Escribe > para verlas todas."
                         : root.homeMode ? installedApps.loading ? "Cargando aplicaciones..." : !installedResults.count ? "No se encontraron aplicaciones instaladas." : ""
                         : !root.commandMode && !appResults.count ? search.loading ? "Buscando..." : "Sin resultados" : "")
                     wrapMode: Text.Wrap
@@ -266,6 +289,7 @@ Item {
                             Accessible.name: root.wallpaperMode ? "Volver a buscar" : "Buscar"
                             background: Item {}
                             onClicked: {
+                                if (root.wallpaperMode) search.activate(panel.window)
                                 root.wallpaperMode = false
                                 field.text = ""
                                 root.refreshQuery()
@@ -280,7 +304,7 @@ Item {
                             placeholderTextColor: root.bar.theme.colors.textSecondary
                             selectionColor: root.bar.theme.colors.accent
                             selectedTextColor: root.bar.theme.colors.textOnAccent
-                            placeholderText: root.wallpaperMode ? "Filtrar fondos..." : "Buscar aplicaciones o >wallpapers"
+                            placeholderText: root.wallpaperMode ? "Filtrar fondos..." : "Buscar aplicaciones, > acciones, @ ventanas o = calcular"
                             font.pixelSize: 14
                             selectByMouse: true
                             background: Item {}

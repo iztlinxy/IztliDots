@@ -27,6 +27,8 @@ Rectangle {
             readonly property real fraction: player.duration > 0 ? Math.min(1, player.position / player.duration) : 0
             onFractionChanged: requestPaint()
             onWidthChanged: requestPaint()
+            readonly property color accent: Caelestia.primary
+            onAccentChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d"), c = width / 2
                 ctx.reset()

@@ -99,6 +99,8 @@ Rectangle {
         anchors.rightMargin: 12
         y: 43
         width: 90; height: 90
+        readonly property color accent: Caelestia.primary
+        onAccentChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
