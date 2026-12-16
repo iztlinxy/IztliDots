@@ -1,0 +1,118 @@
+"""Regression tests for the desktop. No live YASB instance or devices required."""
+
+import os
+import re
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import PySide6
+import yaml
+from PySide6.QtCore import QCoreApplication, QUrl
+from PySide6.QtQml import QJSEngine, QQmlComponent, QQmlEngine
+
+ROOT = Path(__file__).resolve().parents[1]
+YASB = ROOT / "yasb"
+FRAME = yaml.safe_load((YASB / "config.yaml").read_text(encoding="utf-8"))
+GLAZE = yaml.safe_load((ROOT / "glazewm/config.yaml").read_text(encoding="utf-8"))
+APP = QCoreApplication.instance() or QCoreApplication([])
+
+
+class DesktopTests(unittest.TestCase):
+    def test_frame(self):
+        self.assertTrue((YASB / "themes" / (FRAME["theme"] + ".qml")).is_file())
+        bars = FRAME["bars"].values()
+        self.assertCountEqual([b["edge"] for b in bars], ["left", "top", "right", "bottom"])
+        for bar in bars:
+            self.assertTrue((YASB / "layouts" / (bar["layout"] + ".qml")).is_file())
+            for slot in bar["widgets"].values():
+                for name in slot:
+                    entry = YASB / "widgets" / name / (name + ".qml")
+                    self.assertTrue(entry.is_file(), entry)
+
+    def test_hotkeys(self):
+        settings = (YASB / "settings/Desktop.qml").read_text(encoding="utf-8")
+        keys = re.findall(r'property string \w+Key: "([^"]+)"', settings)
+        self.assertTrue(keys)
+        keys.extend(key for row in GLAZE["keybindings"] for key in row["bindings"])
+        self.assertEqual(len(keys), len(set(keys)), "Duplicate global shortcut")
+
+    def test_palette(self):
+        palette = YASB / "settings/Caelestia.qml"
+        colors = palette.read_text(encoding="utf-8")
+        effects = GLAZE["window_effects"]
+        for window, role in [("focused_window", "rose"), ("other_windows", "divider")]:
+            color = effects[window]["border"]["color"]
+            self.assertIn(f'color {role}: "{color}"', colors)
+        for path in YASB.rglob("*.qml"):
+            if path != palette:
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r'"#[0-9a-fA-F]{3,8}"', str(path))
+
+    def test_launcher(self):
+        engine = QJSEngine()
+        script = (YASB / "modules/launcher/Actions.js").read_text(encoding="utf-8")
+        result = engine.evaluate(script + "\nmatching")
+        self.assertTrue(result.isCallable(), result.toString())
+        for term, first in [
+            ("musica", "media"), (" FONDOS ", "wallpapers"), ("weather", "weather"),
+            ("CALCULADORA", "calculator"), ("ventanas", "windows"),
+        ]:
+            self.assertEqual(result.call([term]).toVariant()[0]["id"], first)
+        self.assertEqual(result.call(["shutdown"]).toVariant(), [])
+        actions = result.call([""]).toVariant()
+        self.assertEqual({a["page"] for a in actions if "page" in a}, set(range(4)))
+        self.assertEqual(len(actions), len({a["id"] for a in actions}))
+
+    def test_preferences(self):
+        # Load the real singleton against an in-memory store, never the user's profile.
+        with tempfile.TemporaryDirectory() as folder:
+            module = Path(folder) / "Yasb"
+            module.mkdir()
+            (module / "qmldir").write_text("module Yasb\nsingleton FileStore 1.0 FileStore.qml\n")
+            (module / "FileStore.qml").write_text("""pragma Singleton
+import QtQml
+QtObject {
+    property string data: "invalid"
+    function read(path) { return data }
+    function write(path, text) { data = text; return true }
+}
+""")
+            engine = QQmlEngine()
+            engine.addImportPath(folder)
+            probe = QQmlComponent(engine)
+            probe.setData(b"""
+import QtQml
+import Yasb
+import "settings"
+QtObject {
+    property bool recovered: Desktop.warning.length > 0
+    property bool volume: Desktop.enabled("volume")
+    property bool saves: FileStore.data.includes('"volume": false')
+    function toggle() { Desktop.toggle("volume") }
+    function restore() { Desktop.save({}) }
+}
+""", QUrl.fromLocalFile(str(YASB / "Probe.qml")))
+            self.assertTrue(probe.isReady(), probe.errorString())
+            obj = probe.create()
+            self.assertTrue(obj.property("recovered"))
+            self.assertTrue(obj.property("volume"))
+            obj.toggle()
+            self.assertFalse(obj.property("volume"))
+            self.assertTrue(obj.property("saves"))
+            obj.restore()
+            self.assertTrue(obj.property("volume"))
+            self.assertFalse(obj.property("recovered"))
+
+    def test_qml(self):
+        core = Path(os.environ.get("YASB_INSTALL_DIR", r"C:\Program Files\YASB")) / "core"
+        self.assertTrue((core / "qmltypes/Yasb/plugins.qmltypes").exists(),
+                        "Install YASB 3 or set YASB_INSTALL_DIR")
+        lint = Path(PySide6.__file__).parent / "qmllint.exe"
+        subprocess.run([lint, "--ignore-settings", "--max-warnings", "0",
+                        "-I", core / "qml", "-I", core / "qmltypes",
+                        *sorted(YASB.rglob("*.qml"))], check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
