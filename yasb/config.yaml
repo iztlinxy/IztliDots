@@ -54,4 +54,6 @@ bars:
     always_on_top: true
     hide_on_fullscreen: true
     backdrop: false
-    widgets: {}
+    widgets:
+      center:
+        - ControlCenter

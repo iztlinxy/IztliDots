@@ -26,7 +26,7 @@ Column {
                 { action: "lock", label: "Bloquear", glyph: "\ue72e" },
                 { action: "sleep", label: "Suspender", glyph: "\ue708" },
                 { action: "hibernate", label: "Hibernar", glyph: "\ue823" },
-                { action: "signout", label: "Cerrar sesión", glyph: "\ue8ac" },
+                { action: "signout", label: "Cerrar sesión", glyph: "\uf3b1" },
                 { action: "restart", label: "Reiniciar", glyph: "\ue777" },
                 { action: "shutdown", label: "Apagar", glyph: "\ue7e8" }
             ]

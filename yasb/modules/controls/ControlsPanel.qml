@@ -1,0 +1,67 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import Yasb
+import "../../components"
+import "../../settings"
+
+Column {
+    id: root
+    required property AudioOutput output
+    required property AudioInput input
+    required property DisplayBrightness display
+    property bool preferences: false
+    signal dismissed()
+    spacing: 14
+
+    Row {
+        spacing: 8
+        ActionTile {
+            text: "Controles"
+            glyph: "\ue9e9"
+            selected: !root.preferences
+            onClicked: root.preferences = false
+        }
+        ActionTile {
+            text: "Personalizar"
+            glyph: "\ue771"
+            selected: root.preferences
+            onClicked: root.preferences = true
+        }
+    }
+    Flickable {
+        id: view
+        width: root.width
+        height: root.height - y
+        clip: true
+        contentWidth: width
+        contentHeight: page.height
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            width: 6
+            policy: ScrollBar.AsNeeded
+            background: Item {}
+            contentItem: Rectangle {
+                radius: 3
+                color: Caelestia.outline
+            }
+        }
+        Loader {
+            id: page
+            width: 304
+            sourceComponent: root.preferences ? options : controls
+            onLoaded: view.contentY = 0
+        }
+    }
+    Component {
+        id: controls
+        QuickControls {
+            output: root.output
+            input: root.input
+            display: root.display
+            onDismissed: root.dismissed()
+        }
+    }
+    Component { id: options; Preferences {} }
+}
