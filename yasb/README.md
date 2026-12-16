@@ -81,19 +81,22 @@ mostradas en la imagen de referencia.
 Pasa el raton por una zona invisible de hasta 300 × 7 px en el centro superior
 de la pantalla. No hay una marca clara sobre el frame. El dashboard comienza
 justo debajo de esa zona para no taparla ni interrumpir la deteccion del raton.
-Tras 180 ms se despliega un dashboard de hasta 1000 × 610 px, adaptado al monitor.
-Se une a la franja visible del frame superior con curvas concavas y comparte su
-color de fondo. Solo muestra Dashboard, con seis paneles vacios numerados:
+Tras 180 ms se despliega un panel oscuro de 800 × 514 px con dos curvas de 24 px
+que lo unen al marco. En pantallas pequeñas se reduce de forma proporcional.
 
-- **1:** bloque superior izquierdo.
-- **2:** bloque superior central.
-- **3:** bloque inferior izquierdo estrecho.
-- **4:** bloque inferior central ancho.
-- **5:** bloque inferior derecho estrecho, junto al panel 4.
-- **6:** columna derecha que ocupa toda la altura de los paneles.
+La pestaña Dashboard reúne seis tarjetas. Arriba aparecen el clima y el perfil
+de Windows con el tiempo que lleva encendido el equipo. Abajo están el reloj de
+12 horas, el calendario y tres medidores circulares. Las flechas cambian de mes
+y el título del calendario vuelve al mes actual. El reproductor ocupa la columna
+derecha y muestra la portada, el progreso y los controles disponibles.
 
-Cada panel contiene solo su numero y conserva la paleta global. No hay relojes,
-calendarios, clima, musica, indicadores ni accesos dentro de estos bloques.
+- **Media** amplía el reproductor y permite cambiar de posición si la aplicación
+  lo admite.
+- **Rendimiento** muestra el uso de CPU, memoria y espacio en el disco del sistema.
+  También puedes pasar el ratón sobre los anillos para ver los porcentajes.
+- **Clima** permite buscar y seleccionar una ciudad y ver el pronóstico de siete
+  días. Usa la ubicación guardada en YASB con el identificador `weather`.
+  También se abre con un clic en la tarjeta del clima.
 
 El panel permanece abierto mientras el raton esta en el activador o dentro del
 panel. Se cierra 450 ms despues de salir, al pulsar Escape o con el boton de
@@ -101,8 +104,8 @@ cerrar. Tambien puedes abrirlo con un clic; el activador admite Tab y Enter.
 Los cambios de foco entre ventanas no cierran el panel mientras se usa con el raton.
 El panel se cierra cuando su borde superior se oculta en pantalla completa.
 
-Dashboard no carga servicios de clima, audio, rendimiento ni consultas del disco.
-Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraron.
+Al cerrar se descargan las tarjetas y se detienen las consultas del disco.
+El pronóstico se conserva entre aperturas.
 
 ## Configuracion
 
@@ -118,7 +121,9 @@ Los componentes y widgets que dejaron de utilizarse en toda la barra se retiraro
 - `components/WorkspaceCatalog.qml`: lista completa de escritorios de GlazeWM para el lateral.
 - `components/BottomLauncher.qml` y `LauncherResult.qml`: lanzador inferior y selector de fondos.
 - `widgets/Dashboard/Dashboard.qml`: activador, tiempos de hover y marco del panel.
-- `components/DashboardOverview.qml`: distribucion de los seis paneles numerados de Dashboard.
+- `components/DashboardOverview.qml`: pestañas, perfil, reloj y distribución del Dashboard.
+- `components/DashboardCalendar.qml`, `DashboardMedia.qml`, `DashboardPerformance.qml` y
+  `DashboardWeather.qml`: calendario, reproductor, medidores y clima.
 - `components/BarItem.qml` y `SidePanel.qml`: piezas compartidas del lateral.
 
 Solo se conservan los widgets utilizados por el marco y sus paneles.

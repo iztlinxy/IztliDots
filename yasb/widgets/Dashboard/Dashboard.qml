@@ -1,6 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
+import Yasb
 import Yasb.Bar
 import Yasb.Common
 import "../../components" as Local
@@ -19,13 +20,23 @@ Item {
     Keys.onReturnPressed: showPanel()
     Keys.onSpacePressed: showPanel()
 
+    WeatherForecast {
+        id: forecast
+        locationId: "weather"
+        units: "metric"
+        hideDecimal: true
+        forecastDays: 7
+    }
+
     function showPanel() {
         if (!root.Window.window?.visible) return
         closeTimer.stop()
         const screen = root.Screen
         const origin = trigger.mapToGlobal(0, trigger.height)
-        panel.width = Math.min(1000, screen.width - 112)
-        panel.height = Math.min(610, screen.height - 72)
+        // The 800 px body has a 24 px curve connecting each side to the frame.
+        const factor = Math.min(1, (screen.width - 64) / 848, (screen.height - 56) / 514)
+        panel.width = Math.floor(848 * factor)
+        panel.height = Math.floor(514 * factor)
         panel.x = Math.round(screen.virtualX + (screen.width - panel.width) / 2)
         // The popup starts below the detection area, so it cannot steal its hover.
         panel.y = Math.ceil(origin.y)
@@ -66,21 +77,22 @@ Item {
         font: root.bar.theme.bar.font
         backdropItem: surface
         pinned: true
-        width: 1000
-        height: 610
+        width: 848
+        height: 514
         Component.onDestruction: hide()
 
         Canvas {
             id: surface
             anchors.fill: parent
-            readonly property color ink: root.bar.theme.bar.background
-            onInkChanged: requestPaint()
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
             onPaint: {
-                const ctx = getContext("2d"), r = 24, w = width, h = height
+                const ctx = getContext("2d"), r = 24 * width / 848, w = width, h = height
                 ctx.reset()
-                ctx.fillStyle = ink
+                const shade = ctx.createLinearGradient(0, 0, w * 0.6, h)
+                shade.addColorStop(0, "#333333")
+                shade.addColorStop(1, "#252525")
+                ctx.fillStyle = shade
                 ctx.beginPath()
                 ctx.moveTo(0, 0)
                 ctx.quadraticCurveTo(r, 0, r, r)
@@ -97,63 +109,17 @@ Item {
                 id: panelHover
                 onHoveredChanged: if (hovered) closeTimer.stop(); else closeTimer.restart()
             }
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 40; anchors.rightMargin: 40
-                anchors.topMargin: 12; anchors.bottomMargin: 18
-                spacing: 12
-                RowLayout {
-                    Layout.fillWidth: true
-                    Column {
-                        Layout.preferredWidth: 150
-                        spacing: 3
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "\ue80f"
-                            font.family: root.bar.theme.bar.iconFont.family
-                            font.pixelSize: 18
-                            color: root.bar.theme.colors.textOnAccent
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Dashboard"
-                            font.family: root.bar.theme.bar.font.family
-                            font.pixelSize: 13
-                            color: root.bar.theme.colors.textOnAccent
-                        }
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: 72; height: 2; radius: 1
-                            color: root.bar.theme.colors.textOnAccent
-                        }
-                    }
-                    Item { Layout.fillWidth: true }
-                    Button {
-                        id: closeButton
-                        Layout.preferredWidth: 32
-                        Layout.preferredHeight: 28
-                        Accessible.name: "Cerrar Dashboard"
-                        hoverEnabled: true
-                        onClicked: panel.close()
-                        contentItem: Text {
-                            text: "\ue711"
-                            font.family: root.bar.theme.bar.iconFont.family
-                            font.pixelSize: 14
-                            color: root.bar.theme.colors.textOnAccent
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        background: Rectangle {
-                            radius: 12
-                            color: closeButton.hovered ? Qt.alpha(root.bar.theme.colors.textOnAccent, 0.12) : "transparent"
-                        }
-                    }
-                }
-                Rectangle { Layout.fillWidth: true; height: 1; color: Qt.alpha(root.bar.theme.colors.textOnAccent, 0.18) }
-                Local.DashboardOverview {
+            // Keep all six cards in proportion, including on small displays.
+            Loader {
+                anchors.centerIn: parent
+                width: 768
+                height: 484
+                scale: Math.min(panel.width / 848, panel.height / 514)
+                active: panel.visible
+                sourceComponent: Local.DashboardOverview {
                     bar: root.bar
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    weather: forecast
+                    onDismissed: panel.close()
                 }
             }
         }

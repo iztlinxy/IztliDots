@@ -1,0 +1,145 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import Yasb
+
+Rectangle {
+    id: root
+    required property bool expanded
+    width: expanded ? 768 : 182
+    height: 410
+    radius: 52
+    color: "#0affffff"
+    NowPlaying { id: player; positionInterval: 1000 }
+
+    Item {
+        x: root.expanded ? 33 : 13
+        y: root.expanded ? 66 : 14
+        width: root.expanded ? 278 : 156
+        height: width
+        Canvas {
+            anchors.fill: parent
+            readonly property real fraction: player.duration > 0 ? Math.min(1, player.position / player.duration) : 0
+            onFractionChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d"), c = width / 2
+                ctx.reset()
+                ctx.translate(c, c)
+                ctx.scale(c / 78, c / 78)
+                ctx.lineWidth = 5
+                ctx.lineCap = "round"
+                ctx.strokeStyle = "#494949"
+                ctx.beginPath()
+                ctx.arc(0, 0, 73, Math.PI, Math.PI * 2)
+                ctx.stroke()
+                ctx.strokeStyle = "white"
+                ctx.beginPath()
+                ctx.arc(0, 0, 73, Math.PI, Math.PI * (1 + fraction))
+                ctx.stroke()
+                ctx.fillStyle = "#fff"
+                for (const x of [-73, 73]) {
+                    ctx.beginPath()
+                    ctx.arc(x, 0, 2.4, 0, Math.PI * 2)
+                    ctx.fill()
+                }
+                ctx.fillStyle = "#434343"
+                ctx.beginPath()
+                for (let i = 0; i <= 240; i++) {
+                    const angle = i * Math.PI / 120
+                    const r = 57 + 2 * Math.cos(12 * angle)
+                    ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle))
+                }
+                ctx.fill()
+            }
+        }
+        Image {
+            id: cover
+            anchors.centerIn: parent
+            width: parent.width * 0.51; height: width
+            source: player.thumbnail
+            sourceSize: Qt.size(300, 300)
+            fillMode: Image.PreserveAspectFit
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: cover.status !== Image.Ready
+            text: "\ue8b9"
+            font.family: "Segoe Fluent Icons"
+            font.pixelSize: root.expanded ? 66 : 42
+            color: "#ccc"
+        }
+    }
+
+    Item {
+        x: root.expanded ? 320 : 0
+        width: root.expanded ? 432 : 182
+        height: parent.height
+        Column {
+            x: 12; y: root.expanded ? 65 : 161
+            width: parent.width - 24
+            spacing: 6
+            Repeater {
+                model: [player.title || player.appName || "Sin música", player.artist || "Sin artista",
+                        player.albumTitle || player.appName || "Sin álbum"]
+                delegate: Text {
+                    required property string modelData
+                    required property int index
+                    width: parent.width
+                    text: modelData
+                    textFormat: Text.PlainText
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    color: index === 0 ? "white" : "#aaa"
+                    font.pixelSize: (index === 0 ? 18 : 15) + (root.expanded ? 6 : 0)
+                    font.weight: index === 0 ? Font.DemiBold : Font.Normal
+                }
+            }
+        }
+        Slider {
+            visible: root.expanded
+            enabled: player.canSeek && player.duration > 0
+            Accessible.name: "Posición de reproducción"
+            width: parent.width - 62
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 178
+            to: Math.max(1, player.duration)
+            value: player.position
+            onMoved: player.seek(value)
+        }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.expanded ? 238 : 250
+            spacing: 4
+            scale: root.expanded ? 1.25 : 1
+            DashboardButton {
+                width: 42; height: 42; filled: true
+                glyph: "\ue892"; text: "Anterior"
+                enabled: player.canPrevious
+                onClicked: player.previous()
+            }
+            DashboardButton {
+                width: 62; height: 42; filled: true
+                glyph: player.playing ? "\ue769" : "\ue768"
+                text: player.playing ? "Pausar" : "Reproducir"
+                enabled: player.canPlayPause
+                onClicked: player.playPause()
+            }
+            DashboardButton {
+                width: 42; height: 42; filled: true
+                glyph: "\ue893"; text: "Siguiente"
+                enabled: player.canNext
+                onClicked: player.next()
+            }
+        }
+        Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 306
+            width: 124; height: 88
+            source: "dashboard-cat.svg"
+            sourceSize: Qt.size(248, 176)
+            fillMode: Image.PreserveAspectFit
+        }
+    }
+}

@@ -1,0 +1,94 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+
+Rectangle {
+    id: root
+    required property date today
+    property int offset: 0
+    readonly property var locale: Qt.locale("es_MX")
+    readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1)
+    readonly property string month: locale.standaloneMonthName(first.getMonth())
+    width: 347; height: 278
+    radius: 26
+    color: "#0affffff"
+
+    DashboardButton {
+        x: 16; y: 16
+        glyph: "\ue76b"; size: 12
+        text: "Mes anterior"
+        onClicked: root.offset--
+    }
+    DashboardButton {
+        x: 52; y: 16
+        width: parent.width - 104
+        text: root.month.charAt(0).toUpperCase() + root.month.slice(1) + " " + root.first.getFullYear()
+        Accessible.name: text + ". Volver al mes actual"
+        size: 17
+        onClicked: root.offset = 0
+    }
+    DashboardButton {
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        y: 16
+        glyph: "\ue76c"; size: 12
+        text: "Mes siguiente"
+        onClicked: root.offset++
+    }
+    DayOfWeekRow {
+        x: 13; y: 52
+        width: 321; height: 30
+        locale: root.locale
+        spacing: 0
+        padding: 0
+        delegate: Text {
+            required property string shortName
+            text: shortName.charAt(0).toUpperCase() + shortName.slice(1,3)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            color: "#efefef"
+        }
+    }
+    MonthGrid {
+        x: 13; y: 86
+        width: 321; height: 177
+        locale: root.locale
+        month: root.first.getMonth()
+        year: root.first.getFullYear()
+        spacing: 0
+        padding: 0
+        delegate: Item {
+            id: day
+            required property var model
+            readonly property bool current: model.date.toDateString() === root.today.toDateString()
+            Canvas {
+                anchors.centerIn: parent
+                width: 34; height: 34
+                visible: day.current
+                onVisibleChanged: if (visible) requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.beginPath()
+                    for (let i = 0; i <= 96; i++) {
+                        const angle = i * Math.PI / 48
+                        const r = 15.6 + Math.cos(8 * angle) * 1.1
+                        ctx.lineTo(17 + r * Math.cos(angle), 17 + r * Math.sin(angle))
+                    }
+                    ctx.fillStyle = "white"
+                    ctx.fill()
+                }
+            }
+            Text {
+                anchors.centerIn: parent
+                text: day.model.day
+                color: day.current ? "#252525" : day.model.month === root.first.getMonth() ? "#eee" : "#888"
+                font.pixelSize: 14
+                font.weight: day.current ? Font.Bold : Font.Normal
+            }
+        }
+    }
+}

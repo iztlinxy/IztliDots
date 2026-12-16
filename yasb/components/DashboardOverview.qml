@@ -1,51 +1,238 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Templates as T
+import Yasb
 import Yasb.Bar
 
 Item {
     id: root
     required property BarBase bar
-    readonly property var panelRects: {
-        const w = Math.max(0, width), h = Math.max(0, height)
-        const gap = Math.min(12, w / 12, h / 12)
-        const rightWidth = Math.round((w - gap) * 0.245)
-        const leftWidth = w - gap - rightWidth
-        const topHeight = Math.round((h - gap) * 0.30)
-        const bottomY = topHeight + gap
-        const bottomHeight = h - bottomY
-        const firstWidth = Math.round((leftWidth - gap) * 0.44)
-        const narrowWidth = Math.round((leftWidth - 2 * gap) * 0.18)
-        const middleWidth = leftWidth - 2 * narrowWidth - 2 * gap
-        return [
-            Qt.rect(0, 0, firstWidth, topHeight),
-            Qt.rect(firstWidth + gap, 0, leftWidth - firstWidth - gap, topHeight),
-            Qt.rect(0, bottomY, narrowWidth, bottomHeight),
-            Qt.rect(narrowWidth + gap, bottomY, middleWidth, bottomHeight),
-            Qt.rect(leftWidth - narrowWidth, bottomY, narrowWidth, bottomHeight),
-            Qt.rect(leftWidth + gap, 0, rightWidth, h)
-        ]
+    required property WeatherForecast weather
+    signal dismissed()
+    property int page: 0
+    property date now: new Date()
+    readonly property string icons: bar.theme.bar.iconFont.family
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            root.now = new Date()
+            if (root.now.getSeconds() === 0) session.refresh()
+        }
+    }
+    User { id: user }
+    PowerSession { id: session; Component.onCompleted: refresh() }
+
+    function uptime(seconds) {
+        const days = Math.floor(seconds / 86400)
+        const hours = Math.floor(seconds % 86400 / 3600)
+        const mins = Math.floor(seconds % 3600 / 60)
+        return days ? days + " d " + hours + " h" : (hours ? hours + " h " : "") + mins + " min"
     }
 
-    Repeater {
-        model: root.panelRects
-        delegate: Rectangle {
-            required property var modelData
-            required property int index
-            x: modelData.x
-            y: modelData.y
-            width: modelData.width
-            height: modelData.height
-            color: root.bar.theme.colors.card
-            radius: 22
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "Panel " + (index + 1)
-            Label {
-                anchors.centerIn: parent
-                text: parent.index + 1
-                font.pixelSize: 28
-                font.weight: Font.DemiBold
-                color: root.bar.theme.colors.text
+    Row {
+        Repeater {
+            model: [
+                { name: "Dashboard", glyph: "\ueca5" },
+                { name: "Media", glyph: "\ue8d6" },
+                { name: "Rendimiento", glyph: "\uec4a" },
+                { name: "Clima", glyph: "\ue753" }
+            ]
+            delegate: T.Button {
+                id: tab
+                required property var modelData
+                required property int index
+                width: 192
+                height: 60
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.PageTab
+                Accessible.name: modelData.name
+                Accessible.selected: root.page === index
+                onClicked: root.page = index
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                background: Rectangle {
+                    height: 55
+                    radius: 12
+                    color: tab.hovered || tab.visualFocus ? "#14ffffff" : "transparent"
+                }
+                contentItem: Column {
+                    topPadding: 8
+                    spacing: 3
+                    opacity: root.page === tab.index ? 1 : 0.72
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: tab.modelData.glyph
+                        font.family: root.icons
+                        font.pixelSize: 17
+                        color: "white"
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: tab.modelData.name
+                        font.pixelSize: 15
+                        color: "white"
+                    }
+                }
             }
         }
+    }
+    DashboardButton {
+        anchors.right: parent.right
+        width: 26; height: 26
+        text: "Cerrar Dashboard"
+        glyph: "\ue711"
+        size: 11
+        onClicked: root.dismissed()
+    }
+    Rectangle { y: 59; width: parent.width; height: 1; color: "#1affffff" }
+    Rectangle {
+        x: root.page * 192 + 57
+        y: 57
+        width: 78; height: 3; radius: 2
+        color: "white"
+        Behavior on x { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
+    }
+
+    Item {
+        y: 74
+        width: 768; height: 410
+        visible: root.page === 0
+        Rectangle {
+            x: 262
+            width: 313; height: 121; radius: 30
+            color: "#0affffff"
+            Rectangle {
+                x: 38; y: 15
+                width: 91; height: 91; radius: 46
+                color: "#12ffffff"
+                Text {
+                    anchors.centerIn: parent
+                    text: "\ue8fa"
+                    font.family: root.icons
+                    font.pixelSize: 35
+                    color: "#d0d0d0"
+                }
+                Rectangle {
+                    x: -19
+                    width: 42; height: 42; radius: 17
+                    color: "#dedede"
+                    rotation: -12
+                    Grid {
+                        anchors.centerIn: parent
+                        rotation: 12
+                        columns: 2
+                        spacing: 2
+                        Repeater {
+                            model: 4
+                            Rectangle { width: 9; height: 9; color: "#252525" }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                x: 139; y: 19
+                width: Math.min(158, username.implicitWidth + 46)
+                height: 34; radius: 17
+                color: "#15ffffff"
+                Text {
+                    x: 11; anchors.verticalCenter: parent.verticalCenter
+                    text: "\ue7f4"
+                    font.family: root.icons
+                    font.pixelSize: 14
+                    color: "#dedede"
+                }
+                Text {
+                    id: username
+                    x: 31; width: parent.width - 42
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: user.name || Environment.value("USERNAME") || "Windows"
+                    textFormat: Text.PlainText
+                    font.pixelSize: 15
+                    font.italic: true
+                    color: "#efefef"
+                    elide: Text.ElideRight
+                }
+            }
+            Rectangle {
+                x: 102; y: 77
+                width: 42; height: 31; radius: 14
+                color: "#aaa"
+                Text {
+                    anchors.centerIn: parent
+                    text: "\ue823"
+                    font.family: root.icons
+                    font.pixelSize: 16
+                    color: "#242424"
+                }
+            }
+            Text {
+                x: 151; y: 81; width: 152
+                text: "Activo " + root.uptime(session.uptime)
+                elide: Text.ElideRight
+                font.pixelSize: 15
+                color: "#e0e0e0"
+            }
+        }
+
+        Rectangle {
+            y: 132
+            width: 101; height: 278; radius: 16
+            color: "#0affffff"
+            Column {
+                anchors.centerIn: parent
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: String(root.now.getHours() % 12 || 12).padStart(2, "0")
+                    font.pixelSize: 34; font.weight: Font.Bold
+                    color: "#cecece"
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 5
+                    Repeater {
+                        model: 3
+                        Rectangle { width: 6; height: 6; radius: 3; color: "white" }
+                    }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(root.now, "mm")
+                    font.pixelSize: 34; font.weight: Font.Bold
+                    color: "#cecece"
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.now.getHours() < 12 ? "AM" : "PM"
+                    font.pixelSize: 21; font.weight: Font.Bold
+                    color: "white"
+                }
+            }
+        }
+        DashboardCalendar { x: 112; y: 132; today: root.now }
+    }
+
+    DashboardWeather {
+        y: 74
+        weather: root.weather
+        visible: root.page === 0 || expanded
+        expanded: root.page === 3
+        onRequested: root.page = 3
+    }
+    DashboardPerformance {
+        x: expanded ? 0 : 470
+        y: expanded ? 74 : 206
+        visible: root.page === 0 || expanded
+        expanded: root.page === 2
+        onRequested: root.page = 2
+    }
+    DashboardMedia {
+        x: expanded ? 0 : 586
+        y: 74
+        visible: root.page === 0 || expanded
+        expanded: root.page === 1
     }
 }
