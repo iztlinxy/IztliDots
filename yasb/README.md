@@ -85,7 +85,8 @@ Tras 180 ms se despliega un panel oscuro de 800 × 514 px con dos curvas de 24 p
 que lo unen al marco. En pantallas pequeñas se reduce de forma proporcional.
 
 La pestaña Dashboard reúne seis tarjetas. Arriba aparecen el clima y el perfil
-de Windows con el tiempo que lleva encendido el equipo. Abajo están el reloj de
+de Windows con su foto de usuario circular y el tiempo que lleva encendido el equipo.
+Si la foto no está disponible, aparece un icono de usuario. Abajo están el reloj de
 12 horas, el calendario y tres medidores circulares. Las flechas cambian de mes
 y el título del calendario vuelve al mes actual. El reproductor ocupa la columna
 derecha y muestra la portada, el progreso y los controles disponibles.

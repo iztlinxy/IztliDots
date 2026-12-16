@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Templates as T
 import Yasb
 import Yasb.Bar
@@ -111,10 +112,37 @@ Item {
                 color: "#12ffffff"
                 Text {
                     anchors.centerIn: parent
+                    visible: userPicture.status !== Image.Ready
                     text: "\ue8fa"
                     font.family: root.icons
                     font.pixelSize: 35
                     color: "#d0d0d0"
+                }
+                Item {
+                    anchors.fill: parent
+                    visible: userPicture.status === Image.Ready
+                    layer.enabled: visible
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: avatarMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1
+                    }
+                    Image {
+                        id: userPicture
+                        anchors.fill: parent
+                        source: user.picture
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                    Rectangle {
+                        id: avatarMask
+                        anchors.fill: parent
+                        radius: width / 2
+                        visible: false
+                        layer.enabled: true
+                    }
                 }
                 Rectangle {
                     x: -19
