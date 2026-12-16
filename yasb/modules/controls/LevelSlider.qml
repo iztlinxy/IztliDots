@@ -1,24 +1,21 @@
 import QtQuick
-import QtQuick.Templates as T
+import "../../components"
 import "../../settings"
 
-T.Slider {
+TrackSlider {
     id: root
     required property string caption
     required property string glyph
-    property bool muted: false
+    trackY: 39
     implicitWidth: 312
     implicitHeight: 54
     from: 0
     to: 100
     stepSize: 1
-    focusPolicy: Qt.StrongFocus
-    leftPadding: 6
-    rightPadding: 6
     Accessible.name: caption
-    opacity: enabled ? 1 : 0.5
 
-    background: Item {
+    Item {
+        anchors.fill: parent
         Text {
             x: 4
             text: root.glyph
@@ -41,29 +38,5 @@ T.Slider {
             color: Caelestia.muted
             font.pixelSize: 13
         }
-        Rectangle {
-            x: root.leftPadding
-            y: 35
-            width: root.availableWidth
-            height: 8
-            radius: 4
-            color: Caelestia.highest
-            Rectangle {
-                width: root.visualPosition * parent.width
-                height: parent.height
-                radius: parent.radius
-                color: root.muted ? Caelestia.outline : Caelestia.primary
-            }
-        }
-    }
-    handle: Rectangle {
-        width: 12
-        height: root.pressed || root.visualFocus ? 26 : 20
-        radius: 6
-        x: root.leftPadding + root.visualPosition * root.availableWidth - width / 2
-        y: 39 - height / 2
-        color: Caelestia.primary
-        border.width: 2
-        border.color: Caelestia.surface
     }
 }

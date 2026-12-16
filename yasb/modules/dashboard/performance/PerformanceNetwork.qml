@@ -35,7 +35,7 @@ Rectangle {
     }
     Text {
         x: 17; y: 15
-        text: "⇅  Red"
+        text: "Red"
         color: Caelestia.text
         font.pixelSize: 18
         font.weight: Font.DemiBold
@@ -82,7 +82,7 @@ Rectangle {
         width: parent.width - 34
         spacing: 7
         Repeater {
-            model: ["↓  Descarga", "↑  Subida", "↻  Total"]
+            model: ["↓  Descarga", "↑  Subida", "Total"]
             delegate: Item {
                 id: line
                 required property int index

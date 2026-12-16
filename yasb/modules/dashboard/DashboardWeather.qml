@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../settings"
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Yasb
 
 Item {
@@ -121,6 +121,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             font.pixelSize: 16
             color: Caelestia.text
+            selectionColor: Caelestia.primary
+            selectedTextColor: Caelestia.primaryInk
             placeholderTextColor: Caelestia.muted
             background: Rectangle { radius: 20; color: Caelestia.high }
             onTextEdited: root.weather.search(text.trim())
@@ -135,6 +137,15 @@ Item {
             filled: true
             enabled: root.weather.hasLocation && !root.weather.loading
             onClicked: root.weather.refresh()
+        }
+        Text {
+            y: 310
+            width: parent.width
+            visible: !root.weather.hasLocation && !root.picking
+            color: Caelestia.muted
+            text: "Busca tu ciudad y selecciónala para ver el pronóstico de siete días."
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 15
         }
         ListView {
             y: 60

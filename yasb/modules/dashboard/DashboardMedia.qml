@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../settings"
-import QtQuick.Controls
+import "../../components"
 import Yasb
 import Yasb.Bar
 import Yasb.Widgets as Builtin
@@ -103,10 +103,7 @@ Rectangle {
                 }
             }
         }
-        Slider {
-            palette.highlight: Caelestia.primary
-            palette.button: Caelestia.primary
-            palette.mid: Caelestia.divider
+        TrackSlider {
             visible: root.expanded
             enabled: player.canSeek && player.duration > 0
             Accessible.name: "Posición de reproducción"
