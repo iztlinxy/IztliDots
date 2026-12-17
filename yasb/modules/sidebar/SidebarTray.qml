@@ -43,13 +43,6 @@ Button {
         Behavior on rotation { NumberAnimation { duration: 120 } }
     }
 
-    Connections {
-        target: root.Window.window
-        function onVisibleChanged() { if (!root.Window.window?.visible) panel.hide() }
-        function onXChanged() { panel.hide() }
-        function onYChanged() { panel.hide() }
-    }
-
     component TrayIcon: Item {
         id: icon
         required property int iconId
@@ -98,7 +91,6 @@ Button {
     Local.SidePanel {
         id: panel
         ownerBar: root.bar
-        docked: true
         anchor: root
         title: "Bandeja del sistema"
         pinned: tray.menuOpen
@@ -107,8 +99,6 @@ Button {
         readonly property int rows: Math.max(1, Math.ceil(iconCount / columns))
         width: Math.max(120, columns * 34) + 32
         height: rows * 34 + 16 + 2 * dockInset
-        onWidthChanged: if (visible) placePanel()
-        onHeightChanged: if (visible) placePanel()
 
         Grid {
             x: 16

@@ -17,6 +17,7 @@ Rectangle {
     property BackdropPopup currentPanel: null
 
     component Icon: StatusItem {
+        ownerBar: root.bar
         onPanelOpened: popup => {
             if (root.currentPanel !== popup) root.currentPanel?.close()
             root.currentPanel = popup

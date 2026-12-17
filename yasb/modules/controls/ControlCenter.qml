@@ -16,16 +16,10 @@ Item {
 
     function show(settings: bool, fromHover: bool) {
         if (!root.Window.window?.visible) return
-        openTimer.stop()
-        closeTimer.stop()
+        panelHover.cancel()
         showPreferences = settings
         hoverOpened = fromHover
         panel.showPanel()
-    }
-
-    function updateCloseTimer() {
-        if (hoverOpened && panel.visible && !trigger.containsMouse && !panel.hovered) closeTimer.restart()
-        else closeTimer.stop()
     }
 
     Item {
@@ -41,24 +35,15 @@ Item {
         height: root.height
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
-        onEntered: {
-            closeTimer.stop()
-            if (!panel.visible) openTimer.restart()
-        }
-        onExited: {
-            openTimer.stop()
-            root.updateCloseTimer()
-        }
     }
-    Timer {
-        id: openTimer
-        interval: Desktop.hoverDelay
-        onTriggered: if (trigger.containsMouse && !panel.visible) root.show(false, true)
-    }
-    Timer {
-        id: closeTimer
-        interval: Desktop.closeDelay
-        onTriggered: if (root.hoverOpened && !trigger.containsMouse && !panel.hovered) panel.close()
+    PopupHover {
+        id: panelHover
+        popup: panel
+        enabled: root.Window.window?.visible ?? false
+        triggerHovered: trigger.containsMouse
+        panelHovered: panel.hovered
+        closeOnLeave: root.hoverOpened
+        onOpenRequested: root.show(false, true)
     }
     Hotkey {
         keys: Desktop.controlsKey
@@ -71,34 +56,17 @@ Item {
             if (screenName === root.bar.screenName) root.show(preferences, false)
         }
     }
-    Connections {
-        target: root.Window.window
-        function onVisibleChanged() {
-            if (root.Window.window?.visible) return
-            openTimer.stop()
-            closeTimer.stop()
-        }
-        function onXChanged() { if (panel.visible) panel.hide() }
-        function onYChanged() { if (panel.visible) panel.hide() }
-    }
-
     SidePanel {
         id: panel
         anchor: panelAnchor
         ownerBar: root.bar
-        docked: true
         dockToBottom: true
         pinned: root.hoverOpened
-        onHoveredChanged: root.updateCloseTimer()
-        onVisibleChanged: {
-            if (visible) return
-            root.hoverOpened = false
-            closeTimer.stop()
-        }
+        onVisibleChanged: if (!visible) root.hoverOpened = false
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
         height: root.showPreferences ? Math.min(fullHeight, panelContent.implicitHeight + 64) : fullHeight
-        readonly property real fullHeight: Math.max(0, root.height - 15)
+        readonly property real fullHeight: Math.max(0, root.height - 2 * Desktop.frameLine + 1)
         Loader {
             id: panelContent
             x: panel.dockInset + 12

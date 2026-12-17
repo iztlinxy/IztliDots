@@ -33,7 +33,6 @@ T.Button {
         ownerBar: root.bar
         anchor: root
         title: "Sesión"
-        docked: true
         dockToBottom: true
         width: 344 + dockInset
         height: actions.implicitHeight + 40 + dockInset

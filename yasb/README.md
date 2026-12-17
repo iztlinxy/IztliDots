@@ -78,9 +78,9 @@ de editar la ruta. El archivo `.env` se excluye de Git.
 | --- | --- |
 | [settings](settings) | `Desktop.qml` registra opciones, señales compartidas y atajos. `Caelestia.qml` define la paleta Material 3. |
 | [themes](themes) | `yasb.qml` conecta la paleta con los roles de color de los widgets nativos. |
-| [layouts](layouts) | `minimal.qml` dibuja las cuatro barras. `FrameState` comparte las dimensiones por monitor. |
+| [layouts](layouts) | `minimal.qml` distribuye las ranuras. `FrameCorners.qml` pinta las curvas con las dimensiones por monitor de `FrameState`. |
 | [widgets](widgets) | Puntos de entrada que se pueden colocar en [config.yaml](config.yaml). |
-| [components](components) | Botones, paneles laterales y deslizadores reutilizables. |
+| [components](components) | `BarPopup` gestiona el ciclo de vida de los popups. `SidePanel` y `DockedSurface` comparten el anclaje al marco. `PopupHover` gestiona los tiempos del cursor. |
 | [modules/sidebar](modules/sidebar) | Reloj, bandeja, estado, perfiles de energía y sesión. |
 | [modules/dashboard](modules/dashboard) | Pestañas, perfil, calendario, clima, música y [rendimiento](modules/dashboard/performance). |
 | [modules/controls](modules/controls) | Controles, preferencias, acentos e indicador de nivel. |

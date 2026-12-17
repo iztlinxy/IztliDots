@@ -1,9 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import Yasb.Bar
 import Yasb.Common
-import "../../settings"
+import "../../components" as Local
 
 Loader {
     id: root
+    required property BarBase ownerBar
     anchors.horizontalCenter: parent.horizontalCenter
     height: 22
     visible: active
@@ -14,20 +18,15 @@ Loader {
     property bool hoverOpened: false
     signal panelOpened(BackdropPopup popup)
 
-    function updateCloseTimer() {
-        if (hoverOpened && panelVisible && !triggerHover?.hovered && !panelHover?.hovered) closeTimer?.restart()
-        else closeTimer?.stop()
-    }
-
     onLoaded: {
         // The stock widgets keep their popup in the item's nonvisual resources.
-        for (const resource of item.resources) {
+        for (const resource of (item as Item).resources) {
             const popup = resource as BackdropPopup
             if (!popup) continue
             const surface = popup.backdropItem
             const rectangle = surface as Rectangle
-            if (rectangle && item.bar.edge === "left") {
-                nativeStyle.createObject(rectangle, { ownerBar: item.bar, popup: popup, nativeSurface: rectangle })
+            if (rectangle && ownerBar.edge === "left") {
+                nativeStyle.createObject(rectangle, { ownerBar, popup: popup, nativeSurface: rectangle })
             }
             if (surface) panelHover = popupHover.createObject(surface, { parent: surface })
             panel = popup
@@ -41,17 +40,11 @@ Loader {
     }
     onVisibleChanged: {
         if (visible) return
-        openTimer.stop()
         panel?.hide()
     }
     onPanelVisibleChanged: {
-        if (panelVisible) {
-            openTimer.stop()
-            panelOpened(panel)
-        } else {
-            hoverOpened = false
-        }
-        updateCloseTimer()
+        if (panelVisible) panelOpened(panel)
+        else hoverOpened = false
     }
 
     Component {
@@ -60,29 +53,23 @@ Loader {
     }
     Component {
         id: popupHover
-        HoverHandler { onHoveredChanged: root.updateCloseTimer() }
+        HoverHandler {}
     }
     HoverHandler {
         id: triggerHover
         enabled: root.panel !== null
-        onHoveredChanged: {
-            if (hovered && (!root.panelVisible || root.panel?.closing)) openTimer.restart()
-            else openTimer.stop()
-            root.updateCloseTimer()
-        }
     }
-    Timer {
-        id: openTimer
-        interval: Desktop.hoverDelay
-        onTriggered: {
-            if (!triggerHover.hovered || !root.visible || root.panelVisible || !root.panel) return
+    function toggleWidgetPopup(widget: var) { widget.togglePopup() }
+
+    Local.PopupHover {
+        popup: root.panel
+        enabled: root.visible && root.panel !== null
+        triggerHovered: triggerHover.hovered
+        panelHovered: root.panelHover?.hovered ?? false
+        closeOnLeave: root.hoverOpened
+        onOpenRequested: {
             root.hoverOpened = true
-            root.item.togglePopup()
+            root.toggleWidgetPopup(root.item)
         }
-    }
-    Timer {
-        id: closeTimer
-        interval: Desktop.closeDelay
-        onTriggered: root.panel?.close()
     }
 }

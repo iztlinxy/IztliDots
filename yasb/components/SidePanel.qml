@@ -1,88 +1,54 @@
 import QtQuick
-import Yasb.Bar
-import Yasb.Common
 
-BackdropPopup {
+BarPopup {
     id: root
-    required property BarBase ownerBar
-    property bool docked: false
     property bool dockToBottom: false
-    readonly property bool attached: docked && (ownerBar.edge === "left" || ownerBar.edge === "right")
-    readonly property real dockInset: attached ? dockedSurface.curve : 0
-    readonly property bool hovered: surfaceHover.hovered || dockedHover.hovered
-    theme: ownerBar.theme
-    side: ownerBar.edge === "top" ? "below" : ownerBar.edge === "bottom" ? "above"
-        : ownerBar.edge === "right" ? "left" : "right"
+    property bool activateOnOpen: true
+    readonly property real dockInset: surface.curve
+    readonly property bool hovered: hover.hovered
+
+    side: surface.popupSide
+    // BackdropPopup.open infers a side from the anchor. Docked panels overlap the bar by one pixel.
+    onSideChanged: if (surface && side !== surface.popupSide) side = surface.popupSide
     width: 300
     height: 240
-    font: theme.bar.font
-    backdropItem: attached ? dockedSurface : surface
+    backdropItem: surface
+    onWidthChanged: if (visible) placePanel()
+    onHeightChanged: if (visible) placePanel()
+    Component.onCompleted: if (!activateOnOpen) window.flags |= Qt.WindowDoesNotAcceptFocus
 
     function toggle() {
-        if (visible) { close(); return }
-        showPanel()
+        if (visible) close()
+        else showPanel()
     }
 
     function showPanel() {
         placePanel()
-        if (!visible) open()
+        if (visible) return
+        if (activateOnOpen) {
+            open()
+        } else {
+            makeRoom()
+            window.show()
+        }
     }
 
     function placePanel() {
-        const origin = anchor.mapToGlobal(0, 0)
-        const screen = anchor.Screen
-        const barOrigin = ownerBar.mapToGlobal(0, 0)
-        const gap = theme.popup.gap
-        const px = attached ? (ownerBar.edge === "left" ? barOrigin.x + ownerBar.width - 1 : barOrigin.x - width + 1)
-            : ownerBar.edge === "left" ? origin.x + anchor.width + gap
-            : ownerBar.edge === "right" ? origin.x - width - gap
-            : origin.x + (anchor.width - width) / 2
-        const py = ownerBar.edge === "top" ? origin.y + anchor.height + gap
-            : ownerBar.edge === "bottom" ? origin.y - height - gap
-            : origin.y + (anchor.height - height) / 2
-        x = Math.round(attached ? px : Math.max(screen.virtualX + 8,
-            Math.min(px, screen.virtualX + screen.width - width - 8)))
-        const top = attached ? barOrigin.y : screen.virtualY + 8
-        const bottom = attached && dockToBottom ? dockedSurface.frameBottom
-            : attached ? barOrigin.y + ownerBar.height : screen.virtualY + screen.height - 8
-        y = Math.round(Math.max(top, dockToBottom && attached ? bottom - height : Math.min(py, bottom - height)))
+        const center = anchor.mapToGlobal(0, anchor.height / 2)
+        const position = surface.position(width, height, center.y, 0)
+        x = position.x
+        y = position.y
     }
 
-    Connections {
-        target: root.ownerBar.Window.window
-        function onVisibleChanged() { if (!root.ownerBar.Window.window?.visible) root.hide() }
-    }
-    Component.onDestruction: hide()
-    Connections {
-        target: root
-        function onWidthChanged() { if (root.visible && root.attached && root.dockToBottom) root.placePanel() }
-        function onHeightChanged() { if (root.visible && root.attached && root.dockToBottom) root.placePanel() }
-    }
-
-    Rectangle {
-        id: surface
-        visible: !root.attached
-        anchors.fill: parent
-        color: root.theme.popup.background
-        radius: root.theme.popup.radius
-        border.width: 1
-        border.color: root.theme.popup.border
-        HoverHandler {
-            id: surfaceHover
-            parent: surface.parent
-            enabled: root.visible && !root.attached
-        }
-    }
     DockedSurface {
-        id: dockedSurface
+        id: surface
         ownerBar: root.ownerBar
         dockToBottom: root.dockToBottom
-        visible: root.attached
         anchors.fill: parent
         HoverHandler {
-            id: dockedHover
-            parent: dockedSurface.parent
-            enabled: root.visible && root.attached
+            id: hover
+            parent: surface.parent
+            enabled: root.visible
         }
     }
 }

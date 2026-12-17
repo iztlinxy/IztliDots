@@ -23,6 +23,7 @@ QtObject {
         { key: "osd", label: "Indicadores de nivel", initial: true },
         { key: "micOsd", label: "Indicador de micrófono", initial: false }
     ]
+    readonly property int frameLine: 8
     readonly property int hoverDelay: 180
     readonly property int closeDelay: 450
     readonly property int osdDuration: 2000

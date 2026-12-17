@@ -6,7 +6,6 @@ Local.SidePanel {
     default property alias panelContent: contentLayer.data
     property real reveal: 0
 
-    docked: true
     dockToBottom: true
     enter: NumberAnimation {
         target: root
@@ -36,10 +35,5 @@ Local.SidePanel {
             property: "transformOrigin"
             value: root.dockToBottom ? Item.BottomLeft : Item.Left
         }
-    }
-    property Connections ownerWindow: Connections {
-        target: root.ownerBar.Window.window
-        function onXChanged() { root.hide() }
-        function onYChanged() { root.hide() }
     }
 }

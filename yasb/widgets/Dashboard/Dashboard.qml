@@ -4,7 +4,7 @@ import QtQuick
 import Yasb
 import "../../settings"
 import Yasb.Bar
-import Yasb.Common
+import "../../components"
 import "../../modules/dashboard" as Local
 
 Item {
@@ -43,7 +43,7 @@ Item {
 
     function showPanel(page = 0) {
         if (!root.Window.window?.visible) return
-        closeTimer.stop()
+        dashboardHover.cancel()
         const screen = root.Screen
         const origin = trigger.mapToGlobal(0, trigger.height)
         // The 800 px body has a 24 px curve connecting each side to the frame.
@@ -63,38 +63,30 @@ Item {
         anchors.top: parent.top
         width: parent.width
         // Stay within the visible 8 px frame and leave the popup its own boundary.
-        height: 7
+        height: Desktop.frameLine - 1
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onEntered: { closeTimer.stop(); if (!panel.visible && Desktop.enabled("dashboardHover")) openTimer.restart() }
-        onExited: { openTimer.stop(); closeTimer.restart() }
         onClicked: root.showPanel()
     }
-    Timer { id: openTimer; interval: root.hoverDelay; onTriggered: root.showPanel() }
-    Timer {
-        id: closeTimer
-        interval: root.closeDelay
-        onTriggered: if (!trigger.containsMouse && !panelHover.hovered) panel.close()
+    PopupHover {
+        id: dashboardHover
+        popup: panel
+        enabled: Desktop.enabled("dashboardHover") && (root.Window.window?.visible ?? false)
+        triggerHovered: trigger.containsMouse
+        panelHovered: panelHover.hovered
+        openDelay: root.hoverDelay
+        closeDelay: root.closeDelay
+        onOpenRequested: root.showPanel()
     }
-    Connections {
-        target: root.Window.window
-        function onVisibleChanged() {
-            if (!root.Window.window?.visible) { openTimer.stop(); closeTimer.stop(); panel.hide() }
-        }
-        function onXChanged() { if (panel.visible) panel.hide() }
-        function onYChanged() { if (panel.visible) panel.hide() }
-    }
-    BackdropPopup {
+    BarPopup {
         id: panel
+        ownerBar: root.bar
         title: "Dashboard"
         anchor: trigger
-        theme: root.bar.theme
-        font: root.bar.theme.bar.font
         backdropItem: surface
         pinned: true
         width: 848
         height: 514
-        Component.onDestruction: hide()
 
         Canvas {
             id: surface
@@ -117,10 +109,7 @@ Item {
                 ctx.closePath()
                 ctx.fill()
             }
-            HoverHandler {
-                id: panelHover
-                onHoveredChanged: if (hovered) closeTimer.stop(); else closeTimer.restart()
-            }
+            HoverHandler { id: panelHover }
             // Keep all six cards in proportion, including on small displays.
             Loader {
                 id: cards

@@ -5,7 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Yasb
 import Yasb.Bar
-import Yasb.Common
+import "../../components"
 import "../../settings"
 import "Actions.js" as Actions
 
@@ -39,7 +39,7 @@ Item {
         panel.width = Math.min(600, screen.width - 80)
         panel.height = Math.min(540, screen.height - 96)
         panel.x = Math.round(screen.virtualX + (screen.width - panel.width) / 2)
-        panel.y = Math.round(screen.virtualY + screen.height - 8 - panel.height)
+        panel.y = Math.round(screen.virtualY + screen.height - Desktop.frameLine - panel.height)
         panel.open()
         search.activate(panel.window)
         field.forceActiveFocus()
@@ -120,13 +120,12 @@ Item {
         folders: root.wallpaperFolders
         transition: ""
     }
-    Component.onDestruction: panel.hide()
-    BackdropPopup {
+    BarPopup {
         id: panel
+        ownerBar: root.bar
+        trackBar: false
         title: "Quick Launch"
         anchor: root
-        theme: root.bar.theme
-        font: root.bar.theme.bar.font
         backdropItem: frame
         onVisibleChanged: if (!visible) search.deactivate()
         Canvas {

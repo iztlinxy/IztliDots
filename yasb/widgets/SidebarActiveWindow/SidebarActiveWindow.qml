@@ -13,7 +13,6 @@ Button {
     readonly property real titleBudget: frame ? Math.max(0, bar.height - bar.topPadding - bar.bottomPadding
         - 2 * Math.max(frame.topSlot.contentLength, frame.bottomSlot.contentLength) - 24) : bar.height * 0.22
     readonly property bool shown: tracker.hasWindow && titleBudget >= 56
-    readonly property bool pointerWithin: hovered || panel.hovered || bridgeHover.hovered
     implicitWidth: 32
     implicitHeight: shown ? Math.min(240, titleBudget) : 0
     visible: shown
@@ -23,14 +22,6 @@ Button {
     Accessible.name: "Ventana activa: " + tracker.text
     Accessible.expanded: panel.visible
     onClicked: panel.visible ? panel.close() : showPreview()
-    onHoveredChanged: {
-        if (hovered && !panel.visible) openTimer.restart()
-        else openTimer.stop()
-    }
-    onPointerWithinChanged: {
-        if (pointerWithin) closeTimer.stop()
-        else if (panel.visible) closeTimer.restart()
-    }
     onShownChanged: if (!shown) panel.hide()
 
     ActiveWindowTracker {
@@ -47,11 +38,10 @@ Button {
     }
     function showPreview() {
         if (!shown || panel.visible || !root.Window.window?.visible) return
-        openTimer.stop()
-        closeTimer.stop()
+        previewHover.cancel()
         const origin = root.mapToItem(root.bar, 0, 0)
         pointerBridge.width = Math.max(root.width, root.bar.width - origin.x + 1)
-        panel.showWithoutFocus()
+        panel.showPanel()
     }
     function activateWindow() {
         const hwnd = tracker.window.hwnd
@@ -59,8 +49,15 @@ Button {
         if (hwnd && actions) actions.windows.switchTo(hwnd)
         panel.close()
     }
-    Timer { id: openTimer; interval: 180; onTriggered: root.showPreview() }
-    Timer { id: closeTimer; interval: 250; onTriggered: if (!root.pointerWithin) panel.close() }
+    Local.PopupHover {
+        id: previewHover
+        popup: panel
+        enabled: root.Window.window?.visible ?? false
+        triggerHovered: root.hovered
+        panelHovered: panel.hovered || bridgeHover.hovered
+        closeDelay: 250
+        onOpenRequested: root.showPreview()
+    }
     Item {
         id: pointerBridge
         visible: panel.visible
@@ -103,34 +100,15 @@ Button {
             }
         }
     }
-    Connections {
-        target: root.Window.window
-        function onVisibleChanged() {
-            if (!root.Window.window?.visible) { openTimer.stop(); closeTimer.stop(); panel.hide() }
-        }
-        function onXChanged() { panel.hide() }
-        function onYChanged() { panel.hide() }
-    }
     Local.SidePanel {
         id: panel
         ownerBar: root.bar
         anchor: root
-        docked: true
+        activateOnOpen: false
         pinned: true
         title: "Vista previa de la ventana activa"
         width: Math.min(380, root.Screen.width - root.bar.width - 16)
         height: panelBody.implicitHeight + 24 + 2 * dockInset
-        onHeightChanged: if (visible) placePanel()
-        onVisibleChanged: if (!visible) { openTimer.stop(); closeTimer.stop() }
-        Component.onCompleted: window.flags |= Qt.WindowDoesNotAcceptFocus
-
-        function showWithoutFocus() {
-            // Activating this window would make the tracker lose the app being previewed.
-            placePanel()
-            // Preserve SidePanel's docking side so the window's spare space stays off the bar.
-            makeRoom()
-            window.show()
-        }
 
         Column {
             id: panelBody
