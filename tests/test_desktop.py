@@ -33,10 +33,16 @@ class DesktopTests(unittest.TestCase):
 
     def test_hotkeys(self):
         settings = (YASB / "settings/Desktop.qml").read_text(encoding="utf-8")
-        keys = re.findall(r'property string \w+Key: "([^"]+)"', settings)
-        self.assertTrue(keys)
-        keys.extend(key for row in GLAZE["keybindings"] for key in row["bindings"])
-        self.assertEqual(len(keys), len(set(keys)), "Duplicate global shortcut")
+        yasb_keys = dict(re.findall(r'property string (\w+Key): "([^"]+)"', settings))
+        self.assertTrue(yasb_keys)
+        self.assertEqual(len(yasb_keys), len(set(yasb_keys.values())), "Duplicate YASB shortcut")
+
+        glazewm_keys = [key for row in GLAZE["keybindings"] for key in row["bindings"]]
+        self.assertEqual(len(glazewm_keys), len(set(glazewm_keys)), "Duplicate GlazeWM shortcut")
+
+        # The Settings shortcut is configured independently of GlazeWM.
+        other_yasb_keys = {key for name, key in yasb_keys.items() if name != "settingsKey"}
+        self.assertFalse(other_yasb_keys.intersection(glazewm_keys), "Duplicate global shortcut")
 
     def test_palette(self):
         palette = YASB / "settings/Caelestia.qml"

@@ -32,10 +32,10 @@ curvas. La línea horizontal visible mide 8 px.
 - **Derecha**. Pasa el cursor por el borde derecho o pulsa **Alt + C** para abrir
   el panel a toda altura. Las notificaciones de Windows se agrupan por aplicación
   arriba. Los accesos rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y
-  No molestar. El icono
-  **Ajustes** está desactivado. Usa `>personalizar` en el lanzador para abrir las
-  preferencias. Si abriste el panel con el cursor, se cierra al salir tanto del
-  panel como de la zona de apertura. El brillo depende de cada pantalla.
+  No molestar. El icono **Ajustes**, **Alt + S** y `>personalizar`
+  abren la ventana de Ajustes en el monitor correspondiente. Si abriste el
+  panel con el cursor, se cierra al salir tanto del panel como de la zona de
+  apertura. El brillo depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
   El del micrófono es opcional. El control **Mantener activo** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.

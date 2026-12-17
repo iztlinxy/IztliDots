@@ -31,7 +31,7 @@ QtObject {
     readonly property string launcherKey: "alt+space"
     readonly property string controlsKey: "alt+c"
     readonly property string dashboardKey: "alt+b"
-    readonly property string settingsKey: "alt+l"
+    readonly property string settingsKey: "alt+s"
     property var overrides: ({})
     property string warning: ""
     signal openControls(string screenName)
