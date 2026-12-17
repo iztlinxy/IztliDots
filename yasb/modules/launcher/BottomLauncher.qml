@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Yasb
 import Yasb.Bar
 import "../../components"
+import "../../services"
 import "../../settings"
 import "Actions.js" as Actions
 
@@ -14,16 +15,12 @@ Item {
     required property BarBase bar
     property bool wallpaperMode: false
     property string errorMessage: ""
-    readonly property var wallpaperFolders: {
-        const path = Environment.value("YASB_WALLPAPERS_PATH").trim()
-        return path ? [path] : []
-    }
     readonly property string query: field.text.trim()
     readonly property bool commandMode: !wallpaperMode && query.startsWith(">")
     readonly property bool homeMode: !wallpaperMode && query === ""
     readonly property var homeApps: installedApps.apps.slice().sort((a, b) => a.name.localeCompare(b.name))
     readonly property var commands: commandMode ? Actions.matching(query.slice(1)) : []
-    readonly property var images: library.images.filter(item =>
+    readonly property var images: WallpaperCatalog.images.filter(item =>
         item.name.toLowerCase().includes(query.toLowerCase()))
     readonly property var activeList: wallpaperMode ? wallpaperResults : commandMode ? commandResults
         : homeMode ? installedResults : appResults
@@ -69,12 +66,12 @@ Item {
         search.deactivate()
         wallpaperMode = true
         field.text = ""
-        library.refresh()
+        WallpaperCatalog.refresh()
         wallpaperResults.currentIndex = 0
         field.forceActiveFocus()
     }
     function chooseWallpaper(path) {
-        if (library.setWallpaper(path)) panel.close()
+        if (WallpaperCatalog.setWallpaper(path)) panel.close()
         else errorMessage = "No se pudo cambiar el fondo. Intenta con otra imagen."
     }
     function dispatch(action) {
@@ -82,11 +79,11 @@ Item {
         if (action.id === "wallpapers") {
             openWallpapers()
         } else if (action.id === "random") {
-            if (library.scanning || !library.images.length) {
-                errorMessage = library.scanning ? "Buscando fondos…" : "No hay fondos disponibles."
+            if (WallpaperCatalog.scanning || !WallpaperCatalog.images.length) {
+                errorMessage = WallpaperCatalog.scanning ? "Buscando fondos…" : "No hay fondos disponibles."
                 return
             }
-            chooseWallpaper(library.images[Math.floor(Math.random() * library.images.length)].path)
+            chooseWallpaper(WallpaperCatalog.images[Math.floor(Math.random() * WallpaperCatalog.images.length)].path)
         } else if (action.prefix) {
             field.text = action.prefix
             field.cursorPosition = field.text.length
@@ -115,11 +112,6 @@ Item {
         id: search
         onCloseRequested: panel.close()
         onQueryRequested: text => { field.text = text; root.refreshQuery() }
-    }
-    WallpaperLibrary {
-        id: library
-        folders: root.wallpaperFolders
-        transition: ""
     }
     BarPopup {
         id: panel
@@ -264,7 +256,7 @@ Item {
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: root.errorMessage || (root.wallpaperMode
-                        ? library.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Configura YASB_WALLPAPERS_PATH en .env." : ""
+                        ? WallpaperCatalog.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Configura YASB_WALLPAPERS_PATH en .env." : ""
                         : root.commandMode && !commandResults.count ? "Sin acciones. Escribe > para verlas todas."
                         : root.homeMode ? installedApps.loading ? "Cargando aplicaciones..." : !installedResults.count ? "No se encontraron aplicaciones instaladas." : ""
                         : !root.commandMode && !appResults.count ? search.loading ? "Buscando..." : "Sin resultados" : "")

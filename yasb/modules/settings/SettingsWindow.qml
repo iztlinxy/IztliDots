@@ -4,7 +4,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Templates as T
+import Yasb
 import "../../components"
+import "../../services"
 import "../../settings"
 
 Window {
@@ -26,6 +28,9 @@ Window {
     property int sectionIndex: 0
     readonly property var section: sections[sectionIndex]
     readonly property bool compact: width < 650
+    readonly property bool showWallpaperPreview: Desktop.enabled("wallpaperPreview")
+    readonly property bool translucent: Desktop.enabled("settingsTransparency")
+    property string currentWallpaper: ""
 
     title: "Ajustes de IztliDots"
     transientParent: null
@@ -37,14 +42,79 @@ Window {
     x: owner.Screen.virtualX + Math.round((owner.Screen.width - width) / 2)
     y: owner.Screen.virtualY + Math.round((owner.Screen.height - height) / 2)
 
-    onVisibleChanged: if (visible) navigation.itemAt(sectionIndex)?.forceActiveFocus()
+    onVisibleChanged: {
+        if (visible) {
+            updateWallpaper()
+            WallpaperCatalog.refresh()
+            navigation.itemAt(sectionIndex)?.forceActiveFocus()
+        } else {
+            wallpaperPicker.close()
+            accentPopup.close()
+        }
+    }
     onSectionIndexChanged: page.contentY = 0
 
-    Shortcut { sequence: "Esc"; onActivated: root.close() }
+    function updateWallpaper() {
+        const index = WallpaperCatalog.currentIndex(root.owner.Screen.name)
+        const cached = "%APPDATA%/Microsoft/Windows/Themes/TranscodedWallpaper"
+        currentWallpaper = WallpaperCatalog.images[index]?.path
+            ?? (FileStore.exists(cached) ? FileStore.resolve(cached) : "")
+    }
+
+    Connections {
+        target: WallpaperCatalog
+        function onImagesChanged() { if (root.visible) root.updateWallpaper() }
+        function onCurrentChanged() { if (root.visible) root.updateWallpaper() }
+        function onWallpaperSet(path: string) { if (root.visible) root.currentWallpaper = path }
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        enabled: !wallpaperPicker.visible && !accentPopup.visible
+        onActivated: root.close()
+    }
+
+    WallpaperPicker {
+        id: wallpaperPicker
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(540, root.width - 20)
+        height: Math.min(348, root.height - 20)
+        currentPath: root.currentWallpaper
+        onClosed: if (root.visible) wallpaperButton.forceActiveFocus()
+    }
+
+    Popup {
+        id: accentPopup
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(320, root.width - 20)
+        implicitHeight: accentOptions.implicitHeight + 2 * padding
+        padding: 16
+        modal: true
+        focus: true
+        onClosed: if (root.visible) colorsButton.forceActiveFocus()
+
+        background: Rectangle {
+            radius: 20
+            color: Caelestia.surface
+            border.color: Caelestia.divider
+        }
+        contentItem: Column {
+            id: accentOptions
+            spacing: 12
+            Text {
+                text: "Color de acento"
+                color: Caelestia.text
+                font.family: "Segoe UI"
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+            }
+            AccentPicker { width: accentOptions.width }
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
-        color: Caelestia.lowest
+        color: Qt.alpha(Caelestia.lowest, root.translucent ? 0.85 : 1)
         radius: 28
         border.color: Caelestia.divider
         border.width: 1
@@ -249,36 +319,30 @@ Window {
                             Rectangle {
                                 id: preview
                                 width: Math.min(parent.width, Math.max(260, parent.width * 0.79), 540)
-                                height: Math.round(width * 0.55)
+                                height: Math.round(width * 9 / 16)
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                radius: 24
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Caelestia.high }
-                                    GradientStop { position: 1; color: Caelestia.surface }
+                                radius: 14
+                                color: Caelestia.surface
+                                visible: root.showWallpaperPreview
+
+                                Image {
+                                    id: photo
+                                    anchors.fill: parent
+                                    source: root.visible && preview.visible ? WallpaperCatalog.imageUrl(root.currentWallpaper) : ""
+                                    sourceSize: Qt.size(1280, 720)
+                                    fillMode: Image.PreserveAspectCrop
+                                    clip: true
+                                    cache: false
+                                    asynchronous: true
                                 }
 
-                                Rectangle {
+                                Text {
                                     anchors.centerIn: parent
-                                    width: Math.round(preview.height * 0.52)
-                                    height: width
-                                    radius: width / 2
-                                    color: Caelestia.primaryContainer
-
-                                    Rectangle {
-                                        anchors.centerIn: parent
-                                        width: Math.round(parent.width * 0.72)
-                                        height: width
-                                        radius: Math.round(width * 0.34)
-                                        color: Caelestia.primary
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: "\ue7aa"
-                                            font.family: "Segoe Fluent Icons"
-                                            font.pixelSize: Math.round(parent.width * 0.48)
-                                            color: Caelestia.primaryInk
-                                        }
-                                    }
+                                    visible: photo.status !== Image.Ready
+                                    text: photo.status === Image.Loading ? "Cargando vista previa…" : "Sin vista previa del fondo"
+                                    font.family: "Segoe UI"
+                                    font.pixelSize: 14
+                                    color: Caelestia.muted
                                 }
                             }
 
@@ -288,48 +352,68 @@ Window {
                                 spacing: 6
 
                                 ActionTile {
+                                    id: wallpaperButton
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
                                     text: "Fondos"
                                     glyph: "\ue7aa"
-                                    enabled: false
-                                    opacity: 1
+                                    onClicked: wallpaperPicker.open()
                                 }
                                 ActionTile {
+                                    id: colorsButton
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
                                     text: "Colores"
                                     glyph: "\ue790"
-                                    enabled: false
-                                    opacity: 1
+                                    onClicked: accentPopup.open()
                                 }
                             }
 
-                            Column {
+                            Rectangle {
                                 width: parent.width
-                                spacing: 4
+                                height: wallpaperRows.implicitHeight
+                                radius: 16
+                                color: Qt.alpha(Caelestia.card, root.translucent ? 0.4 : 1)
 
-                                SettingRow {
+                                Column {
+                                    id: wallpaperRows
                                     width: parent.width
-                                    text: "Mostrar fondo de pantalla"
-                                    selected: true
-                                    enabled: false
-                                }
-                                SettingRow {
-                                    width: parent.width
-                                    text: "Decodificador de video"
-                                    value: "Automático"
-                                    enabled: false
-                                }
-                                SettingRow {
-                                    width: parent.width
-                                    text: "Pausar fondos animados con batería"
-                                    selected: true
-                                    enabled: false
+
+                                    Repeater {
+                                        model: Desktop.options.filter(entry => entry.group === "wallpaper")
+                                        delegate: Column {
+                                            id: wallpaperOption
+                                            required property var modelData
+                                            width: wallpaperRows.width
+
+                                            SettingRow {
+                                                id: wallpaperRow
+                                                width: wallpaperOption.width
+                                                text: wallpaperOption.modelData.label
+                                                description: wallpaperOption.modelData.description
+                                                selected: Desktop.enabled(wallpaperOption.modelData.key)
+                                                grouped: true
+                                                onClicked: Desktop.toggle(wallpaperOption.modelData.key)
+                                                onActiveFocusChanged: if (activeFocus) page.reveal(wallpaperRow)
+                                            }
+                                            Rectangle {
+                                                x: 10
+                                                width: parent.width - 20
+                                                height: 1
+                                                color: Caelestia.divider
+                                            }
+                                        }
+                                    }
+                                    SettingRow {
+                                        width: parent.width
+                                        text: "Tema oscuro"
+                                        selected: true
+                                        grouped: true
+                                        enabled: false
+                                    }
                                 }
                             }
                         }
-
                         Repeater {
                             model: Desktop.options.filter(entry => entry.group === root.section.id)
                             delegate: SettingRow {
@@ -343,41 +427,6 @@ Window {
                             }
                         }
 
-                        Rectangle {
-                            id: accentCard
-                            visible: root.section.id === "appearance"
-                            width: options.width
-                            height: accentOptions.implicitHeight + 24
-                            radius: 16
-                            color: Caelestia.card
-
-                            Column {
-                                id: accentOptions
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: 12
-                                spacing: 8
-
-                                Text {
-                                    text: "Color de acento"
-                                    color: Caelestia.text
-                                    font.family: "Segoe UI"
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                }
-                                FocusScope {
-                                    width: accentOptions.width
-                                    height: accents.implicitHeight
-                                    onActiveFocusChanged: if (activeFocus) page.reveal(accentCard)
-
-                                    AccentPicker {
-                                        id: accents
-                                        width: parent.width
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -391,30 +440,33 @@ Window {
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
         function reveal(item: Item) {
-            if (item.y < contentY) contentY = item.y
-            else if (item.y + item.height > contentY + height)
-                contentY = Math.min(item.y, item.y + item.height - height)
+            const top = item.mapToItem(contentItem, 0, 0).y
+            if (top < contentY) contentY = top
+            else if (top + item.height > contentY + height)
+                contentY = Math.min(top, top + item.height - height)
         }
     }
 
     component SettingRow: T.Button {
         id: row
         property bool selected: false
-        property string value: ""
+        property bool grouped: false
+        property string description: ""
 
-        implicitHeight: Math.max(44, label.implicitHeight + 16)
+        implicitHeight: Math.max(46, label.implicitHeight + 16)
         leftPadding: 12
         rightPadding: 12
         topPadding: 8
         bottomPadding: 8
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
-        Accessible.role: value === "" ? Accessible.CheckBox : Accessible.Button
+        Accessible.role: Accessible.CheckBox
         Accessible.checked: selected
+        Accessible.description: description
 
         background: Rectangle {
             radius: 14
-            color: row.hovered ? Caelestia.high : Caelestia.card
+            color: row.hovered ? Caelestia.high : row.grouped ? "transparent" : Caelestia.card
             border.width: row.visualFocus ? 2 : 0
             border.color: Caelestia.primary
         }
@@ -422,18 +474,31 @@ Window {
         contentItem: RowLayout {
             spacing: 8
 
-            Text {
+            ColumnLayout {
                 id: label
                 Layout.fillWidth: true
-                text: row.text
-                color: Caelestia.text
-                font.family: "Segoe UI"
-                font.pixelSize: 14
-                wrapMode: Text.WordWrap
+                spacing: 2
+
+                Text {
+                    Layout.fillWidth: true
+                    text: row.text
+                    color: Caelestia.text
+                    font.family: "Segoe UI"
+                    font.pixelSize: 14
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: row.description
+                    color: Caelestia.muted
+                    font.family: "Segoe UI"
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                }
             }
             Rectangle {
                 id: track
-                visible: row.value === ""
                 Layout.preferredWidth: 42
                 Layout.preferredHeight: 24
                 radius: height / 2
@@ -457,22 +522,6 @@ Window {
                         font.pixelSize: 9
                         color: Caelestia.primary
                     }
-                }
-            }
-            Rectangle {
-                visible: row.value !== ""
-                Layout.preferredWidth: valueLabel.implicitWidth + 20
-                Layout.preferredHeight: 30
-                radius: height / 2
-                color: Caelestia.high
-
-                Text {
-                    id: valueLabel
-                    anchors.centerIn: parent
-                    text: row.value + "  \u2304"
-                    color: Caelestia.muted
-                    font.family: "Segoe UI"
-                    font.pixelSize: 12
                 }
             }
         }

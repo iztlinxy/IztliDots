@@ -67,8 +67,12 @@ Enter. La lista inicial ordena las aplicaciones por nombre. Esc cierra el panel.
 | `= 12 * 8` | Calcular. |
 | `~ 5 km to mi` | Convertir unidades. |
 
-Para usar fondos, copia [.env.example](.env.example) a `yasb/.env` si aún
-no existe. Define `YASB_WALLPAPERS_PATH=C:/Users/tu-usuario/Pictures/wallpapers`.
+**Ajustes → Fondo y estilo** muestra el fondo actual. **Fondos** abre la
+biblioteca o permite elegir un archivo. **Colores** abre el selector de acento.
+
+Para elegir qué carpeta recorre la biblioteca, copia [.env.example](.env.example)
+a `yasb/.env` si aún no existe y define
+`YASB_WALLPAPERS_PATH=C:/Users/tu-usuario/Pictures/wallpapers`.
 YASB incluye las subcarpetas. Usa barras `/` y ejecuta `yasbc reload` después
 de editar la ruta. El archivo `.env` se excluye de Git.
 

@@ -1,3 +1,4 @@
 singleton Utilities 1.0 Utilities.qml
+singleton WallpaperCatalog 1.0 WallpaperCatalog.qml
 HardwareProbe 1.0 HardwareProbe.qml
 WorkspaceCatalog 1.0 WorkspaceCatalog.qml

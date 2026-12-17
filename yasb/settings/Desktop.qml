@@ -7,6 +7,8 @@ QtObject {
     // Shared by all bars. Only explicit overrides are stored outside the repository.
     readonly property string file: "%LOCALAPPDATA%/YASB/data/IztliDots/preferences.json"
     readonly property var options: [
+        { key: "wallpaperPreview", group: "wallpaper", label: "Mostrar fondo de pantalla", description: "En la vista previa de Ajustes", initial: true },
+        { key: "settingsTransparency", group: "wallpaper", label: "Transparencia", description: "Base 0.85, capas 0.4", initial: true },
         { key: "clock24", group: "appearance", label: "Reloj de 24 horas", initial: false },
         { key: "dashboardHover", group: "panels", label: "Abrir panel superior al pasar", initial: true },
         { key: "notifications", group: "bar", label: "Notificaciones", initial: true },
