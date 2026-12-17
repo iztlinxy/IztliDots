@@ -25,6 +25,11 @@ Local.BarItem {
         screen: "active"
         onActivated: root.toggleLauncher()
     }
+    Hotkey {
+        keys: root.bar.edge === "left" ? Desktop.settingsKey : ""
+        screen: "active"
+        onActivated: Desktop.toggleSettings(root.bar.screenName)
+    }
     Loader {
         id: launcher
         active: false

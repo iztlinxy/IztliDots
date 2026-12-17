@@ -52,14 +52,6 @@ Item {
             else Desktop.openControls(root.bar.screenName)
         }
     }
-    Hotkey {
-        keys: Desktop.settingsKey
-        screen: "active"
-        onActivated: {
-            if (settingsWindow.visible) settingsWindow.close()
-            else Desktop.openSettings(root.bar.screenName)
-        }
-    }
     Connections {
         target: Desktop
         function onOpenControls(screenName: string) {
@@ -76,6 +68,11 @@ Item {
                 settingsWindow.show()
                 windows.takeFocus(settingsWindow)
             }
+        }
+        function onToggleSettings(screenName: string) {
+            if (screenName !== root.bar.screenName) return
+            if (settingsWindow.visible) settingsWindow.close()
+            else Desktop.openSettings(screenName)
         }
     }
     Connections {

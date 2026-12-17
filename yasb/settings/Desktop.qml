@@ -36,6 +36,7 @@ QtObject {
     property string warning: ""
     signal openControls(string screenName)
     signal openSettings(string screenName)
+    signal toggleSettings(string screenName)
     signal openDashboard(string screenName, int page)
 
     function enabled(key: string): bool {
