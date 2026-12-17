@@ -11,11 +11,13 @@ Item {
     id: root
     required property BarBase bar
     property bool hoverOpened: false
+    property Settings.SettingsWindow settingsWindow: null
+    property int lastSection: 0
     width: bar.width
     height: bar.height
 
     function showControls(fromHover: bool) {
-        if (!root.Window.window?.visible || settingsWindow.visible) return
+        if (!root.Window.window?.visible || settingsWindow) return
         panelHover.cancel()
         hoverOpened = fromHover
         panel.showPanel()
@@ -38,7 +40,7 @@ Item {
     PopupHover {
         id: panelHover
         popup: panel
-        enabled: !!root.Window.window?.visible && !settingsWindow.visible
+        enabled: !!root.Window.window?.visible && !root.settingsWindow
         triggerHovered: trigger.containsMouse
         panelHovered: panel.hovered
         closeOnLeave: root.hoverOpened
@@ -56,36 +58,45 @@ Item {
         target: Desktop
         function onOpenControls(screenName: string) {
             if (screenName !== root.bar.screenName) return
-            settingsWindow.close()
+            root.settingsWindow?.close()
             root.showControls(false)
         }
         function onOpenSettings(screenName: string) {
             if (screenName !== root.bar.screenName) {
-                settingsWindow.close()
+                root.settingsWindow?.close()
             } else if (root.Window.window?.visible) {
                 panelHover.cancel()
                 if (panel.visible) panel.close()
-                settingsWindow.show()
-                windows.takeFocus(settingsWindow)
+                if (!root.settingsWindow)
+                    root.settingsWindow = settingsComponent.createObject(root, {sectionIndex: root.lastSection}) as Settings.SettingsWindow
+                root.settingsWindow?.show()
+                root.settingsWindow?.takeFocus()
             }
         }
         function onToggleSettings(screenName: string) {
             if (screenName !== root.bar.screenName) return
-            if (settingsWindow.visible) settingsWindow.close()
+            if (root.settingsWindow) root.settingsWindow.close()
             else Desktop.openSettings(screenName)
         }
     }
     Connections {
         target: root.Window.window
         function onVisibleChanged() {
-            if (!root.Window.window?.visible) settingsWindow.close()
+            if (!root.Window.window?.visible) root.settingsWindow?.close()
         }
     }
-    Settings.SettingsWindow {
-        id: settingsWindow
-        owner: root
+    Component {
+        id: settingsComponent
+        Settings.SettingsWindow {
+            id: settings
+            owner: root
+            onClosing: {
+                root.lastSection = settings.sectionIndex
+                root.settingsWindow = null
+                settings.destroy()
+            }
+        }
     }
-    WindowList { id: windows }
     SidePanel {
         id: panel
         anchor: panelAnchor
@@ -117,7 +128,7 @@ Item {
     LevelOsd {
         id: osd
         trigger: root
-        suppressed: startup.running || panel.visible || settingsWindow.visible
+        suppressed: startup.running || panel.visible || !!root.settingsWindow
     }
     AudioOutput {
         id: outputService

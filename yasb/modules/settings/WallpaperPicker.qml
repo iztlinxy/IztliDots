@@ -72,7 +72,7 @@ Popup {
                 clip: true
                 cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 150)))
                 cellHeight: 116
-                model: WallpaperCatalog.images
+                model: root.visible ? WallpaperCatalog.images : []
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
