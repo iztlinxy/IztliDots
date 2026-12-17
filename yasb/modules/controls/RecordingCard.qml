@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import "../../components"
 import "../../services"
@@ -12,13 +13,15 @@ ControlCard {
     readonly property bool connected: Utilities.recorder.connected
     readonly property bool recording: connected && Boolean(Utilities.recorder.recording.active)
     readonly property bool paused: recording && Boolean(Utilities.recorder.recording.paused)
+    property bool regionSelected: false
+    readonly property bool useObs: connected && !regionSelected
 
     glyph: "\ue7c8"
     title: "Grabación de pantalla"
-    subtitle: connected ? (Utilities.recorder.scene || "Escena activa de OBS") : "Selecciona un área con Recortes"
-    highlighted: recording
-    action: recording ? null : startButton
-    details: recording ? transport : connected ? regionButton : null
+    subtitle: recording ? (paused ? "En pausa" : "En curso") : "Lista para grabar"
+    accentIcon: true
+    action: sourcePicker
+    details: recording ? transport : startButton
 
     function openRegion() {
         dismissed()
@@ -34,37 +37,134 @@ ControlCard {
     }
 
     Component {
-        id: startButton
-        ActionTile {
-            implicitWidth: 90
-            text: root.connected ? "Grabar" : "Área"
-            glyph: "\ue7c8"
-            Accessible.name: root.connected ? "Iniciar grabación en OBS" : "Grabar un área con Recortes"
-            onClicked: root.connected ? Utilities.recorder.toggleRecord() : root.openRegion()
+        id: sourcePicker
+        ComboBox {
+            id: selector
+            implicitWidth: 116
+            implicitHeight: 34
+            leftPadding: 27
+            rightPadding: 25
+            enabled: root.connected && !root.recording
+            model: root.connected ? ["Área", "Escena OBS"] : ["Área"]
+            currentIndex: root.recording || root.useObs ? 1 : 0
+            Accessible.name: "Origen de grabación"
+            onActivated: index => root.regionSelected = index === 0
+            background: Rectangle {
+                radius: 12
+                color: selector.down || selector.hovered ? Caelestia.highest : Caelestia.high
+                border.width: selector.visualFocus ? 1 : 0
+                border.color: Caelestia.primary
+            }
+            contentItem: Text {
+                text: selector.displayText
+                font.pixelSize: 12
+                color: selector.enabled ? Caelestia.text : Caelestia.muted
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                x: 9
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.useObs || root.recording ? "\ue740" : "\ue7a8"
+                font.family: "Segoe Fluent Icons"
+                font.pixelSize: 12
+                color: Caelestia.muted
+            }
+            indicator: Item {
+                x: selector.width - width
+                width: 24
+                height: selector.height
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: parent.height - 12
+                    color: Caelestia.divider
+                }
+                Text {
+                    anchors.centerIn: parent
+                    text: "\ue70d"
+                    font.family: "Segoe Fluent Icons"
+                    font.pixelSize: 10
+                    color: Caelestia.muted
+                }
+            }
+            delegate: ItemDelegate {
+                id: option
+                required property int index
+                required property string modelData
+                width: selector.width - 8
+                implicitHeight: 30
+                text: modelData
+                highlighted: selector.highlightedIndex === index
+                contentItem: Text {
+                    text: option.text
+                    color: Caelestia.text
+                    font.pixelSize: 12
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: option.highlighted ? Caelestia.primaryContainer : Caelestia.high
+                }
+            }
+            popup: Popup {
+                y: selector.height + 4
+                width: selector.width
+                padding: 4
+                contentItem: ListView {
+                    implicitHeight: contentHeight
+                    model: selector.delegateModel
+                    currentIndex: selector.highlightedIndex
+                }
+                background: Rectangle { radius: 12; color: Caelestia.high }
+            }
         }
     }
+
     Component {
-        id: regionButton
-        ActionTile {
-            text: "Área con Recortes"
-            glyph: "\ue8c8"
-            height: 36
-            onClicked: root.openRegion()
+        id: startButton
+        RowLayout {
+            Item { Layout.fillWidth: true }
+            ActionTile {
+                implicitWidth: 94
+                implicitHeight: 36
+                selected: true
+                text: "Grabar"
+                glyph: "\ue7c8"
+                Accessible.name: root.useObs ? "Iniciar grabación en OBS" : "Grabar un área con Recortes"
+                onClicked: root.useObs ? Utilities.recorder.toggleRecord() : root.openRegion()
+            }
         }
     }
     Component {
         id: transport
         RowLayout {
-            spacing: 6
+            spacing: 8
+            Rectangle {
+                Layout.preferredWidth: badge.implicitWidth + 14
+                Layout.preferredHeight: 25
+                radius: height / 2
+                color: root.paused ? Caelestia.highest : Qt.alpha(Caelestia.error, 0.2)
+                Text {
+                    id: badge
+                    anchors.centerIn: parent
+                    text: root.paused ? "PAUSA" : "REC"
+                    color: root.paused ? Caelestia.text : Caelestia.error
+                    font.pixelSize: 10
+                    font.weight: Font.DemiBold
+                }
+            }
             Text {
                 Layout.fillWidth: true
                 text: `${root.paused ? "En pausa" : "Grabando"} · ${root.clock(Utilities.recorder.recording.duration ?? 0)}`
-                color: root.paused ? Caelestia.muted : Caelestia.error
-                font.pixelSize: 14
+                elide: Text.ElideRight
+                color: Caelestia.text
+                font.pixelSize: 13
                 font.weight: Font.DemiBold
             }
             ActionTile {
-                implicitWidth: 44
+                implicitWidth: 34
+                implicitHeight: 36
                 iconOnly: true
                 text: root.paused ? "Reanudar grabación" : "Pausar grabación"
                 glyph: root.paused ? "\ue768" : "\ue769"
@@ -72,12 +172,20 @@ ControlCard {
                 onClicked: Utilities.recorder.toggleRecordPause()
             }
             ActionTile {
-                implicitWidth: 44
+                id: stopButton
+                implicitWidth: 51
+                implicitHeight: 36
                 iconOnly: true
-                danger: true
+                glyphColor: Caelestia.surface
                 text: "Detener grabación"
                 glyph: "\ue71a"
                 onClicked: Utilities.recorder.toggleRecord()
+                background: Rectangle {
+                    radius: height / 2
+                    color: stopButton.hovered || stopButton.down ? Qt.tint(Caelestia.error, Qt.alpha(Caelestia.surface, 0.18)) : Caelestia.error
+                    border.width: stopButton.visualFocus ? 1 : 0
+                    border.color: Caelestia.surface
+                }
             }
         }
     }

@@ -10,33 +10,34 @@ Rectangle {
     required property string title
     required property string subtitle
     property bool highlighted: false
+    property bool accentIcon: false
     property Component action: null
     property Component details: null
-    implicitHeight: content.implicitHeight + 24
-    radius: 22
+    implicitHeight: content.implicitHeight + 28
+    radius: 20
     color: Caelestia.card
 
     ColumnLayout {
         id: content
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        anchors.margins: 14
+        spacing: 12
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
 
             Rectangle {
-                Layout.preferredWidth: 42
-                Layout.preferredHeight: 42
-                radius: 21
-                color: root.highlighted ? Caelestia.primaryContainer : Caelestia.highest
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
+                radius: 22
+                color: root.accentIcon ? Caelestia.primary : root.highlighted ? Caelestia.primaryContainer : Caelestia.high
                 Text {
                     anchors.centerIn: parent
                     text: root.glyph
                     font.family: "Segoe Fluent Icons"
-                    font.pixelSize: 18
-                    color: Caelestia.primary
+                    font.pixelSize: 20
+                    color: root.accentIcon ? Caelestia.primaryInk : Caelestia.text
                 }
             }
             ColumnLayout {
@@ -48,7 +49,7 @@ Rectangle {
                     color: Caelestia.text
                     font.pixelSize: 14
                     font.weight: Font.DemiBold
-                    wrapMode: Text.WordWrap
+                    elide: Text.ElideRight
                 }
                 Text {
                     Layout.fillWidth: true

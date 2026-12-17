@@ -10,9 +10,9 @@ Column {
     id: root
     required property AudioOutput output
     required property AudioInput input
-    required property DisplayBrightness display
     signal dismissed()
-    spacing: 9
+    signal settingsRequested()
+    spacing: 10
 
     WifiNetworks { id: wifi; watching: root.visible }
     BluetoothMonitor { id: bluetooth; watching: root.visible }
@@ -20,17 +20,44 @@ Column {
 
     ControlCard {
         width: root.width
-        glyph: "\ue823"
+        glyph: "\uec32"
         title: "Mantener activo"
-        subtitle: Utilities.awake.running ? "Reposo suspendido durante 1 hora" : "Suspensión normal"
+        subtitle: Utilities.awake.running ? "Suspensión desactivada por 1 h" : "Suspensión normal"
         highlighted: Utilities.awake.running
         action: ActionTile {
-            implicitWidth: 44
+            id: stayAwake
+            implicitWidth: 50
+            implicitHeight: 30
             iconOnly: true
             selected: Utilities.awake.running
             text: selected ? "Permitir reposo" : "Mantener pantalla y equipo activos una hora"
-            glyph: selected ? "\ue711" : "\ue710"
+            Accessible.role: Accessible.CheckBox
+            Accessible.checked: selected
             onClicked: selected ? Utilities.awake.kill() : Utilities.awake.run()
+            background: Rectangle {
+                radius: height / 2
+                color: stayAwake.selected ? Caelestia.primaryContainer : Caelestia.high
+                border.width: stayAwake.visualFocus ? 1 : 0
+                border.color: Caelestia.primary
+            }
+            contentItem: Item {
+                Rectangle {
+                    x: stayAwake.selected ? parent.width - width - 3 : 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    height: width
+                    radius: width / 2
+                    color: stayAwake.selected ? Caelestia.primary : Caelestia.outline
+                    Behavior on x { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
+                    Text {
+                        anchors.centerIn: parent
+                        text: stayAwake.selected ? "\ue73e" : "\ue711"
+                        font.family: "Segoe Fluent Icons"
+                        font.pixelSize: 11
+                        color: stayAwake.selected ? Caelestia.primaryInk : Caelestia.surface
+                    }
+                }
+            }
         }
     }
     RecordingCard {
@@ -39,21 +66,30 @@ Column {
     }
 
     component QuickToggle: ActionTile {
-        width: Math.floor((toggles.width - (toggles.columns - 1) * toggles.spacing) / toggles.columns)
+        id: toggle
+        width: (toggles.width - (toggles.columns - 1) * toggles.spacing) / toggles.columns
         iconOnly: true
+        glyphColor: selected ? Caelestia.primaryInk : Caelestia.text
+        background: Rectangle {
+            radius: 12
+            color: toggle.selected ? Caelestia.primary
+                : toggle.down || toggle.hovered ? Caelestia.highest : Caelestia.low
+            border.width: toggle.visualFocus ? 1 : 0
+            border.color: toggle.selected ? Caelestia.primaryInk : Caelestia.primary
+        }
     }
 
     Rectangle {
         width: root.width
-        height: shortcuts.implicitHeight + 24
-        radius: 22
+        height: shortcuts.implicitHeight + 28
+        radius: 20
         color: Caelestia.card
 
         Column {
             id: shortcuts
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 8
+            anchors.margins: 14
+            spacing: 10
 
             Text {
                 text: "Accesos rápidos"
@@ -89,16 +125,16 @@ Column {
                     onClicked: root.input.toggleMute()
                 }
                 QuickToggle {
+                    text: "Ajustes"
+                    glyph: "\ue713"
+                    onClicked: root.settingsRequested()
+                }
+                QuickToggle {
                     text: selected ? "Sonido" : "Silenciado"
                     glyph: selected ? "\ue767" : "\ue74f"
                     selected: root.output.available && !root.output.muted
                     enabled: root.output.available
                     onClicked: root.output.toggleMute()
-                }
-                QuickToggle {
-                    text: "Modo de juego"
-                    glyph: "\ue7fc"
-                    onClicked: root.openSettings("gaming-gamemode")
                 }
                 QuickToggle {
                     text: "No molestar"
@@ -118,59 +154,5 @@ Column {
         textFormat: Text.PlainText
         color: Caelestia.error
         wrapMode: Text.WordWrap
-    }
-    LevelSlider {
-        width: parent.width
-        caption: root.output.deviceName || "Salida de audio"
-        glyph: "\ue767"
-        enabled: root.output.available
-        muted: root.output.muted
-        value: root.output.volume
-        onMoved: root.output.setVolume(Math.round(value))
-    }
-    LevelSlider {
-        width: parent.width
-        caption: root.input.deviceName || "Micrófono"
-        glyph: "\ue720"
-        enabled: root.input.available
-        muted: root.input.muted
-        value: root.input.volume
-        onMoved: root.input.setVolume(Math.round(value))
-    }
-    LevelSlider {
-        width: parent.width
-        caption: "Brillo"
-        glyph: "\ue706"
-        visible: root.display.available
-        value: Math.max(0, root.display.brightness)
-        onMoved: root.display.setBrightness(Math.round(value))
-    }
-
-    function openSettings(page: string) {
-        root.dismissed()
-        Qt.openUrlExternally("ms-settings:" + page)
-    }
-
-    Row {
-        width: parent.width
-        spacing: 8
-        ActionTile {
-            width: (parent.width - 2 * parent.spacing) / 3
-            text: "VPN"
-            glyph: "\ue705"
-            onClicked: root.openSettings("network-vpn")
-        }
-        ActionTile {
-            width: (parent.width - 2 * parent.spacing) / 3
-            text: "Windows"
-            glyph: "\ue713"
-            onClicked: root.openSettings("")
-        }
-        ActionTile {
-            width: (parent.width - 2 * parent.spacing) / 3
-            text: "Recortes"
-            glyph: "\ue8c8"
-            onClicked: { root.dismissed(); Utilities.snippingTool.start() }
-        }
     }
 }

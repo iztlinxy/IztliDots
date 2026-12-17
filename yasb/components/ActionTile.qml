@@ -9,6 +9,7 @@ T.Button {
     property bool selected: false
     property bool danger: false
     property bool iconOnly: false
+    property color glyphColor: danger ? Caelestia.error : Caelestia.primary
     implicitWidth: 148
     implicitHeight: 44
     hoverEnabled: true
@@ -39,7 +40,7 @@ T.Button {
             text: root.glyph
             font.family: "Segoe Fluent Icons"
             font.pixelSize: 16
-            color: root.danger ? Caelestia.error : Caelestia.primary
+            color: root.glyphColor
         }
         Text {
             visible: !root.iconOnly

@@ -9,9 +9,8 @@ import "../../components"
 Item {
     id: root
     required property BarBase bar
-    property bool preferences: false
+    property string page: "quick"
     property bool hoverOpened: false
-    readonly property int verticalMargin: 32
     width: bar.width
     height: bar.height
 
@@ -19,7 +18,7 @@ Item {
         if (!root.Window.window?.visible) return
         openTimer.stop()
         closeTimer.stop()
-        preferences = settings
+        page = settings ? "preferences" : "quick"
         hoverOpened = fromHover
         panel.showPanel()
     }
@@ -31,7 +30,7 @@ Item {
 
     Item {
         id: panelAnchor
-        y: Math.round(Math.max(0, Math.min(root.height * 0.75, root.height - root.verticalMargin - panel.height / 2)))
+        y: Math.max(0, root.height - 16)
         onYChanged: if (panel?.visible) panel.placePanel()
     }
 
@@ -89,6 +88,7 @@ Item {
         anchor: panelAnchor
         ownerBar: root.bar
         docked: true
+        dockToBottom: true
         pinned: root.hoverOpened
         onHoveredChanged: root.updateCloseTimer()
         onVisibleChanged: {
@@ -98,18 +98,20 @@ Item {
         }
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
-        height: Math.max(0, Math.min(588, root.bar.height - 2 * root.verticalMargin))
+        height: Math.max(0, Math.min(root.height - 16, panelContent.implicitHeight + 2 * panelContent.y))
         Loader {
-            x: 16
-            y: panel.dockInset + 12
-            width: panel.width - 2 * x
+            id: panelContent
+            x: panel.dockInset + 12
+            y: panel.dockInset + 10
+            width: Math.max(0, panel.width - x - 12)
             height: panel.height - 2 * y
             active: panel.visible
             sourceComponent: ControlsPanel {
-                preferences: root.preferences
+                page: root.page
                 output: outputService
                 input: inputService
                 display: brightnessService
+                onPageRequested: page => root.page = page
                 onDismissed: panel.close()
             }
         }

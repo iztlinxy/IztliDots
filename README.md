@@ -38,11 +38,11 @@ glazewm start
 | --- | --- |
 | **Alt + Espacio** o `仙` | Buscar aplicaciones. Escribe `>` para ver las acciones. |
 | **Alt + B** o centro del borde superior | Abrir el panel con clima, música, perfil y rendimiento. |
-| **Alt + C** o pasar el cursor por el tercio inferior del borde derecho | Abrir los controles y las preferencias. |
+| **Alt + C** o pasar el cursor por el tercio inferior del borde derecho | Abrir el Centro de control en la esquina inferior derecha. |
 | **Alt + 1…9** | Cambiar de escritorio. Con **Mayús**, mover la ventana. |
 | **Esc** | Cerrar el panel abierto. |
 
-En **Alt + C → Personalizar** se pueden cambiar el acento, el formato del reloj,
+En **Alt + C → Ajustes → Personalizar** se pueden cambiar el acento, el formato del reloj,
 los iconos, la apertura al pasar el ratón, los indicadores y los elementos sobre
 el fondo. Los cambios se guardan por usuario en
 `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`. **Restablecer preferencias**

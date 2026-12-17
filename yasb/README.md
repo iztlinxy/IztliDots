@@ -30,13 +30,15 @@ curvas. La línea horizontal visible mide 8 px.
   necesita un sensor compatible de LibreHardwareMonitor u OpenHardwareMonitor.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
 - **Controles**. Pasa el cursor por el tercio inferior del borde derecho o pulsa
-  **Alt + C** para abrir el panel y ajustar Wi-Fi, Bluetooth, sonido, micrófono,
-  No molestar y brillo. Si lo abriste con el cursor, se cierra al salir tanto
-  del panel como de la zona de apertura. El brillo depende de cada pantalla.
+  **Alt + C** para abrir el panel en la esquina inferior derecha. Los accesos
+  rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y No molestar. El botón
+  **Ajustes** abre los niveles, el brillo y la personalización. Si lo abriste
+  con el cursor, se cierra al salir tanto del panel como de la zona de apertura.
+  El brillo depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
   El del micrófono es opcional. El control **Mantener activo** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.
-- **Grabación**. **Área** abre la selección de región de Recortes. Con el servidor
+- **Grabación**. Selecciona **Área** y pulsa **Grabar** para abrir Recortes. Con el servidor
   WebSocket local de OBS activo en el puerto 4455, el panel permite iniciar, pausar,
   reanudar y detener la grabación de la escena activa, y muestra su duración.
   Define `OBS_PASSWORD` en `yasb/.env` si el servidor requiere autenticación.
