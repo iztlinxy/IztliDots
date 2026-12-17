@@ -25,7 +25,6 @@ Bar {
 
     Loader {
         active: root.edge === "right"
-        y: Math.max(0, root.height - 16)
         sourceComponent: Controls.ControlCenter { bar: root }
     }
 

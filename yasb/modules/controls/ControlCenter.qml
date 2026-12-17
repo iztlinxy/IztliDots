@@ -10,6 +10,10 @@ Item {
     id: root
     required property BarBase bar
     property bool preferences: false
+    readonly property int verticalMargin: 32
+    y: Math.round(Math.max(0, Math.min(bar.height * 0.75, bar.height - verticalMargin - panel.height / 2)))
+
+    onYChanged: if (panel?.visible) panel.placePanel()
 
     function show(settings: bool) {
         if (!root.Window.window?.visible) return
@@ -39,14 +43,13 @@ Item {
         anchor: root
         ownerBar: root.bar
         docked: true
-        dockToBottom: true
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
-        height: Math.min(root.bar.height, 588)
+        height: Math.max(0, Math.min(588, root.bar.height - 2 * root.verticalMargin))
         Loader {
-            x: panel.dockInset + 14
+            x: 16
             y: panel.dockInset + 12
-            width: panel.width - x - 14
+            width: panel.width - 2 * x
             height: panel.height - 2 * y
             active: panel.visible
             sourceComponent: ControlsPanel {

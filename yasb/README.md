@@ -29,7 +29,7 @@ curvas. La línea horizontal visible mide 8 px.
   para ver GPU, unidades, tráfico de red y batería. La temperatura de CPU
   necesita un sensor compatible de LibreHardwareMonitor u OpenHardwareMonitor.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
-- **Controles**. Pulsa **Alt + C** para abrir el panel en la esquina inferior derecha y
+- **Controles**. Pulsa **Alt + C** para abrir el panel en el tramo inferior del borde derecho y
   ajustar Wi-Fi, Bluetooth, sonido, micrófono, No molestar y brillo. El brillo
   depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
