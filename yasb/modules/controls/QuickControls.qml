@@ -11,6 +11,7 @@ Column {
     required property AudioOutput output
     required property AudioInput input
     signal dismissed()
+    signal settingsRequested()
     spacing: 10
 
     WifiNetworks { id: wifi; watching: root.visible }
@@ -126,7 +127,7 @@ Column {
                 QuickToggle {
                     text: "Ajustes"
                     glyph: "\ue713"
-                    enabled: false
+                    onClicked: root.settingsRequested()
                 }
                 QuickToggle {
                     text: selected ? "Sonido" : "Silenciado"

@@ -5,19 +5,18 @@ import Yasb
 import Yasb.Bar
 import "../../settings"
 import "../../components"
+import "../settings" as Settings
 
 Item {
     id: root
     required property BarBase bar
-    property bool showPreferences: false
     property bool hoverOpened: false
     width: bar.width
     height: bar.height
 
-    function show(settings: bool, fromHover: bool) {
-        if (!root.Window.window?.visible) return
+    function showControls(fromHover: bool) {
+        if (!root.Window.window?.visible || settingsWindow.visible) return
         panelHover.cancel()
-        showPreferences = settings
         hoverOpened = fromHover
         panel.showPanel()
     }
@@ -39,23 +38,57 @@ Item {
     PopupHover {
         id: panelHover
         popup: panel
-        enabled: root.Window.window?.visible ?? false
+        enabled: !!root.Window.window?.visible && !settingsWindow.visible
         triggerHovered: trigger.containsMouse
         panelHovered: panel.hovered
         closeOnLeave: root.hoverOpened
-        onOpenRequested: root.show(false, true)
+        onOpenRequested: root.showControls(true)
     }
     Hotkey {
         keys: Desktop.controlsKey
         screen: "active"
-        onActivated: panel.visible ? panel.close() : root.show(false, false)
+        onActivated: {
+            if (panel.visible) panel.close()
+            else Desktop.openControls(root.bar.screenName)
+        }
+    }
+    Hotkey {
+        keys: Desktop.settingsKey
+        screen: "active"
+        onActivated: {
+            if (settingsWindow.visible) settingsWindow.close()
+            else Desktop.openSettings(root.bar.screenName)
+        }
     }
     Connections {
         target: Desktop
-        function onOpenControls(screenName: string, preferences: bool) {
-            if (screenName === root.bar.screenName) root.show(preferences, false)
+        function onOpenControls(screenName: string) {
+            if (screenName !== root.bar.screenName) return
+            settingsWindow.close()
+            root.showControls(false)
+        }
+        function onOpenSettings(screenName: string) {
+            if (screenName !== root.bar.screenName) {
+                settingsWindow.close()
+            } else if (root.Window.window?.visible) {
+                panelHover.cancel()
+                if (panel.visible) panel.close()
+                settingsWindow.show()
+                windows.takeFocus(settingsWindow)
+            }
         }
     }
+    Connections {
+        target: root.Window.window
+        function onVisibleChanged() {
+            if (!root.Window.window?.visible) settingsWindow.close()
+        }
+    }
+    Settings.SettingsWindow {
+        id: settingsWindow
+        owner: root
+    }
+    WindowList { id: windows }
     SidePanel {
         id: panel
         anchor: panelAnchor
@@ -65,8 +98,7 @@ Item {
         onVisibleChanged: if (!visible) root.hoverOpened = false
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
-        height: root.showPreferences ? Math.min(fullHeight, panelContent.implicitHeight + 64) : fullHeight
-        readonly property real fullHeight: Math.max(0, root.height - 2 * Desktop.frameLine + 1)
+        height: Math.max(0, root.height - 2 * Desktop.frameLine + 1)
         Loader {
             id: panelContent
             x: panel.dockInset + 12
@@ -75,11 +107,10 @@ Item {
             height: Math.max(0, panel.height - 24)
             active: panel.visible
             sourceComponent: ControlsPanel {
-                showPreferences: root.showPreferences
                 output: outputService
                 input: inputService
-                onBackRequested: root.showPreferences = false
                 onDismissed: panel.close()
+                onSettingsRequested: Desktop.openSettings(root.bar.screenName)
             }
         }
     }
@@ -89,7 +120,7 @@ Item {
     LevelOsd {
         id: osd
         trigger: root
-        suppressed: startup.running || panel.visible
+        suppressed: startup.running || panel.visible || settingsWindow.visible
     }
     AudioOutput {
         id: outputService

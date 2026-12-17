@@ -5,6 +5,7 @@ import QtQuick.Templates as T
 import "../../settings"
 
 Row {
+    id: root
     spacing: 8
     Repeater {
         model: [
@@ -15,7 +16,7 @@ Row {
         delegate: T.Button {
             id: option
             required property var modelData
-            width: 96
+            width: Math.max(1, Math.min(96, (root.width - 2 * root.spacing) / 3))
             height: 46
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus

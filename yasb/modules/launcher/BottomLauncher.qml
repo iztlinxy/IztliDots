@@ -97,7 +97,8 @@ Item {
             const screenName = bar.screenName
             Qt.callLater(() => {
                 if (action.page !== undefined) Desktop.openDashboard(screenName, action.page)
-                else Desktop.openControls(screenName, action.id === "settings")
+                else if (action.id === "settings") Desktop.openSettings(screenName)
+                else Desktop.openControls(screenName)
             })
         }
     }
