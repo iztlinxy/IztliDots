@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import Yasb
 import "../../components"
 import "../../settings"
@@ -75,70 +74,22 @@ Column {
                     width: deviceRows.width
 
                     Divider { width: device.width }
-                    T.Button {
+                    SettingsButton {
                         id: header
                         width: device.width
                         height: 60
-                        leftPadding: 14
-                        rightPadding: 20
-                        focusPolicy: Qt.StrongFocus
-                        hoverEnabled: true
                         text: device.name || "Bluetooth device"
-                        Accessible.description: device.status
+                        description: device.status
+                        accentDescription: device.connected
+                        circularIcon: true
+                        glyph: root.icons[device.kind] ?? "\ue702"
+                        trailingGlyph: "\ue713"
                         Accessible.expanded: device.expanded
                         onClicked: {
                             if (!device.address) root.openBluetoothSettings()
                             else root.expandedAddress = device.expanded ? "" : device.address
                         }
                         onActiveFocusChanged: if (activeFocus) root.revealRequested(header)
-
-                        background: Rectangle {
-                            color: header.hovered ? Caelestia.high : "transparent"
-                            border.width: header.visualFocus ? 2 : 0
-                            border.color: Caelestia.primary
-                            radius: 12
-                        }
-                        contentItem: RowLayout {
-                            spacing: 10
-                            Rectangle {
-                                Layout.preferredWidth: 36
-                                Layout.preferredHeight: 36
-                                radius: width / 2
-                                color: Caelestia.highest
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: root.icons[device.kind] ?? "\ue702"
-                                    font.family: "Segoe Fluent Icons"
-                                    font.pixelSize: 16
-                                    color: Caelestia.muted
-                                }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 1
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: header.text
-                                    textFormat: Text.PlainText
-                                    font.family: "Segoe UI"
-                                    font.pixelSize: 14
-                                    color: Caelestia.text
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    text: device.status
-                                    font.family: "Segoe UI"
-                                    font.pixelSize: 12
-                                    color: device.connected ? Caelestia.primary : Caelestia.muted
-                                }
-                            }
-                            Text {
-                                text: "\ue713"
-                                font.family: "Segoe Fluent Icons"
-                                font.pixelSize: 17
-                                color: device.expanded ? Caelestia.primary : Caelestia.muted
-                            }
-                        }
                     }
                     RowLayout {
                         id: actions
@@ -174,38 +125,14 @@ Column {
                 }
             }
             Divider { width: deviceRows.width }
-            T.Button {
+            SettingsButton {
                 id: pair
                 width: deviceRows.width
                 height: 46
-                leftPadding: 18
-                hoverEnabled: true
-                focusPolicy: Qt.StrongFocus
+                glyph: "\ue710"
                 text: "Pair new device"
                 onClicked: root.openBluetoothSettings()
                 onActiveFocusChanged: if (activeFocus) root.revealRequested(pair)
-                background: Rectangle {
-                    radius: 16
-                    color: pair.hovered ? Caelestia.high : "transparent"
-                    border.color: Caelestia.primary
-                    border.width: pair.visualFocus ? 2 : 0
-                }
-                contentItem: RowLayout {
-                    spacing: 14
-                    Text {
-                        text: "\ue710"
-                        font.family: "Segoe Fluent Icons"
-                        font.pixelSize: 14
-                        color: Caelestia.muted
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: pair.text
-                        font.family: "Segoe UI"
-                        font.pixelSize: 14
-                        color: Caelestia.text
-                    }
-                }
             }
         }
     }

@@ -11,12 +11,14 @@ import "../../settings"
 Window {
     id: root
     required property Item owner
+    required property AudioOutput output
+    required property AudioInput input
 
     readonly property var sections: [
         { id: "appearance", page: appearancePage, title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
         { id: "network", page: networkPage, title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
         { id: "devices", page: devicesPage, title: "Connected devices", glyph: "\ue772", description: "Bluetooth, pairing" },
-        { id: "", title: "Audio", glyph: "\ue767", description: "Volume and sound devices" },
+        { id: "audio", page: audioPage, title: "Audio", glyph: "\ue767", description: "App volumes, sound devices" },
         { id: "", title: "Updates", glyph: "\ue895", description: "System updates" },
         { id: "", title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
         { id: "panels", title: "Panels", glyph: "\ue9d9", description: "Top panel and on-screen indicators" },
@@ -71,6 +73,14 @@ Window {
         id: devicesPage
         ConnectedDevicesPage {
             active: root.visible
+            onRevealRequested: item => page.reveal(item)
+        }
+    }
+    Component {
+        id: audioPage
+        AudioPage {
+            output: root.output
+            input: root.input
             onRevealRequested: item => page.reveal(item)
         }
     }

@@ -5,6 +5,7 @@ import "../settings"
 T.Slider {
     id: root
     property bool muted: false
+    property bool prominent: false
     property real trackY: height / 2
     implicitHeight: 36
     focusPolicy: Qt.StrongFocus
@@ -16,8 +17,8 @@ T.Slider {
         x: root.leftPadding
         y: root.trackY - height / 2
         width: root.availableWidth
-        height: 8
-        radius: 4
+        height: root.prominent ? 18 : 8
+        radius: root.prominent ? 6 : 4
         color: Caelestia.highest
         Rectangle {
             width: root.visualPosition * parent.width
@@ -27,13 +28,13 @@ T.Slider {
         }
     }
     handle: Rectangle {
-        width: 12
-        height: root.pressed || root.visualFocus ? 26 : 20
-        radius: 6
+        width: root.prominent ? 5 : 12
+        height: (root.prominent ? 30 : 20) + (root.pressed || root.visualFocus ? 6 : 0)
+        radius: width / 2
         x: root.leftPadding + root.visualPosition * root.availableWidth - width / 2
         y: root.trackY - height / 2
         color: Caelestia.primary
-        border.width: 2
+        border.width: root.prominent ? 1 : 2
         border.color: Caelestia.surface
     }
 }

@@ -70,15 +70,19 @@ Enter. La lista inicial ordena las aplicaciones por nombre. Esc cierra el panel.
 **Settings → Wallpaper & Style** muestra el fondo actual. **Wallpapers** abre
 la biblioteca o permite elegir un archivo. **Colours** abre el selector de acento.
 
-**Settings → Network** busca redes cercanas en **Wi-Fi**. Selecciona una red
-para conectarte e introduce la contraseña si hace falta. **Ethernet** muestra
-los datos de la conexión principal por cable y abre su configuración en Windows.
-
 Para elegir qué carpeta recorre la biblioteca, copia [.env.example](.env.example)
 a `yasb/.env` si aún no existe y define
 `YASB_WALLPAPERS_PATH=C:/Users/tu-usuario/Pictures/wallpapers`.
 YASB incluye las subcarpetas. Usa barras `/` y ejecuta `yasbc reload` después
 de editar la ruta. El archivo `.env` se excluye de Git.
+
+**Settings → Network** busca redes cercanas en **Wi-Fi**. Selecciona una red
+para conectarte e introduce la contraseña si hace falta. **Ethernet** muestra
+los datos de la conexión principal por cable y abre su configuración en Windows.
+
+**Settings → Audio** permite elegir la salida y el micrófono, ajustar sus niveles
+y silenciarlos por separado. Abre **App volumes** para actualizar la lista
+y controlar el volumen y el silencio de cada aplicación.
 
 ## Arquitectura
 
@@ -92,7 +96,7 @@ de editar la ruta. El archivo `.env` se excluye de Git.
 | [modules/sidebar](modules/sidebar) | Reloj, bandeja, estado, perfiles de energía y sesión. |
 | [modules/dashboard](modules/dashboard) | Pestañas, perfil, calendario, clima, música y [rendimiento](modules/dashboard/performance). |
 | [modules/controls](modules/controls) | Centro de control, accesos rápidos e indicadores de nivel. |
-| [modules/settings](modules/settings) | Ventana de Ajustes y selector de acento. |
+| [modules/settings](modules/settings) | La ventana se crea al abrir Ajustes y carga solo la página seleccionada. Audio reutiliza los servicios del centro de control. |
 | [modules/launcher](modules/launcher) | Proveedores de búsqueda, lista de acciones, resultados y selector de fondos. |
 | [services](services) | Catálogo de GlazeWM, consultas de hardware y utilidades de Windows. |
 

@@ -90,6 +90,8 @@ Item {
         Settings.SettingsWindow {
             id: settings
             owner: root
+            output: outputService
+            input: inputService
             onClosing: {
                 root.lastSection = settings.sectionIndex
                 root.settingsWindow = null
