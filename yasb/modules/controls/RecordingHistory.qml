@@ -1,0 +1,104 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import Yasb
+import "../../settings"
+
+ColumnLayout {
+    id: root
+    required property bool recording
+    property bool expanded: true
+    readonly property var recordings: scan.data?.recordings ?? []
+    spacing: 4
+
+    onRecordingChanged: if (!recording && scan.active && !scan.running) scan.run()
+
+    Process {
+        id: scan
+        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command",
+                  FileStore.read(Qt.resolvedUrl("../../services/Get-Recordings.ps1").toString())]
+        format: "json"
+        interval: 10000
+        timeout: 5000
+        active: root.visible && root.expanded
+    }
+
+    ItemDelegate {
+        id: heading
+        Layout.fillWidth: true
+        implicitHeight: 33
+        text: "Grabaciones"
+        Accessible.expanded: root.expanded
+        onClicked: root.expanded = !root.expanded
+        background: Rectangle {
+            radius: 9
+            color: heading.hovered || heading.visualFocus ? Caelestia.high : "transparent"
+        }
+        contentItem: RowLayout {
+            spacing: 9
+            Text {
+                text: "\uea37"
+                font.family: "Segoe Fluent Icons"
+                font.pixelSize: 14
+                color: Caelestia.text
+            }
+            Text {
+                Layout.fillWidth: true
+                text: heading.text
+                color: Caelestia.text
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+            Text {
+                text: root.expanded ? "\ue70e" : "\ue70d"
+                font.family: "Segoe Fluent Icons"
+                font.pixelSize: 10
+                color: Caelestia.muted
+            }
+        }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 44
+        visible: root.expanded && root.recordings.length === 0
+        text: scan.running && !scan.data ? "Buscando grabaciones…"
+            : scan.error && scan.error !== "Stopped" ? "No se pudieron leer las grabaciones" : "No se encontraron grabaciones"
+        color: Caelestia.muted
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    ListView {
+        id: files
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(count, 3) * 32
+        model: root.recordings
+        visible: root.expanded && count > 0
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        delegate: ItemDelegate {
+            id: file
+            required property var modelData
+            width: files.width
+            height: 32
+            text: modelData.name
+            onClicked: Qt.openUrlExternally(modelData.url)
+            background: Rectangle {
+                radius: 8
+                color: file.hovered || file.visualFocus ? Caelestia.highest : Caelestia.high
+            }
+            contentItem: Text {
+                text: file.text
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+                color: Caelestia.text
+                font.pixelSize: 12
+            }
+        }
+    }
+}

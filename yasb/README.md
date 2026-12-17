@@ -29,9 +29,10 @@ curvas. La línea horizontal visible mide 8 px.
   para ver GPU, unidades, tráfico de red y batería. La temperatura de CPU
   necesita un sensor compatible de LibreHardwareMonitor u OpenHardwareMonitor.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
-- **Controles**. Pasa el cursor por el tercio inferior del borde derecho o pulsa
-  **Alt + C** para abrir el panel en la esquina inferior derecha. Los accesos
-  rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y No molestar. El icono
+- **Derecha**. Pasa el cursor por el borde derecho o pulsa **Alt + C** para abrir
+  el panel a toda altura. Las notificaciones de Windows se agrupan por aplicación
+  arriba. Los accesos rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y
+  No molestar. El icono
   **Ajustes** está desactivado. Usa `>personalizar` en el lanzador para abrir las
   preferencias. Si abriste el panel con el cursor, se cierra al salir tanto del
   panel como de la zona de apertura. El brillo depende de cada pantalla.
@@ -43,6 +44,8 @@ curvas. La línea horizontal visible mide 8 px.
   puedes pausar, reanudar y detener la grabación desde el panel. El panel lee la
   configuración local del servidor. `OBS_PASSWORD` en `yasb/.env` permite usar
   una contraseña distinta. Para grabar un área, selecciona **Área** y pulsa **Recortes**.
+  **Grabaciones** lista los vídeos recientes de la carpeta del perfil activo de
+  OBS y de Recortes. Haz clic en un archivo para abrirlo.
 - **Fondo**. Activa el reloj y el visualizador por separado en **Personalizar**.
   Se dibujan en una ventana transparente detrás de las aplicaciones. Pueden
   quedar ocultos al usar Mostrar escritorio o fondos animados.

@@ -22,7 +22,17 @@ ControlCard {
         : !useObs ? "Selecciona un área" : Utilities.obsStarting ? "Iniciando grabación" : "Lista para grabar"
     accentIcon: true
     action: sourcePicker
-    details: recording ? transport : startButton
+    details: ColumnLayout {
+        spacing: 6
+        Loader {
+            Layout.fillWidth: true
+            sourceComponent: root.recording ? transport : startButton
+        }
+        RecordingHistory {
+            Layout.fillWidth: true
+            recording: root.recording
+        }
+    }
 
     function openRegion() {
         dismissed()

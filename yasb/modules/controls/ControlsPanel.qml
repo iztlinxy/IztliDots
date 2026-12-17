@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Layouts
 import Yasb
 import "../../components"
 import "../../settings"
 
-Flickable {
+Loader {
     id: root
     required property AudioOutput output
     required property AudioInput input
@@ -14,45 +15,64 @@ Flickable {
     signal backRequested()
     signal dismissed()
 
-    implicitHeight: pageLoader.height
-    contentWidth: width
-    contentHeight: implicitHeight
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {
-        width: 5
-        policy: root.showPreferences ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-        background: Item {}
-        contentItem: Rectangle { radius: 2.5; color: Caelestia.outline }
-    }
-
-    Loader {
-        id: pageLoader
-        width: root.width
-        sourceComponent: root.showPreferences ? preferences : controls
-        onLoaded: root.contentY = 0
-    }
+    sourceComponent: root.showPreferences ? preferences : controls
 
     Component {
         id: controls
-        QuickControls {
-            output: root.output
-            input: root.input
-            onDismissed: root.dismissed()
+        ColumnLayout {
+            spacing: 10
+
+            NotificationPane {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                onDismissed: root.dismissed()
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Caelestia.divider
+            }
+            Flickable {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(quick.implicitHeight, root.height * 0.67)
+                contentWidth: width
+                contentHeight: quick.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                clip: true
+
+                QuickControls {
+                    id: quick
+                    width: parent.width
+                    output: root.output
+                    input: root.input
+                    onDismissed: root.dismissed()
+                }
+            }
         }
     }
 
     Component {
         id: preferences
-        Column {
-            spacing: 10
-            ActionTile {
-                implicitWidth: 90
-                text: "Volver"
-                glyph: "\ue72b"
-                onClicked: root.backRequested()
+        Flickable {
+            implicitHeight: options.implicitHeight
+            contentWidth: width
+            contentHeight: options.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+            Column {
+                id: options
+                width: parent.width
+                spacing: 10
+                ActionTile {
+                    implicitWidth: 90
+                    text: "Volver"
+                    glyph: "\ue72b"
+                    onClicked: root.backRequested()
+                }
+                Preferences { width: parent.width }
             }
-            Preferences { width: parent.width }
         }
     }
 }

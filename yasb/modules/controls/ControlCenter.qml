@@ -30,16 +30,15 @@ Item {
 
     Item {
         id: panelAnchor
-        y: Math.max(0, root.height - 16)
+        y: Math.round(root.height / 2)
         onYChanged: if (panel?.visible) panel.placePanel()
     }
 
     MouseArea {
         id: trigger
         x: 1
-        y: Math.floor(root.height * 2 / 3)
         width: Math.max(0, root.width - x)
-        height: root.height - y
+        height: root.height
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
         onEntered: {
@@ -98,13 +97,14 @@ Item {
         }
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
-        height: Math.max(0, Math.min(root.height - 16, panelContent.implicitHeight + 2 * panelContent.y))
+        height: root.showPreferences ? Math.min(fullHeight, panelContent.implicitHeight + 64) : fullHeight
+        readonly property real fullHeight: Math.max(0, root.height - 15)
         Loader {
             id: panelContent
             x: panel.dockInset + 12
-            y: panel.dockInset + 10
+            y: 12
             width: Math.max(0, panel.width - x - 12)
-            height: panel.height - 2 * y
+            height: Math.max(0, panel.height - 24)
             active: panel.visible
             sourceComponent: ControlsPanel {
                 showPreferences: root.showPreferences
