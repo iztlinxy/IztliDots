@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Yasb.Bar
-import "FrameState" as Shared
+import "../components/frame" as Frame
+import "../components/frame/FrameState" as Shared
 import "../modules/controls" as Controls
 import "../settings"
 
@@ -33,6 +34,6 @@ Bar {
         parent: root.background
         anchors.fill: parent
         active: !root.vertical
-        sourceComponent: FrameCorners { bar: root }
+        sourceComponent: Frame.FrameCorners { bar: root }
     }
 }

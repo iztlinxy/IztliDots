@@ -1,7 +1,7 @@
 import QtQuick
 import Yasb.Bar
 import "FrameState" as Shared
-import "../settings"
+import "../../settings"
 
 Canvas {
     id: root
