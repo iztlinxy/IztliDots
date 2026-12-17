@@ -1,6 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Yasb.Bar
 import "FrameState" as Shared
+import "../modules/controls" as Controls
 
 Bar {
     id: root
@@ -19,6 +22,12 @@ Bar {
     }
     Component.onCompleted: publishWidth()
     onWidthChanged: publishWidth()
+
+    Loader {
+        active: root.edge === "left"
+        anchors.centerIn: root.centerSlot
+        sourceComponent: Controls.ControlCenter { bar: root }
+    }
 
     // The horizontal windows also paint the rounded inner corners of the frame.
     Canvas {

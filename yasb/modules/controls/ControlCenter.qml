@@ -5,83 +5,33 @@ import Yasb
 import Yasb.Bar
 import "../../settings"
 import "../../components"
-import "../../modules/controls"
 
 Item {
     id: root
     required property BarBase bar
     property bool preferences: false
-    property bool autoClose: false
-    implicitWidth: bar.width
-    implicitHeight: Math.min(300, bar.height * 0.42)
-    activeFocusOnTab: true
-    Accessible.role: Accessible.Button
-    Accessible.name: "Centro de control"
-    Accessible.expanded: panel.visible
-    Accessible.onPressAction: toggle()
-    Keys.onReturnPressed: toggle()
-    Keys.onSpacePressed: toggle()
 
-    function show(settings: bool, hover: bool) {
+    function show(settings: bool) {
         if (!root.Window.window?.visible) return
-        reveal.stop()
-        dismiss.stop()
         preferences = settings
-        autoClose = hover
         panel.showPanel()
-    }
-    function toggle() {
-        if (panel.visible) panel.close()
-        else show(false, false)
     }
 
     Hotkey {
         keys: Desktop.controlsKey
         screen: "active"
-        onActivated: root.toggle()
+        onActivated: panel.visible ? panel.close() : root.show(false)
     }
     Connections {
         target: Desktop
         function onOpenControls(screenName: string, preferences: bool) {
-            if (screenName === root.bar.screenName) root.show(preferences, false)
+            if (screenName === root.bar.screenName) root.show(preferences)
         }
     }
     Connections {
         target: root.Window.window
-        function onVisibleChanged() { reveal.stop(); dismiss.stop() }
         function onXChanged() { if (panel.visible) panel.hide() }
         function onYChanged() { if (panel.visible) panel.hide() }
-    }
-
-    Rectangle {
-        anchors.centerIn: parent
-        width: 4; height: 46; radius: 2
-        color: pointer.containsMouse || panel.visible ? Caelestia.primary : Caelestia.divider
-    }
-    MouseArea {
-        id: pointer
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        hoverEnabled: true
-        onEntered: {
-            dismiss.stop()
-            if (!panel.visible && Desktop.enabled("controlsHover")) reveal.restart()
-        }
-        onExited: { reveal.stop(); if (root.autoClose) dismiss.restart() }
-        onClicked: root.toggle()
-        onWheel: wheel => {
-            if (!wheel.angleDelta.y) return
-            const direction = Math.sign(wheel.angleDelta.y)
-            if (wheel.modifiers & Qt.ShiftModifier) {
-                if (brightnessService.available) brightnessService.setBrightness(brightnessService.brightness + direction * Desktop.brightnessStep)
-            } else if (outputService.available) outputService.setVolume(outputService.volume + direction * Desktop.volumeStep)
-        }
-    }
-    Timer { id: reveal; interval: Desktop.hoverDelay; onTriggered: root.show(false, true) }
-    Timer {
-        id: dismiss
-        interval: Desktop.closeDelay
-        onTriggered: if (root.autoClose && !pointer.containsMouse && !panel.hovered) panel.close()
     }
 
     SidePanel {
@@ -92,11 +42,6 @@ Item {
         title: "Centro de control"
         width: 354
         height: Math.min(root.bar.height, 578)
-        pinned: root.autoClose
-        onHoveredChanged: {
-            if (hovered) dismiss.stop()
-            else if (root.autoClose) dismiss.restart()
-        }
         Loader {
             x: 24
             y: panel.dockInset + 12

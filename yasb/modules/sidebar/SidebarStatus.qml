@@ -17,6 +17,7 @@ Rectangle {
     Column {
         id: status
         anchors.centerIn: parent
+        width: parent.width
         spacing: root.bar.height < 760 ? 1 : 4
         StatusItem {
             active: Desktop.enabled("notifications")
@@ -26,11 +27,9 @@ Rectangle {
             active: Desktop.enabled("keyboard")
             sourceComponent: Builtin.Language {
                 bar: root.bar
-                settings.label: "{lang[iso_language_code]}"
-                settings.alternateLabel: "{lang[country_code]}"
-                settings.icon: ""
-                settings.font.pixelSize: 11
-                settings.font.weight: Font.Bold
+                settings.label: ""
+                settings.alternateLabel: ""
+                settings.icon: "\ue765"
                 settings.capsLockColor: Caelestia.tertiary
             }
         }

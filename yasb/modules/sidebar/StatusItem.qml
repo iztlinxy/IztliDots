@@ -1,7 +1,7 @@
 import QtQuick
 
 Loader {
-    width: 24
+    anchors.horizontalCenter: parent.horizontalCenter
     height: 22
     visible: active
 }

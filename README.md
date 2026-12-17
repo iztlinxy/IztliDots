@@ -38,8 +38,7 @@ glazewm start
 | --- | --- |
 | **Alt + Espacio** o `仙` | Buscar aplicaciones. Escribe `>` para ver las acciones. |
 | **Alt + B** o centro del borde superior | Abrir el panel con clima, música, perfil y rendimiento. |
-| **Alt + C** o centro del borde derecho | Abrir controles y preferencias. |
-| Rueda en el borde derecho | Cambiar volumen. Con **Mayús**, ajustar el brillo si el monitor lo admite. |
+| **Alt + C** | Abrir los controles y las preferencias desde el borde izquierdo. |
 | **Alt + 1…9** | Cambiar de escritorio. Con **Mayús**, mover la ventana. |
 | **Esc** | Cerrar el panel abierto. |
 

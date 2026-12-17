@@ -27,8 +27,9 @@ curvas. La línea horizontal visible mide 8 px.
   para ver GPU, unidades, tráfico de red y batería. La temperatura de CPU
   necesita un sensor compatible de LibreHardwareMonitor u OpenHardwareMonitor.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
-- **Derecha**. Abre **Alt + C** para controlar Wi-Fi, Bluetooth, sonido,
-  micrófono, No molestar y brillo. El brillo depende de cada pantalla.
+- **Controles**. Pulsa **Alt + C** para abrir el panel en el borde izquierdo y
+  ajustar Wi-Fi, Bluetooth, sonido, micrófono, No molestar y brillo. El brillo
+  depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
   El del micrófono es opcional. El control **Sin reposo 1 h** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.

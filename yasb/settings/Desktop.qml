@@ -9,7 +9,6 @@ QtObject {
     readonly property var options: [
         { key: "clock24", label: "Reloj de 24 horas", initial: false },
         { key: "dashboardHover", label: "Abrir panel superior al pasar", initial: true },
-        { key: "controlsHover", label: "Abrir controles al pasar", initial: true },
         { key: "notifications", label: "Notificaciones", initial: true },
         { key: "keyboard", label: "Teclado y Bloq Mayús", initial: true },
         { key: "volume", label: "Volumen en la barra", initial: true },
@@ -28,7 +27,6 @@ QtObject {
     readonly property int closeDelay: 450
     readonly property int osdDuration: 2000
     readonly property int volumeStep: 5
-    readonly property int brightnessStep: 5
     readonly property string launcherKey: "alt+space"
     readonly property string controlsKey: "alt+c"
     readonly property string dashboardKey: "alt+b"
