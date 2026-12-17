@@ -70,6 +70,10 @@ Enter. La lista inicial ordena las aplicaciones por nombre. Esc cierra el panel.
 **Settings → Wallpaper & Style** muestra el fondo actual. **Wallpapers** abre
 la biblioteca o permite elegir un archivo. **Colours** abre el selector de acento.
 
+**Settings → Network** busca redes cercanas en **Wi-Fi**. Selecciona una red
+para conectarte e introduce la contraseña si hace falta. **Ethernet** muestra
+los datos de la conexión principal por cable y abre su configuración en Windows.
+
 Para elegir qué carpeta recorre la biblioteca, copia [.env.example](.env.example)
 a `yasb/.env` si aún no existe y define
 `YASB_WALLPAPERS_PATH=C:/Users/tu-usuario/Pictures/wallpapers`.

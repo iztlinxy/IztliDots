@@ -15,7 +15,7 @@ Window {
 
     readonly property var sections: [
         { id: "appearance", title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
-        { id: "", title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
+        { id: "network", title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
         { id: "", title: "Connected devices", glyph: "\ue772", description: "Bluetooth and pairing" },
         { id: "", title: "Audio", glyph: "\ue767", description: "Volume and sound devices" },
         { id: "", title: "Updates", glyph: "\ue895", description: "System updates" },
@@ -70,7 +70,7 @@ Window {
 
     Shortcut {
         sequence: "Esc"
-        enabled: !wallpaperPicker.visible && !accentPopup.visible
+        enabled: !wallpaperPicker.visible && !accentPopup.visible && !networkPage.dialogVisible
         onActivated: root.close()
     }
 
@@ -403,6 +403,12 @@ Window {
                                     }
                                 }
                             }
+                        }
+                        NetworkPage {
+                            id: networkPage
+                            width: options.width
+                            active: root.visible && root.section.id === "network"
+                            onRevealRequested: item => page.reveal(item)
                         }
                         Repeater {
                             model: Desktop.options.filter(entry => entry.group === root.section.id)
