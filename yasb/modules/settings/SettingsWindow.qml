@@ -16,7 +16,7 @@ Window {
     readonly property var sections: [
         { id: "appearance", title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
         { id: "network", title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
-        { id: "", title: "Connected devices", glyph: "\ue772", description: "Bluetooth and pairing" },
+        { id: "devices", title: "Connected devices", glyph: "\ue772", description: "Bluetooth, pairing" },
         { id: "", title: "Audio", glyph: "\ue767", description: "Volume and sound devices" },
         { id: "", title: "Updates", glyph: "\ue895", description: "System updates" },
         { id: "", title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
@@ -410,6 +410,11 @@ Window {
                             active: root.visible && root.section.id === "network"
                             onRevealRequested: item => page.reveal(item)
                         }
+                        ConnectedDevicesPage {
+                            width: options.width
+                            active: root.visible && root.section.id === "devices"
+                            onRevealRequested: item => page.reveal(item)
+                        }
                         Repeater {
                             model: Desktop.options.filter(entry => entry.group === root.section.id)
                             delegate: SettingRow {
@@ -440,70 +445,6 @@ Window {
             if (top < contentY) contentY = top
             else if (top + item.height > contentY + height)
                 contentY = Math.min(top, top + item.height - height)
-        }
-    }
-
-    component SettingRow: T.Button {
-        id: row
-        property bool selected: false
-        property bool grouped: false
-
-        implicitHeight: Math.max(46, label.implicitHeight + 16)
-        leftPadding: 12
-        rightPadding: 12
-        topPadding: 8
-        bottomPadding: 8
-        hoverEnabled: true
-        focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.CheckBox
-        Accessible.checked: selected
-
-        background: Rectangle {
-            radius: 14
-            color: row.hovered ? Caelestia.high : row.grouped ? "transparent" : Caelestia.card
-            border.width: row.visualFocus ? 2 : 0
-            border.color: Caelestia.primary
-        }
-
-        contentItem: RowLayout {
-            spacing: 8
-
-            Text {
-                id: label
-                Layout.fillWidth: true
-                text: row.text
-                color: Caelestia.text
-                font.family: "Segoe UI"
-                font.pixelSize: 14
-                wrapMode: Text.WordWrap
-            }
-            Rectangle {
-                id: track
-                Layout.preferredWidth: 42
-                Layout.preferredHeight: 24
-                radius: height / 2
-                color: row.selected ? Caelestia.primary : Caelestia.high
-                border.color: row.selected ? Caelestia.primary : Caelestia.outline
-                border.width: 1
-
-                Rectangle {
-                    x: row.selected ? track.width - width - 3 : 3
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: width
-                    radius: width / 2
-                    color: row.selected ? Caelestia.primaryInk : Caelestia.outline
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: row.selected
-                        text: "\ue73e"
-                        font.family: "Segoe Fluent Icons"
-                        font.pixelSize: 9
-                        color: Caelestia.primary
-                    }
-                }
-            }
         }
     }
 }
