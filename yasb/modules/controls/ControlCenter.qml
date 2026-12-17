@@ -39,13 +39,14 @@ Item {
         anchor: root
         ownerBar: root.bar
         docked: true
+        dockToBottom: true
         title: "Centro de control"
-        width: 354
-        height: Math.min(root.bar.height, 578)
+        width: Math.min(388, root.Screen.width - root.bar.width)
+        height: Math.min(root.bar.height, 588)
         Loader {
-            x: 24
+            x: panel.dockInset + 14
             y: panel.dockInset + 12
-            width: 314
+            width: panel.width - x - 14
             height: panel.height - 2 * y
             active: panel.visible
             sourceComponent: ControlsPanel {

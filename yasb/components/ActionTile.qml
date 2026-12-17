@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Templates as T
 import "../settings"
 
@@ -7,6 +8,7 @@ T.Button {
     property string glyph: ""
     property bool selected: false
     property bool danger: false
+    property bool iconOnly: false
     implicitWidth: 148
     implicitHeight: 44
     hoverEnabled: true
@@ -15,6 +17,9 @@ T.Button {
     Accessible.name: text
     Accessible.role: Accessible.Button
     Accessible.selected: selected
+    ToolTip.visible: iconOnly && hovered
+    ToolTip.text: text
+    ToolTip.delay: 500
     HoverHandler { cursorShape: Qt.PointingHandCursor }
     background: Rectangle {
         radius: Math.min(20, height / 2)
@@ -25,9 +30,10 @@ T.Button {
         Behavior on color { ColorAnimation { duration: 100 } }
     }
     contentItem: Row {
-        leftPadding: 14
+        leftPadding: root.iconOnly ? Math.round((width - icon.implicitWidth) / 2) : 14
         spacing: 9
         Text {
+            id: icon
             visible: root.glyph !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.glyph
@@ -36,6 +42,7 @@ T.Button {
             color: root.danger ? Caelestia.error : Caelestia.primary
         }
         Text {
+            visible: !root.iconOnly
             width: Math.max(0, parent.width - x - 10)
             anchors.verticalCenter: parent.verticalCenter
             text: root.text

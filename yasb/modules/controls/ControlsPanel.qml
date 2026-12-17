@@ -16,14 +16,17 @@ Column {
     spacing: 14
 
     Row {
+        width: root.width - 10
         spacing: 8
         ActionTile {
+            width: (parent.width - parent.spacing) / 2
             text: "Controles"
             glyph: "\ue9e9"
             selected: !root.preferences
             onClicked: root.preferences = false
         }
         ActionTile {
+            width: (parent.width - parent.spacing) / 2
             text: "Personalizar"
             glyph: "\ue771"
             selected: root.preferences
@@ -50,7 +53,7 @@ Column {
         }
         Loader {
             id: page
-            width: 304
+            width: view.width - 10
             sourceComponent: root.preferences ? options : controls
             onLoaded: view.contentY = 0
         }

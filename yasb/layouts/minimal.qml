@@ -24,8 +24,8 @@ Bar {
     onWidthChanged: publishWidth()
 
     Loader {
-        active: root.edge === "left"
-        anchors.centerIn: root.centerSlot
+        active: root.edge === "right"
+        y: Math.max(0, root.height - 16)
         sourceComponent: Controls.ControlCenter { bar: root }
     }
 

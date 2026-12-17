@@ -29,12 +29,16 @@ curvas. La línea horizontal visible mide 8 px.
   para ver GPU, unidades, tráfico de red y batería. La temperatura de CPU
   necesita un sensor compatible de LibreHardwareMonitor u OpenHardwareMonitor.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
-- **Controles**. Pulsa **Alt + C** para abrir el panel en el borde izquierdo y
+- **Controles**. Pulsa **Alt + C** para abrir el panel en la esquina inferior derecha y
   ajustar Wi-Fi, Bluetooth, sonido, micrófono, No molestar y brillo. El brillo
   depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
-  El del micrófono es opcional. El control **Sin reposo 1 h** mantiene activos
+  El del micrófono es opcional. El control **Mantener activo** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.
+- **Grabación**. **Área** abre la selección de región de Recortes. Con el servidor
+  WebSocket local de OBS activo en el puerto 4455, el panel permite iniciar, pausar,
+  reanudar y detener la grabación de la escena activa, y muestra su duración.
+  Define `OBS_PASSWORD` en `yasb/.env` si el servidor requiere autenticación.
 - **Fondo**. Activa el reloj y el visualizador por separado en **Personalizar**.
   Se dibujan en una ventana transparente detrás de las aplicaciones. Pueden
   quedar ocultos al usar Mostrar escritorio o fondos animados.

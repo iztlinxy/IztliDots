@@ -14,4 +14,13 @@ QtObject {
     readonly property Process snippingTool: Process {
         command: ["SnippingTool.exe"]
     }
+    readonly property ObsStudio recorder: ObsStudio {
+        host: "127.0.0.1"
+        port: 4455
+        password: Environment.value("OBS_PASSWORD")
+    }
+
+    function openScreenRecorder() {
+        if (!Qt.openUrlExternally("ms-screenclip://capture/video?user-agent=IztliDots")) snippingTool.start()
+    }
 }

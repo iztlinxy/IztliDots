@@ -18,64 +18,96 @@ Column {
     BluetoothMonitor { id: bluetooth; watching: root.visible }
     DoNotDisturb { id: focusMode }
 
-    Grid {
-        columns: 2
-        spacing: 8
-        ActionTile {
-            text: "Wi-Fi"
-            glyph: "\ue701"
-            selected: wifi.enabled
-            enabled: wifi.available && !wifi.connecting
-            onClicked: wifi.setEnabled(!wifi.enabled)
-        }
-        ActionTile {
-            text: "Bluetooth"
-            glyph: "\ue702"
-            selected: bluetooth.radioOn
-            enabled: !bluetooth.busy
-            onClicked: bluetooth.setRadio(!bluetooth.radioOn)
-        }
-        ActionTile {
-            text: "No molestar"
-            glyph: "\ue7ed"
-            enabled: focusMode.available
-            selected: focusMode.active
-            onClicked: focusMode.toggle("priority")
-        }
-        ActionTile {
-            text: "Micrófono"
-            glyph: selected ? "\ue720" : "\uf781"
-            selected: root.input.available && !root.input.muted
-            enabled: root.input.available
-            onClicked: root.input.toggleMute()
-        }
-        ActionTile {
-            text: selected ? "Sonido" : "Silenciado"
-            glyph: selected ? "\ue767" : "\ue74f"
-            selected: root.output.available && !root.output.muted
-            enabled: root.output.available
-            onClicked: root.output.toggleMute()
-        }
-        ActionTile {
-            text: "Modo de juego"
-            glyph: "\ue7fc"
-            onClicked: root.openSettings("gaming-gamemode")
-        }
-    }
-    Row {
-        spacing: 8
-        ActionTile {
-            text: selected ? "Permitir reposo" : "Sin reposo 1 h"
-            glyph: "\ue823"
+    ControlCard {
+        width: root.width
+        glyph: "\ue823"
+        title: "Mantener activo"
+        subtitle: Utilities.awake.running ? "Reposo suspendido durante 1 hora" : "Suspensión normal"
+        highlighted: Utilities.awake.running
+        action: ActionTile {
+            implicitWidth: 44
+            iconOnly: true
             selected: Utilities.awake.running
-            Accessible.name: selected ? "Permitir suspensión" : "Mantener pantalla y equipo activos una hora"
+            text: selected ? "Permitir reposo" : "Mantener pantalla y equipo activos una hora"
+            glyph: selected ? "\ue711" : "\ue710"
             onClicked: selected ? Utilities.awake.kill() : Utilities.awake.run()
         }
-        ActionTile {
-            text: "Recortes"
-            glyph: "\ue8c8"
-            Accessible.name: "Capturar o grabar con Recortes"
-            onClicked: { root.dismissed(); Utilities.snippingTool.start() }
+    }
+    RecordingCard {
+        width: root.width
+        onDismissed: root.dismissed()
+    }
+
+    component QuickToggle: ActionTile {
+        width: Math.floor((toggles.width - (toggles.columns - 1) * toggles.spacing) / toggles.columns)
+        iconOnly: true
+    }
+
+    Rectangle {
+        width: root.width
+        height: shortcuts.implicitHeight + 24
+        radius: 22
+        color: Caelestia.card
+
+        Column {
+            id: shortcuts
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
+
+            Text {
+                text: "Accesos rápidos"
+                color: Caelestia.text
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+            Grid {
+                id: toggles
+                width: parent.width
+                columns: width >= 275 ? 6 : 3
+                spacing: 6
+
+                QuickToggle {
+                    text: "Wi-Fi"
+                    glyph: "\ue701"
+                    selected: wifi.enabled
+                    enabled: wifi.available && !wifi.connecting
+                    onClicked: wifi.setEnabled(!wifi.enabled)
+                }
+                QuickToggle {
+                    text: "Bluetooth"
+                    glyph: "\ue702"
+                    selected: bluetooth.radioOn
+                    enabled: !bluetooth.busy
+                    onClicked: bluetooth.setRadio(!bluetooth.radioOn)
+                }
+                QuickToggle {
+                    text: "Micrófono"
+                    glyph: selected ? "\ue720" : "\uf781"
+                    selected: root.input.available && !root.input.muted
+                    enabled: root.input.available
+                    onClicked: root.input.toggleMute()
+                }
+                QuickToggle {
+                    text: selected ? "Sonido" : "Silenciado"
+                    glyph: selected ? "\ue767" : "\ue74f"
+                    selected: root.output.available && !root.output.muted
+                    enabled: root.output.available
+                    onClicked: root.output.toggleMute()
+                }
+                QuickToggle {
+                    text: "Modo de juego"
+                    glyph: "\ue7fc"
+                    onClicked: root.openSettings("gaming-gamemode")
+                }
+                QuickToggle {
+                    text: "No molestar"
+                    glyph: "\ue7ed"
+                    enabled: focusMode.available
+                    selected: focusMode.active
+                    onClicked: focusMode.toggle("priority")
+                }
+            }
         }
     }
     Text {
@@ -120,8 +152,25 @@ Column {
     }
 
     Row {
+        width: parent.width
         spacing: 8
-        ActionTile { text: "VPN"; glyph: "\ue705"; onClicked: root.openSettings("network-vpn") }
-        ActionTile { text: "Windows"; glyph: "\ue713"; onClicked: root.openSettings("") }
+        ActionTile {
+            width: (parent.width - 2 * parent.spacing) / 3
+            text: "VPN"
+            glyph: "\ue705"
+            onClicked: root.openSettings("network-vpn")
+        }
+        ActionTile {
+            width: (parent.width - 2 * parent.spacing) / 3
+            text: "Windows"
+            glyph: "\ue713"
+            onClicked: root.openSettings("")
+        }
+        ActionTile {
+            width: (parent.width - 2 * parent.spacing) / 3
+            text: "Recortes"
+            glyph: "\ue8c8"
+            onClicked: { root.dismissed(); Utilities.snippingTool.start() }
+        }
     }
 }
