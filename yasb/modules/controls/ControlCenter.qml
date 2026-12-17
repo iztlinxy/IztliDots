@@ -9,7 +9,7 @@ import "../../components"
 Item {
     id: root
     required property BarBase bar
-    property string page: "quick"
+    property bool showPreferences: false
     property bool hoverOpened: false
     width: bar.width
     height: bar.height
@@ -18,7 +18,7 @@ Item {
         if (!root.Window.window?.visible) return
         openTimer.stop()
         closeTimer.stop()
-        page = settings ? "preferences" : "quick"
+        showPreferences = settings
         hoverOpened = fromHover
         panel.showPanel()
     }
@@ -107,11 +107,10 @@ Item {
             height: panel.height - 2 * y
             active: panel.visible
             sourceComponent: ControlsPanel {
-                page: root.page
+                showPreferences: root.showPreferences
                 output: outputService
                 input: inputService
-                display: brightnessService
-                onPageRequested: page => root.page = page
+                onBackRequested: root.showPreferences = false
                 onDismissed: panel.close()
             }
         }

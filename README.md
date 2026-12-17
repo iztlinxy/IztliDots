@@ -42,7 +42,7 @@ glazewm start
 | **Alt + 1…9** | Cambiar de escritorio. Con **Mayús**, mover la ventana. |
 | **Esc** | Cerrar el panel abierto. |
 
-En **Alt + C → Ajustes → Personalizar** se pueden cambiar el acento, el formato del reloj,
+La acción `>personalizar` del lanzador permite cambiar el acento, el formato del reloj,
 los iconos, la apertura al pasar el ratón, los indicadores y los elementos sobre
 el fondo. Los cambios se guardan por usuario en
 `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`. **Restablecer preferencias**

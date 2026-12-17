@@ -31,10 +31,10 @@ curvas. La línea horizontal visible mide 8 px.
   El panel descarga las tarjetas y detiene la consulta de hardware al cerrarse.
 - **Controles**. Pasa el cursor por el tercio inferior del borde derecho o pulsa
   **Alt + C** para abrir el panel en la esquina inferior derecha. Los accesos
-  rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y No molestar. El botón
-  **Ajustes** abre los niveles, el brillo y la personalización. Si lo abriste
-  con el cursor, se cierra al salir tanto del panel como de la zona de apertura.
-  El brillo depende de cada pantalla.
+  rápidos alternan Wi-Fi, Bluetooth, sonido, micrófono y No molestar. El icono
+  **Ajustes** está desactivado. Usa `>personalizar` en el lanzador para abrir las
+  preferencias. Si abriste el panel con el cursor, se cierra al salir tanto del
+  panel como de la zona de apertura. El brillo depende de cada pantalla.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
   El del micrófono es opcional. El control **Mantener activo** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.
