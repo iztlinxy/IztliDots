@@ -127,7 +127,7 @@ Button {
         function showWithoutFocus() {
             // Activating this window would make the tracker lose the app being previewed.
             placePanel()
-            side = sideOfAnchor()
+            // Preserve SidePanel's docking side so the window's spare space stays off the bar.
             makeRoom()
             window.show()
         }
