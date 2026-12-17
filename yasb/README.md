@@ -13,8 +13,9 @@ curvas. La línea horizontal visible mide 8 px.
   la bandeja con menús nativos.
 - **Estado**. La campana abre notificaciones de Windows. El selector de teclado
   cambia de color con Bloq Mayús. Hay controles independientes para volumen,
-  micrófono, red, Bluetooth, batería y planes de energía. La batería se oculta
-  en equipos sin batería. El micrófono está desactivado inicialmente en la barra.
+  micrófono, red, Bluetooth, batería y planes de energía. Los paneles se abren
+  al pasar el cursor o al hacer clic en el icono. La batería se oculta en
+  equipos sin batería. El micrófono está desactivado inicialmente en la barra.
 - **Sesión**. El botón inferior permite bloquear, suspender, hibernar, cerrar
   sesión, reiniciar o apagar. Cada acción requiere confirmación. Hibernar
   depende de la configuración de Windows.

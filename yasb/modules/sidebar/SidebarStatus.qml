@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Yasb.Bar
+import Yasb.Common
 import Yasb.Widgets as Builtin
 import "../../settings"
 
@@ -13,17 +14,25 @@ Rectangle {
     height: status.implicitHeight + 12
     radius: 14
     color: Caelestia.card
+    property BackdropPopup currentPanel: null
+
+    component Icon: StatusItem {
+        onPanelOpened: popup => {
+            if (root.currentPanel !== popup) root.currentPanel?.close()
+            root.currentPanel = popup
+        }
+    }
 
     Column {
         id: status
         anchors.centerIn: parent
         width: parent.width
         spacing: root.bar.height < 760 ? 1 : 4
-        StatusItem {
+        Icon {
             active: Desktop.enabled("notifications")
             sourceComponent: Builtin.Notifications { bar: root.bar; settings.iconSize: 16; settings.badgeColor: Caelestia.primary }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("keyboard")
             sourceComponent: Builtin.Language {
                 bar: root.bar
@@ -33,19 +42,19 @@ Rectangle {
                 settings.capsLockColor: Caelestia.tertiary
             }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("volume")
             sourceComponent: Builtin.Volume { bar: root.bar; settings.label: ""; settings.scrollStep: Desktop.volumeStep }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("microphone")
             sourceComponent: Builtin.Microphone { bar: root.bar; settings.label: "" }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("network")
             sourceComponent: Builtin.Network { bar: root.bar; settings.label: ""; settings.hideIfEthernet: false }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("bluetooth")
             sourceComponent: Builtin.Bluetooth {
                 bar: root.bar
@@ -54,18 +63,12 @@ Rectangle {
                 settings.offColor: Caelestia.outline
             }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("battery")
-            visible: (item as Builtin.Battery)?.shown ?? false
-            sourceComponent: Builtin.Battery {
-                bar: root.bar
-                settings.label: ""
-                settings.hideUnsupported: true
-                settings.alternateLabel: ""
-                settings.blinkCharging: false
-            }
+            visible: (item as SidebarBattery)?.shown ?? false
+            sourceComponent: SidebarBattery { bar: root.bar }
         }
-        StatusItem {
+        Icon {
             active: Desktop.enabled("powerPlans")
             sourceComponent: SidebarPowerPlans { bar: root.bar }
         }
