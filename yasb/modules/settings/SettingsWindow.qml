@@ -14,16 +14,16 @@ Window {
     required property Item owner
 
     readonly property var sections: [
-        { id: "appearance", title: "Fondo y estilo", glyph: "\ue790", description: "Fondo, colores y formato del reloj" },
-        { id: "", title: "Red", glyph: "\ue701", description: "Wi-Fi y Ethernet" },
-        { id: "", title: "Dispositivos conectados", glyph: "\ue772", description: "Bluetooth y vinculación" },
-        { id: "", title: "Audio", glyph: "\ue767", description: "Volumen y dispositivos de sonido" },
-        { id: "", title: "Actualizaciones", glyph: "\ue895", description: "Actualizaciones del sistema" },
-        { id: "", title: "Complementos", glyph: "\ue74c", description: "Administrar complementos" },
-        { id: "panels", title: "Paneles", glyph: "\ue9d9", description: "Panel superior e indicadores temporales" },
-        { id: "", title: "Aplicaciones", glyph: "\ue71d", description: "Preferencias de aplicaciones" },
-        { id: "bar", title: "Barra", glyph: "\ue7ef", description: "Indicadores visibles en el marco" },
-        { id: "desktop", title: "Escritorio", glyph: "\ue7f4", description: "Elementos visibles sobre el fondo" }
+        { id: "appearance", title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
+        { id: "", title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
+        { id: "", title: "Connected devices", glyph: "\ue772", description: "Bluetooth and pairing" },
+        { id: "", title: "Audio", glyph: "\ue767", description: "Volume and sound devices" },
+        { id: "", title: "Updates", glyph: "\ue895", description: "System updates" },
+        { id: "", title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
+        { id: "panels", title: "Panels", glyph: "\ue9d9", description: "Top panel and on-screen indicators" },
+        { id: "", title: "Apps", glyph: "\ue71d", description: "App preferences" },
+        { id: "bar", title: "Bar", glyph: "\ue7ef", description: "Clock and status indicators" },
+        { id: "desktop", title: "Desktop", glyph: "\ue7f4", description: "Items displayed over the wallpaper" }
     ]
     property int sectionIndex: 0
     readonly property var section: sections[sectionIndex]
@@ -32,7 +32,7 @@ Window {
     readonly property bool translucent: Desktop.enabled("settingsTransparency")
     property string currentWallpaper: ""
 
-    title: "Ajustes de IztliDots"
+    title: "IztliDots Settings"
     transientParent: null
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
@@ -102,7 +102,7 @@ Window {
             id: accentOptions
             spacing: 12
             Text {
-                text: "Color de acento"
+                text: "Accent colour"
                 color: Caelestia.text
                 font.family: "Segoe UI"
                 font.pixelSize: 16
@@ -152,7 +152,7 @@ Window {
                         Text {
                             Layout.fillWidth: true
                             visible: !root.compact
-                            text: "Buscar ajustes"
+                            text: "Search settings"
                             font.family: "Segoe UI"
                             font.pixelSize: 15
                             color: Caelestia.muted
@@ -253,7 +253,7 @@ Window {
 
                 ActionTile {
                     Layout.fillWidth: true
-                    text: "Restablecer ajustes"
+                    text: "Reset settings"
                     glyph: "\ue72c"
                     iconOnly: root.compact
                     danger: true
@@ -285,7 +285,7 @@ Window {
                         Layout.preferredWidth: 38
                         Layout.preferredHeight: 38
                         iconOnly: true
-                        text: "Cerrar ajustes (Esc)"
+                        text: "Close settings (Esc)"
                         glyph: "\ue711"
                         onClicked: root.close()
                     }
@@ -339,7 +339,7 @@ Window {
                                 Text {
                                     anchors.centerIn: parent
                                     visible: photo.status !== Image.Ready
-                                    text: photo.status === Image.Loading ? "Cargando vista previa…" : "Sin vista previa del fondo"
+                                    text: photo.status === Image.Loading ? "Loading preview…" : "Wallpaper preview unavailable"
                                     font.family: "Segoe UI"
                                     font.pixelSize: 14
                                     color: Caelestia.muted
@@ -355,7 +355,7 @@ Window {
                                     id: wallpaperButton
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
-                                    text: "Fondos"
+                                    text: "Wallpapers"
                                     glyph: "\ue7aa"
                                     onClicked: wallpaperPicker.open()
                                 }
@@ -363,7 +363,7 @@ Window {
                                     id: colorsButton
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
-                                    text: "Colores"
+                                    text: "Colours"
                                     glyph: "\ue790"
                                     onClicked: accentPopup.open()
                                 }
@@ -379,34 +379,24 @@ Window {
                                     id: wallpaperRows
                                     width: parent.width
 
-                                    Repeater {
-                                        model: Desktop.options.filter(entry => entry.group === "wallpaper")
-                                        delegate: Column {
-                                            id: wallpaperOption
-                                            required property var modelData
-                                            width: wallpaperRows.width
-
-                                            SettingRow {
-                                                id: wallpaperRow
-                                                width: wallpaperOption.width
-                                                text: wallpaperOption.modelData.label
-                                                description: wallpaperOption.modelData.description
-                                                selected: Desktop.enabled(wallpaperOption.modelData.key)
-                                                grouped: true
-                                                onClicked: Desktop.toggle(wallpaperOption.modelData.key)
-                                                onActiveFocusChanged: if (activeFocus) page.reveal(wallpaperRow)
-                                            }
-                                            Rectangle {
-                                                x: 10
-                                                width: parent.width - 20
-                                                height: 1
-                                                color: Caelestia.divider
-                                            }
-                                        }
+                                    SettingRow {
+                                        id: wallpaperRow
+                                        width: parent.width
+                                        text: "Display wallpaper"
+                                        selected: root.showWallpaperPreview
+                                        grouped: true
+                                        onClicked: Desktop.toggle("wallpaperPreview")
+                                        onActiveFocusChanged: if (activeFocus) page.reveal(wallpaperRow)
+                                    }
+                                    Rectangle {
+                                        x: 10
+                                        width: parent.width - 20
+                                        height: 1
+                                        color: Caelestia.divider
                                     }
                                     SettingRow {
                                         width: parent.width
-                                        text: "Tema oscuro"
+                                        text: "Dark Theme"
                                         selected: true
                                         grouped: true
                                         enabled: false
@@ -451,7 +441,6 @@ Window {
         id: row
         property bool selected: false
         property bool grouped: false
-        property string description: ""
 
         implicitHeight: Math.max(46, label.implicitHeight + 16)
         leftPadding: 12
@@ -462,7 +451,6 @@ Window {
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.CheckBox
         Accessible.checked: selected
-        Accessible.description: description
 
         background: Rectangle {
             radius: 14
@@ -474,28 +462,14 @@ Window {
         contentItem: RowLayout {
             spacing: 8
 
-            ColumnLayout {
+            Text {
                 id: label
                 Layout.fillWidth: true
-                spacing: 2
-
-                Text {
-                    Layout.fillWidth: true
-                    text: row.text
-                    color: Caelestia.text
-                    font.family: "Segoe UI"
-                    font.pixelSize: 14
-                    wrapMode: Text.WordWrap
-                }
-                Text {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: row.description
-                    color: Caelestia.muted
-                    font.family: "Segoe UI"
-                    font.pixelSize: 12
-                    wrapMode: Text.WordWrap
-                }
+                text: row.text
+                color: Caelestia.text
+                font.family: "Segoe UI"
+                font.pixelSize: 14
+                wrapMode: Text.WordWrap
             }
             Rectangle {
                 id: track

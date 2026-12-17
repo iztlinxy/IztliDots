@@ -29,7 +29,7 @@ Popup {
 
     function applyWallpaper(path: string) {
         if (path && WallpaperCatalog.setWallpaper(path)) root.close()
-        else errorMessage = "No se pudo aplicar el fondo de pantalla."
+        else errorMessage = "Could not apply the wallpaper."
     }
 
     background: Rectangle {
@@ -46,7 +46,7 @@ Popup {
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
-                text: "Fondos de pantalla"
+                text: "Wallpapers"
                 font.family: "Segoe UI"
                 font.pixelSize: 19
                 font.weight: Font.DemiBold
@@ -56,7 +56,7 @@ Popup {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
                 iconOnly: true
-                text: "Cerrar selector de fondos"
+                text: "Close wallpaper picker"
                 glyph: "\ue711"
                 onClicked: root.close()
             }
@@ -91,7 +91,7 @@ Popup {
                 anchors.centerIn: parent
                 width: parent.width
                 visible: grid.count === 0
-                text: WallpaperCatalog.scanning ? "Buscando fondos…" : "No hay imágenes en la biblioteca."
+                text: WallpaperCatalog.scanning ? "Looking for wallpapers…" : "No images in the library."
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 font.family: "Segoe UI"
@@ -113,7 +113,7 @@ Popup {
             Layout.alignment: Qt.AlignRight
             Layout.preferredWidth: 155
             Layout.preferredHeight: 40
-            text: "Elegir archivo…"
+            text: "Choose file…"
             glyph: "\ue8e5"
             onClicked: files.open()
         }
@@ -121,8 +121,8 @@ Popup {
 
     FileDialog {
         id: files
-        title: "Elegir imagen para el fondo"
-        nameFilters: ["Imágenes (*.bmp *.jpeg *.jpg *.png *.webp)"]
+        title: "Choose a wallpaper"
+        nameFilters: ["Images (*.bmp *.jpeg *.jpg *.png *.webp)"]
         onAccepted: root.applyWallpaper(FileStore.resolve(selectedFile.toString()))
     }
 

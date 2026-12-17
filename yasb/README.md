@@ -67,8 +67,8 @@ Enter. La lista inicial ordena las aplicaciones por nombre. Esc cierra el panel.
 | `= 12 * 8` | Calcular. |
 | `~ 5 km to mi` | Convertir unidades. |
 
-**Ajustes → Fondo y estilo** muestra el fondo actual. **Fondos** abre la
-biblioteca o permite elegir un archivo. **Colores** abre el selector de acento.
+**Settings → Wallpaper & Style** muestra el fondo actual. **Wallpapers** abre
+la biblioteca o permite elegir un archivo. **Colours** abre el selector de acento.
 
 Para elegir qué carpeta recorre la biblioteca, copia [.env.example](.env.example)
 a `yasb/.env` si aún no existe y define

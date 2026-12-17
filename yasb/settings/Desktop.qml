@@ -7,23 +7,23 @@ QtObject {
     // Shared by all bars. Only explicit overrides are stored outside the repository.
     readonly property string file: "%LOCALAPPDATA%/YASB/data/IztliDots/preferences.json"
     readonly property var options: [
-        { key: "wallpaperPreview", group: "wallpaper", label: "Mostrar fondo de pantalla", description: "En la vista previa de Ajustes", initial: true },
-        { key: "settingsTransparency", group: "wallpaper", label: "Transparencia", description: "Base 0.85, capas 0.4", initial: true },
-        { key: "clock24", group: "appearance", label: "Reloj de 24 horas", initial: false },
-        { key: "dashboardHover", group: "panels", label: "Abrir panel superior al pasar", initial: true },
-        { key: "notifications", group: "bar", label: "Notificaciones", initial: true },
-        { key: "keyboard", group: "bar", label: "Teclado y Bloq Mayús", initial: true },
-        { key: "volume", group: "bar", label: "Volumen en la barra", initial: true },
-        { key: "microphone", group: "bar", label: "Micrófono en la barra", initial: false },
-        { key: "network", group: "bar", label: "Red", initial: true },
+        { key: "wallpaperPreview", initial: true },
+        { key: "settingsTransparency", initial: true },
+        { key: "clock24", group: "bar", label: "24-hour clock", initial: false },
+        { key: "dashboardHover", group: "panels", label: "Open the top panel on hover", initial: true },
+        { key: "notifications", group: "bar", label: "Notifications", initial: true },
+        { key: "keyboard", group: "bar", label: "Keyboard and Caps Lock", initial: true },
+        { key: "volume", group: "bar", label: "Volume in the bar", initial: true },
+        { key: "microphone", group: "bar", label: "Microphone in the bar", initial: false },
+        { key: "network", group: "bar", label: "Network", initial: true },
         { key: "bluetooth", group: "bar", label: "Bluetooth", initial: true },
-        { key: "battery", group: "bar", label: "Batería", initial: true },
-        { key: "powerPlans", group: "bar", label: "Planes de energía", initial: true },
-        { key: "visualizer", group: "panels", label: "Visualizador de música", initial: true },
-        { key: "desktopClock", group: "desktop", label: "Reloj sobre el fondo", initial: false },
-        { key: "desktopVisualizer", group: "desktop", label: "Visualizador sobre el fondo", initial: false },
-        { key: "osd", group: "panels", label: "Indicadores de nivel", initial: true },
-        { key: "micOsd", group: "panels", label: "Indicador de micrófono", initial: false }
+        { key: "battery", group: "bar", label: "Battery", initial: true },
+        { key: "powerPlans", group: "bar", label: "Power plans", initial: true },
+        { key: "visualizer", group: "panels", label: "Music visualiser", initial: true },
+        { key: "desktopClock", group: "desktop", label: "Clock over the wallpaper", initial: false },
+        { key: "desktopVisualizer", group: "desktop", label: "Visualiser over the wallpaper", initial: false },
+        { key: "osd", group: "panels", label: "Level indicators", initial: true },
+        { key: "micOsd", group: "panels", label: "Microphone indicator", initial: false }
     ]
     readonly property int frameLine: 8
     readonly property int hoverDelay: 180
@@ -50,7 +50,7 @@ QtObject {
     function save(values: var) {
         overrides = values
         warning = FileStore.write(file, JSON.stringify(values, null, 2))
-            ? "" : "No se pudieron guardar las preferencias."
+            ? "" : "Could not save preferences."
     }
 
     function toggle(key: string) {
@@ -65,7 +65,7 @@ QtObject {
             if (!data || Array.isArray(data) || typeof data !== "object") throw new Error()
             overrides = data
         } catch (error) {
-            warning = "Preferencias inválidas. Se usan los valores iniciales."
+            warning = "Preferences are invalid. Default settings are active."
         }
     }
 }

@@ -9,9 +9,9 @@ Row {
     spacing: 8
     Repeater {
         model: [
-            { id: "rose", name: "Rosa", ink: Caelestia.rose },
-            { id: "peach", name: "Durazno", ink: Caelestia.tertiary },
-            { id: "sage", name: "Salvia", ink: Caelestia.success }
+            { id: "rose", name: "Rose", ink: Caelestia.rose },
+            { id: "peach", name: "Peach", ink: Caelestia.tertiary },
+            { id: "sage", name: "Sage", ink: Caelestia.success }
         ]
         delegate: T.Button {
             id: option
@@ -20,7 +20,7 @@ Row {
             height: 46
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
-            Accessible.name: "Acento " + modelData.name
+            Accessible.name: modelData.name + " accent"
             Accessible.selected: Caelestia.primary === modelData.ink
             onClicked: Desktop.save(Object.assign({}, Desktop.overrides, { accent: modelData.id }))
             HoverHandler { cursorShape: Qt.PointingHandCursor }
