@@ -7,6 +7,7 @@ Local.SidePanel {
     property real reveal: 0
 
     docked: true
+    dockToBottom: true
     enter: NumberAnimation {
         target: root
         property: "reveal"

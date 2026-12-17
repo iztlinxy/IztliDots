@@ -8,7 +8,7 @@ BackdropPopup {
     property bool docked: false
     property bool dockToBottom: false
     readonly property bool attached: docked && (ownerBar.edge === "left" || ownerBar.edge === "right")
-    readonly property real dockInset: attached ? 22 : 0
+    readonly property real dockInset: attached ? dockedSurface.curve : 0
     readonly property bool hovered: surfaceHover.hovered || dockedHover.hovered
     theme: ownerBar.theme
     side: ownerBar.edge === "top" ? "below" : ownerBar.edge === "bottom" ? "above"
@@ -43,8 +43,7 @@ BackdropPopup {
         x = Math.round(attached ? px : Math.max(screen.virtualX + 8,
             Math.min(px, screen.virtualX + screen.width - width - 8)))
         const top = attached ? barOrigin.y : screen.virtualY + 8
-        // minimal.qml paints an 8 px line along the bottom; overlap it by one pixel.
-        const bottom = attached && dockToBottom ? screen.virtualY + screen.height - 8 + 1
+        const bottom = attached && dockToBottom ? dockedSurface.frameBottom
             : attached ? barOrigin.y + ownerBar.height : screen.virtualY + screen.height - 8
         y = Math.round(Math.max(top, dockToBottom && attached ? bottom - height : Math.min(py, bottom - height)))
     }
@@ -74,44 +73,16 @@ BackdropPopup {
             enabled: root.visible && !root.attached
         }
     }
-    Canvas {
+    DockedSurface {
         id: dockedSurface
+        ownerBar: root.ownerBar
+        dockToBottom: root.dockToBottom
         visible: root.attached
         anchors.fill: parent
-        readonly property color ink: root.ownerBar.color
-        onInkChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onVisibleChanged: if (visible) requestPaint()
         HoverHandler {
             id: dockedHover
             parent: dockedSurface.parent
             enabled: root.visible && root.attached
-        }
-        onPaint: {
-            const ctx = getContext("2d"), r = root.dockInset, w = width, h = height
-            ctx.reset()
-            if (root.ownerBar.edge === "right") { ctx.translate(w, 0); ctx.scale(-1, 1) }
-            ctx.fillStyle = ink
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.quadraticCurveTo(0, r, r, r)
-            if (root.dockToBottom) {
-                ctx.lineTo(w - 2 * r, r)
-                ctx.quadraticCurveTo(w - r, r, w - r, 2 * r)
-                ctx.lineTo(w - r, h - r)
-                ctx.quadraticCurveTo(w - r, h, w, h)
-                ctx.lineTo(0, h)
-            } else {
-                ctx.lineTo(w - r, r)
-                ctx.quadraticCurveTo(w, r, w, 2 * r)
-                ctx.lineTo(w, h - 2 * r)
-                ctx.quadraticCurveTo(w, h - r, w - r, h - r)
-                ctx.lineTo(r, h - r)
-                ctx.quadraticCurveTo(0, h - r, 0, h)
-            }
-            ctx.closePath()
-            ctx.fill()
         }
     }
 }

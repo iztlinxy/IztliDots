@@ -9,13 +9,14 @@ Loader {
     visible: active
 
     property BackdropPopup panel: null
+    property HoverHandler panelHover: null
     readonly property bool panelVisible: panel?.visible ?? false
     property bool hoverOpened: false
     signal panelOpened(BackdropPopup popup)
 
     function updateCloseTimer() {
-        if (hoverOpened && panelVisible && !triggerHover.hovered && !panelHover.hovered) closeTimer.restart()
-        else closeTimer.stop()
+        if (hoverOpened && panelVisible && !triggerHover?.hovered && !panelHover?.hovered) closeTimer?.restart()
+        else closeTimer?.stop()
     }
 
     onLoaded: {
@@ -23,11 +24,21 @@ Loader {
         for (const resource of item.resources) {
             const popup = resource as BackdropPopup
             if (!popup) continue
+            const surface = popup.backdropItem
+            const rectangle = surface as Rectangle
+            if (rectangle && item.bar.edge === "left") {
+                nativeStyle.createObject(rectangle, { ownerBar: item.bar, popup: popup, nativeSurface: rectangle })
+            }
+            if (surface) panelHover = popupHover.createObject(surface, { parent: surface })
             panel = popup
             break
         }
     }
-    onItemChanged: if (!item) panel = null
+    onItemChanged: {
+        if (item) return
+        panel = null
+        panelHover = null
+    }
     onVisibleChanged: {
         if (visible) return
         openTimer.stop()
@@ -43,11 +54,13 @@ Loader {
         updateCloseTimer()
     }
 
-    Binding {
-        target: root.panel?.backdropItem ?? null
-        property: "transformOrigin"
-        value: Item.Left
-        when: root.panel !== null && !(root.panel as StatusPanel)
+    Component {
+        id: nativeStyle
+        NativeStatusSurface {}
+    }
+    Component {
+        id: popupHover
+        HoverHandler { onHoveredChanged: root.updateCloseTimer() }
     }
     HoverHandler {
         id: triggerHover
@@ -57,12 +70,6 @@ Loader {
             else openTimer.stop()
             root.updateCloseTimer()
         }
-    }
-    HoverHandler {
-        id: panelHover
-        parent: root.panel?.backdropItem ?? null
-        enabled: root.panelVisible
-        onHoveredChanged: root.updateCloseTimer()
     }
     Timer {
         id: openTimer

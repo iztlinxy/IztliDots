@@ -47,7 +47,6 @@ Button {
     StatusPanel {
         id: panel
         ownerBar: root.bar
-        dockToBottom: true
         anchor: root
         title: "Perfil de energía"
         width: 300
