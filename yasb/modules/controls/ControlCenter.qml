@@ -13,10 +13,7 @@ Item {
     property bool hoverOpened: false
     readonly property int verticalMargin: 32
     width: bar.width
-    height: Math.min(192, Math.floor(bar.height / 3), panel.height)
-    y: Math.round(Math.max(0, Math.min(bar.height * 0.75, bar.height - verticalMargin - panel.height / 2) - height / 2))
-
-    onYChanged: if (panel?.visible) panel.placePanel()
+    height: bar.height
 
     function show(settings: bool, fromHover: bool) {
         if (!root.Window.window?.visible) return
@@ -32,11 +29,18 @@ Item {
         else closeTimer.stop()
     }
 
+    Item {
+        id: panelAnchor
+        y: Math.round(Math.max(0, Math.min(root.height * 0.75, root.height - root.verticalMargin - panel.height / 2)))
+        onYChanged: if (panel?.visible) panel.placePanel()
+    }
+
     MouseArea {
         id: trigger
         x: 1
+        y: Math.floor(root.height * 2 / 3)
         width: Math.max(0, root.width - x)
-        height: root.height
+        height: root.height - y
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
         onEntered: {
@@ -82,7 +86,7 @@ Item {
 
     SidePanel {
         id: panel
-        anchor: root
+        anchor: panelAnchor
         ownerBar: root.bar
         docked: true
         pinned: root.hoverOpened
