@@ -38,7 +38,6 @@ Button {
         screenName: root.bar.screenName
         monitorExclusive: false
         maxLength: 0
-        onWindowChanged: if (!hasWindow) panel.hide()
     }
     component WindowActions: Item { readonly property WindowList windows: WindowList {} }
     Loader {
@@ -47,12 +46,12 @@ Button {
         sourceComponent: WindowActions {}
     }
     function showPreview() {
-        if (!shown || !root.Window.window?.visible) return
+        if (!shown || panel.visible || !root.Window.window?.visible) return
         openTimer.stop()
         closeTimer.stop()
         const origin = root.mapToItem(root.bar, 0, 0)
         pointerBridge.width = Math.max(root.width, root.bar.width - origin.x + 1)
-        panel.showPanel()
+        panel.showWithoutFocus()
     }
     function activateWindow() {
         const hwnd = tracker.window.hwnd
@@ -123,6 +122,16 @@ Button {
         height: panelBody.implicitHeight + 24 + 2 * dockInset
         onHeightChanged: if (visible) placePanel()
         onVisibleChanged: if (!visible) { openTimer.stop(); closeTimer.stop() }
+        Component.onCompleted: window.flags |= Qt.WindowDoesNotAcceptFocus
+
+        function showWithoutFocus() {
+            // Activating this window would make the tracker lose the app being previewed.
+            placePanel()
+            side = sideOfAnchor()
+            makeRoom()
+            window.show()
+        }
+
         Column {
             id: panelBody
             x: 12; y: panel.dockInset + 12
