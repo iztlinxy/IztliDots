@@ -15,16 +15,17 @@ Window {
     required property AudioInput input
 
     readonly property var sections: [
-        { id: "appearance", page: appearancePage, title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
-        { id: "network", page: networkPage, title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
-        { id: "devices", page: devicesPage, title: "Connected devices", glyph: "\ue772", description: "Bluetooth, pairing" },
-        { id: "audio", page: audioPage, title: "Audio", glyph: "\ue767", description: "App volumes, sound devices" },
-        { id: "", title: "Updates", glyph: "\ue895", description: "System updates" },
-        { id: "", title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
-        { id: "panels", title: "Panels", glyph: "\ue9d9", description: "Top panel and on-screen indicators" },
-        { id: "", title: "Apps", glyph: "\ue71d", description: "App preferences" },
-        { id: "bar", title: "Bar", glyph: "\ue7ef", description: "Clock and status indicators" },
-        { id: "desktop", title: "Desktop", glyph: "\ue7f4", description: "Items displayed over the wallpaper" }
+        { page: appearancePage, title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
+        { page: networkPage, title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
+        { page: devicesPage, title: "Connected devices", glyph: "\ue772", description: "Bluetooth, pairing" },
+        { page: audioPage, title: "Audio", glyph: "\ue767", description: "App volumes, sound devices" },
+        { title: "Updates", glyph: "\ue895", description: "System updates" },
+        { title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
+        { title: "Panels", glyph: "\ue7f4", description: "Dashboard, taskbar, launcher, sidebar" },
+        { title: "Apps", glyph: "\ue71d", description: "Default apps, favourites, hidden apps" },
+        { title: "Services", glyph: "\ue90f", description: "Poll intervals, lyrics backend" },
+        { title: "Language & region", glyph: "\ue774", description: "UI language, weather location, display units" },
+        { title: "About", glyph: "\ue946", description: "System information, credits" }
     ]
     property int sectionIndex: 0
     readonly property var section: sections[sectionIndex]
@@ -155,10 +156,10 @@ Window {
 
                                 width: categories.width
                                 height: 62
-                                enabled: modelData.id !== ""
                                 hoverEnabled: true
                                 focusPolicy: Qt.StrongFocus
                                 text: modelData.title
+                                Accessible.name: modelData.title
                                 Accessible.description: modelData.description
                                 Accessible.selected: selected
                                 ToolTip.visible: root.compact && hovered
@@ -223,15 +224,6 @@ Window {
                         }
                     }
                 }
-
-                ActionTile {
-                    Layout.fillWidth: true
-                    text: "Reset settings"
-                    glyph: "\ue72c"
-                    iconOnly: root.compact
-                    danger: true
-                    onClicked: Desktop.save({})
-                }
             }
 
             ColumnLayout {
@@ -291,19 +283,20 @@ Window {
                             visible: active
                             sourceComponent: root.section.page ?? null
                         }
-                        Repeater {
-                            model: Desktop.options.filter(entry => entry.group === root.section.id)
-                            delegate: SettingRow {
-                                id: option
-                                required property var modelData
-                                width: options.width
-                                text: modelData.label
-                                selected: Desktop.enabled(modelData.key)
-                                onClicked: Desktop.toggle(modelData.key)
-                                onActiveFocusChanged: if (activeFocus) page.reveal(option)
-                            }
+                        Text {
+                            width: options.width
+                            height: page.height
+                            visible: !root.section.page
+                            text: "Page under construction"
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: text
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            wrapMode: Text.WordWrap
+                            font.family: "Segoe UI"
+                            font.pixelSize: 16
+                            color: Caelestia.muted
                         }
-
                     }
                 }
             }
