@@ -10,30 +10,72 @@ Item {
     id: root
     required property BarBase bar
     property bool preferences: false
+    property bool hoverOpened: false
     readonly property int verticalMargin: 32
-    y: Math.round(Math.max(0, Math.min(bar.height * 0.75, bar.height - verticalMargin - panel.height / 2)))
+    width: bar.width
+    height: Math.min(192, Math.floor(bar.height / 3), panel.height)
+    y: Math.round(Math.max(0, Math.min(bar.height * 0.75, bar.height - verticalMargin - panel.height / 2) - height / 2))
 
     onYChanged: if (panel?.visible) panel.placePanel()
 
-    function show(settings: bool) {
+    function show(settings: bool, fromHover: bool) {
         if (!root.Window.window?.visible) return
+        openTimer.stop()
+        closeTimer.stop()
         preferences = settings
+        hoverOpened = fromHover
         panel.showPanel()
     }
 
+    function updateCloseTimer() {
+        if (hoverOpened && panel.visible && !trigger.containsMouse && !panel.hovered) closeTimer.restart()
+        else closeTimer.stop()
+    }
+
+    MouseArea {
+        id: trigger
+        x: 1
+        width: Math.max(0, root.width - x)
+        height: root.height
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        onEntered: {
+            closeTimer.stop()
+            if (!panel.visible) openTimer.restart()
+        }
+        onExited: {
+            openTimer.stop()
+            root.updateCloseTimer()
+        }
+    }
+    Timer {
+        id: openTimer
+        interval: Desktop.hoverDelay
+        onTriggered: if (trigger.containsMouse && !panel.visible) root.show(false, true)
+    }
+    Timer {
+        id: closeTimer
+        interval: Desktop.closeDelay
+        onTriggered: if (root.hoverOpened && !trigger.containsMouse && !panel.hovered) panel.close()
+    }
     Hotkey {
         keys: Desktop.controlsKey
         screen: "active"
-        onActivated: panel.visible ? panel.close() : root.show(false)
+        onActivated: panel.visible ? panel.close() : root.show(false, false)
     }
     Connections {
         target: Desktop
         function onOpenControls(screenName: string, preferences: bool) {
-            if (screenName === root.bar.screenName) root.show(preferences)
+            if (screenName === root.bar.screenName) root.show(preferences, false)
         }
     }
     Connections {
         target: root.Window.window
+        function onVisibleChanged() {
+            if (root.Window.window?.visible) return
+            openTimer.stop()
+            closeTimer.stop()
+        }
         function onXChanged() { if (panel.visible) panel.hide() }
         function onYChanged() { if (panel.visible) panel.hide() }
     }
@@ -43,6 +85,13 @@ Item {
         anchor: root
         ownerBar: root.bar
         docked: true
+        pinned: root.hoverOpened
+        onHoveredChanged: root.updateCloseTimer()
+        onVisibleChanged: {
+            if (visible) return
+            root.hoverOpened = false
+            closeTimer.stop()
+        }
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
         height: Math.max(0, Math.min(588, root.bar.height - 2 * root.verticalMargin))
