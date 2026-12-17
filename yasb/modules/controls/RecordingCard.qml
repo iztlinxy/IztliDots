@@ -14,11 +14,12 @@ ControlCard {
     readonly property bool recording: connected && Boolean(Utilities.recorder.recording.active)
     readonly property bool paused: recording && Boolean(Utilities.recorder.recording.paused)
     property bool regionSelected: false
-    readonly property bool useObs: connected && !regionSelected
+    readonly property bool useObs: recording || !regionSelected
 
     glyph: "\ue7c8"
     title: "Grabación de pantalla"
-    subtitle: recording ? (paused ? "En pausa" : "En curso") : "Lista para grabar"
+    subtitle: recording ? (paused ? "En pausa" : "En curso")
+        : !useObs ? "Selecciona un área" : Utilities.obsStarting ? "Iniciando grabación" : "Lista para grabar"
     accentIcon: true
     action: sourcePicker
     details: recording ? transport : startButton
@@ -44,11 +45,11 @@ ControlCard {
             implicitHeight: 34
             leftPadding: 27
             rightPadding: 25
-            enabled: root.connected && !root.recording
-            model: root.connected ? ["Área", "Escena OBS"] : ["Área"]
-            currentIndex: root.recording || root.useObs ? 1 : 0
+            enabled: !root.recording && !Utilities.obsStarting
+            model: ["Escena OBS", "Área"]
+            currentIndex: root.useObs ? 0 : 1
             Accessible.name: "Origen de grabación"
-            onActivated: index => root.regionSelected = index === 0
+            onActivated: index => root.regionSelected = index === 1
             background: Rectangle {
                 radius: 12
                 color: selector.down || selector.hovered ? Caelestia.highest : Caelestia.high
@@ -65,7 +66,7 @@ ControlCard {
             Text {
                 x: 9
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.useObs || root.recording ? "\ue740" : "\ue7a8"
+                text: root.useObs ? "\ue740" : "\ue7a8"
                 font.family: "Segoe Fluent Icons"
                 font.pixelSize: 12
                 color: Caelestia.muted
@@ -123,16 +124,25 @@ ControlCard {
 
     Component {
         id: startButton
-        RowLayout {
-            Item { Layout.fillWidth: true }
+        ColumnLayout {
+            Text {
+                Layout.fillWidth: true
+                visible: root.useObs && text !== ""
+                text: Utilities.obsStartMessage
+                color: Caelestia.muted
+                wrapMode: Text.WordWrap
+                font.pixelSize: 12
+            }
             ActionTile {
+                Layout.alignment: Qt.AlignRight
                 implicitWidth: 94
                 implicitHeight: 36
                 selected: true
-                text: "Grabar"
-                glyph: "\ue7c8"
-                Accessible.name: root.useObs ? "Iniciar grabación en OBS" : "Grabar un área con Recortes"
-                onClicked: root.useObs ? Utilities.recorder.toggleRecord() : root.openRegion()
+                enabled: !root.useObs || !Utilities.obsStarting
+                text: root.useObs ? "Grabar" : "Recortes"
+                glyph: root.useObs ? "\ue7c8" : "\ue7a8"
+                Accessible.name: root.useObs ? "Iniciar grabación en OBS" : "Abrir grabación por área en Recortes"
+                onClicked: root.useObs ? Utilities.startObsRecording() : root.openRegion()
             }
         }
     }

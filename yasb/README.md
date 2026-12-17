@@ -38,10 +38,11 @@ curvas. La línea horizontal visible mide 8 px.
   El indicador temporal de nivel aparece al cambiar el volumen o el brillo.
   El del micrófono es opcional. El control **Mantener activo** mantiene activos
   el equipo y la pantalla hasta cancelarlo o cumplir una hora.
-- **Grabación**. Selecciona **Área** y pulsa **Grabar** para abrir Recortes. Con el servidor
-  WebSocket local de OBS activo en el puerto 4455, el panel permite iniciar, pausar,
-  reanudar y detener la grabación de la escena activa, y muestra su duración.
-  Define `OBS_PASSWORD` en `yasb/.env` si el servidor requiere autenticación.
+- **Grabación**. **Grabar** usa la escena activa de OBS. Si OBS está cerrado, lo
+  inicia con la orden de grabar. Con el servidor WebSocket local activo, también
+  puedes pausar, reanudar y detener la grabación desde el panel. El panel lee la
+  configuración local del servidor. `OBS_PASSWORD` en `yasb/.env` permite usar
+  una contraseña distinta. Para grabar un área, selecciona **Área** y pulsa **Recortes**.
 - **Fondo**. Activa el reloj y el visualizador por separado en **Personalizar**.
   Se dibujan en una ventana transparente detrás de las aplicaciones. Pueden
   quedar ocultos al usar Mostrar escritorio o fondos animados.

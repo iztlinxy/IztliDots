@@ -23,7 +23,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {
         width: 5
-        policy: ScrollBar.AsNeeded
+        policy: root.page === "quick" ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded
         background: Item {}
         contentItem: Rectangle { radius: 2.5; color: Caelestia.outline }
     }
