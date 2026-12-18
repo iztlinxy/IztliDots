@@ -1,4 +1,4 @@
-[YACS](../../README.md#english) · [Español](../es/installation.md) · [Panels](yasb.md) · [Windows and shortcuts](glazewm.md) · [Development](development.md)
+[YACS](../../README.md#overview) · [Panels](yasb.md) · [Windows and shortcuts](glazewm.md) · [Development](development.md)
 
 # Install YACS on Windows 11 x64
 
@@ -37,7 +37,7 @@ stored in `%LOCALAPPDATA%\YASB\data\IztliDots`.
 
 ## Manual installation from GitHub or ZIP
 
-Clone the repository using the [quick start](../../README.md#english) or extract
+Clone the repository using the [quick start](../../README.md#overview) or extract
 `YACS-v…zip` to a permanent location. Install both applications listed above.
 Record any custom configuration variables before replacing them. Close both
 apps and open PowerShell in the directory containing `yasb`, `glazewm` and `Scripts`.
@@ -76,3 +76,5 @@ apps before moving the configuration.
 `shell:startup`. Remove only YACS shortcuts pointing to this installation.
 Save any changes before removing the folder you chose. You can keep shared
 dependencies or uninstall them under **Settings → Apps** if no longer needed.
+
+

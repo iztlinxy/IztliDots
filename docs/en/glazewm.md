@@ -1,4 +1,4 @@
-[YACS](../../README.md#english) · [Español](../es/glazewm.md) · [Installation](installation.md) · [Panels](yasb.md) · [Development](development.md)
+[YACS](../../README.md#overview) · [Installation](installation.md) · [Panels](yasb.md) · [Development](development.md)
 
 # Window management with GlazeWM
 
@@ -41,3 +41,5 @@ the YAML colors too and reload GlazeWM.
 **Alt + F** uses GlazeWM full screen. Set `window_behavior.state_defaults.fullscreen.maximized`
 to `true` to request normal maximization where available. Apps with their own
 full-screen mode and manually positioned floating windows can cross the frame.
+
+

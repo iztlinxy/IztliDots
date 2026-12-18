@@ -1,4 +1,4 @@
-[YACS](../../README.md#english) · [Español](../es/development.md) · [Installation](installation.md) · [Panels](yasb.md) · [Windows and shortcuts](glazewm.md)
+[YACS](../../README.md#overview) · [Installation](installation.md) · [Panels](yasb.md) · [Windows and shortcuts](glazewm.md)
 
 # Development and releases
 
@@ -12,7 +12,7 @@
 | [installer/src](../../installer/src/) | `Window.cs` implements the wizard. `Dependencies.cs` checks and installs prerequisites. `Setup.cs` extracts files, creates shortcuts and launches the desktop. `app.manifest` sets execution and DPI behavior. |
 | [installer/tests](../../installer/tests/) | Extraction, integrity, shortcuts, path isolation and rollback tests. |
 | [tests](../../tests/) | Desktop and version tests. |
-| [docs](../) | Guides in [English](installation.md) and [Spanish](../es/installation.md), previews, release notes and [licenses](../licenses/notices.md). |
+| [docs](../) | English guides, previews, release notes and [licenses](../licenses/notices.md). |
 | [.github/workflows](../../.github/workflows/) | GitHub Releases automation. |
 
 ## Check a working copy
@@ -78,3 +78,5 @@ GitHub generates notes if no matching notes file is present.
 Versions ending in `-beta.N` are prereleases. The workflow skips existing
 releases and drafts and stops if a tag already exists without a release.
 To retry after a fix, use **Actions → Publicar YACS → Run workflow** on `main`.
+
+

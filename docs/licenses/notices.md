@@ -1,6 +1,6 @@
-# Licenses and credits · Licencias y créditos
+# Licenses and credits
 
-## English
+
 
 The original YACS code and documentation are available under the [MIT License](../../LICENSE).
 Anyone may use, modify and redistribute that work, including commercially,
@@ -15,19 +15,16 @@ in editable source form with the desktop.
 [YASB](https://github.com/amnweb/yasb/blob/main/LICENSE) and [GlazeWM](https://github.com/glzr-io/glazewm/blob/main/LICENSE.md)
 are installed separately under their own licenses. The YACS installer downloads missing applications from their publishers.
 
-## Español
+The four bundled font files are unmodified. Their original licenses and notices
+are included in [Bundled fonts](#bundled-fonts).
 
-El código y la documentación originales de YACS se ofrecen bajo la [licencia MIT](../../LICENSE).
-Consulta la [traducción al español](MIT.es.txt). Cualquier persona puede usar, modificar y
-redistribuir ese trabajo, incluso con fines comerciales, conservando los avisos de
-autoría y permiso en las copias o partes sustanciales.
+## Bundled fonts
 
-Dos archivos llevan avisos específicos de [GNU GPL versión 3](GPL-3.0.txt).
-El escritorio incluye el código fuente editable de ambos.
+| Source | License and notices |
+| --- | --- |
+| [Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex) | [SIL OFL 1.1](../../yasb/fonts/GoogleSansFlex/OFL.txt) · [Trademarks](../../yasb/fonts/GoogleSansFlex/TRADEMARKS.md) |
+| [Rubik](https://github.com/google/fonts/tree/main/ofl/rubik) | [SIL OFL 1.1](../../yasb/fonts/Rubik-OFL.txt) |
+| [CaskaydiaCove Nerd Font](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/CascadiaCode) | [SIL OFL 1.1](../../yasb/fonts/CaskaydiaCove-OFL.txt) · [Nerd Fonts](../../yasb/fonts/NerdFonts-LICENSE.txt) |
+| [Material Symbols Rounded](https://github.com/google/material-design-icons/tree/master/variablefont) | [Apache 2.0](../../yasb/fonts/MaterialSymbolsRounded-LICENSE.txt) |
 
-- [glazewm/config.yaml](../../glazewm/config.yaml) adapta el [ejemplo de GlazeWM](https://github.com/glzr-io/glazewm/blob/v3.10.1/resources/assets/sample-config.yaml). YACS cambió el arranque, las reglas de ventanas, los bordes y los atajos. Consulta la [licencia de GlazeWM](https://github.com/glzr-io/glazewm/blob/v3.10.1/LICENSE.md).
-- [Caelestia.qml](../../yasb/settings/Caelestia.qml) adapta los colores de M3Palette de [Caelestia Shell](https://github.com/caelestia-dots/shell/blob/main/services/Colours.qml). YACS añadió preferencias de acento. Consulta la [licencia de Caelestia](https://github.com/caelestia-dots/shell/blob/main/LICENSE).
 
-[YASB](https://github.com/amnweb/yasb/blob/main/LICENSE) y [GlazeWM](https://github.com/glzr-io/glazewm/blob/main/LICENSE.md)
-se instalan por separado bajo sus propias licencias. El instalador de YACS descarga
-las aplicaciones que falten desde los proyectos de origen.

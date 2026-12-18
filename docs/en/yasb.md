@@ -1,4 +1,4 @@
-[YACS](../../README.md#english) · [Español](../es/yasb.md) · [Installation](installation.md) · [Windows and shortcuts](glazewm.md) · [Development](development.md)
+[YACS](../../README.md#overview) · [Installation](installation.md) · [Windows and shortcuts](glazewm.md) · [Development](development.md)
 
 # Using the YASB desktop
 
@@ -15,7 +15,7 @@ Each monitor has a frame that hides in full screen. The left edge is 48 px,
 the right edge 8 px, and the top and bottom reserve 28 px including the curves.
 The visible horizontal line is 8 px.
 
-- **Left edge.** Click `仙` to open the launcher. Click or scroll through the workspace list, including inactive workspaces. Hover over the vertical window title for a preview. The lower arrow opens the system tray with native menus.
+- **Left edge.** Click the nine-dot grid to open the launcher. The active and hovered workspaces show their numbers. A monitor marks occupied workspaces and a dot marks empty ones. Click or scroll to switch. Hover over the vertical window title for a preview. The lower arrow opens the system tray with native menus.
 - **Status.** The bell opens notifications. The keyboard indicator changes with Caps Lock. Hover or click to access audio, microphone, network, Bluetooth and power controls. Battery status is hidden on desktops without batteries. The microphone indicator starts disabled.
 - **Session.** The bottom button offers lock, sleep, hibernation, sign out, restart and shutdown with confirmation. Hibernation requires Windows support.
 - **Top edge.** Hover at the center or press **Alt + B**. Use the calendar arrows and click the title to return to the current month. The profile shows the Windows picture and uptime. Media controls follow the active session. Search for a city to see a seven-day forecast.
@@ -67,6 +67,29 @@ list and mix sessions independently. The sections from **Updates** through
 
 ![Audio mixer with example devices](../previews/ajustes.png)
 
+## Typography and icons
+
+The installer and ZIP include [four fonts](../../yasb/fonts/). YASB loads them
+from the configuration folder without installing them globally in Windows.
+Application images in the launcher, system tray and active window remain intact.
+
+In **Settings → Wallpaper & Style → Fonts**, you can choose the font for each
+role. Changes apply immediately and are saved for the next session.
+The list includes fonts loaded by YACS and those available in Windows.
+The icon selector lists the available Material Symbols families.
+
+| Role | Default font |
+| --- | --- |
+| Panels, titles, buttons and text fields | Google Sans Flex with `ROND` set to 25 |
+| Clocks and workspace numbers | Rubik |
+| Performance and network figures | CaskaydiaCove Nerd Font |
+| Interface icons | Material Symbols Rounded |
+
+[Typography.qml](../../yasb/settings/Typography.qml) defines families and variable
+axes. Use `MaterialIcon { text: Symbols.settings }` to display a symbol.
+The [catalog](../../yasb/settings/Symbols.qml) keeps Material codepoints separate
+from the views. If you replace the font files, run `yasbc reload`.
+
 ## Architecture
 
 | Folder | Responsibility |
@@ -99,3 +122,5 @@ uses [YASB notifications](https://docs.yasb.dev/preview/services/service-notific
 Game Mode and VPN open Windows Settings. The temporary awake mode uses
 [SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate).
 YACS runs on Windows without Hyprland, Quickshell or Linux services.
+
+
