@@ -7,7 +7,7 @@ de continuar antes de empezar la siguiente.
 
 - [x] **01. Identificar la versión local.** Leer y validar la versión de una copia de YACS sin depender de Git, de Internet ni de una sesión de escritorio.
 - [x] **02. Preparar el paquete de instalación.** El [instalador](instalador.md) incluye un ZIP versionado, `version.json` y verificación SHA-256. Las pruebas comprueban la extracción y excluyen archivos personales y scripts de mantenimiento.
-- [ ] **03. Automatizar las publicaciones.** Al cambiar la versión en `main`, ejecutar pruebas y publicar una sola vez el tag, las notas y el paquete en GitHub Releases. Distinguir las versiones beta.
+- [x] **03. Automatizar las publicaciones.** [GitHub Actions](../.github/workflows/release.yml) valida la versión en `main`, ejecuta pruebas y publica la etiqueta, las notas y los archivos en GitHub Releases. Las versiones beta se marcan como preliminares.
 - [x] **04. Instalar los dots en Windows.** Asistente x64 con detección y descarga de dependencias, carpeta nueva, simulación `-WhatIf` y lanzador con rutas aisladas. La prueba en Windows limpio queda en la tarea 09.
 - [ ] **05. Detectar actualizaciones.** Comparar versiones por componentes, consultar el canal elegido y manejar errores de red. Probar que `0.10.0` sea posterior a `0.9.0`.
 - [ ] **06. Preparar la recuperación.** Respaldar archivos y rutas antes de cambiarlos. Probar la restauración sin perder preferencias, fondos ni cambios locales.

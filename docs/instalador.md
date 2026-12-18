@@ -79,3 +79,16 @@ elimina las copias temporales sin ejecutarlos.
 
 Antes de distribuir públicamente, prueba en una máquina limpia el consentimiento
 de Windows Installer, los dos asistentes, el primer arranque y el inicio de sesión.
+
+## Publicar una versión
+
+Cambia `version` en `version.json` y, si quieres escribir las notas, incluye
+`docs/releases/v<versión>.md` en el mismo cambio. Al llegar a `main`, el
+[flujo de publicación](../.github/workflows/release.yml) ejecuta las pruebas,
+compila el instalador y crea la etiqueta y la publicación con el EXE, el ZIP
+y sus dos sumas. Sin archivo de notas, GitHub genera el resumen de cambios.
+
+Las versiones con sufijo `-beta.N` se marcan como preliminares. El flujo omite
+versiones ya publicadas o en borrador y se detiene ante una etiqueta suelta.
+Para reintentar una compilación fallida, usa **Actions → Publicar YACS → Run workflow**
+en `main` tras corregir el problema.

@@ -50,7 +50,8 @@ Las secciones de **Updates** a **About** están en desarrollo.
 
 ### Instalador para Windows 11 x64
 
-Abre el ejecutable **YACS-Setup** de tu versión, elige una carpeta nueva y pulsa
+Descarga **YACS-Setup** desde [GitHub Releases](https://github.com/iztlinxy/IztliDots/releases/latest).
+Abre el ejecutable, elige una carpeta nueva y pulsa
 **Instalar YACS**. El asistente incluye los dots y descarga YASB 3 Dev y
 GlazeWM si faltan. Puedes abrir el escritorio desde **Inicio → YACS** y
 elegir que YACS se abra al iniciar sesión.
