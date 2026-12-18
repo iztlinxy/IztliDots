@@ -19,10 +19,10 @@ release. A matching hash verifies file integrity. The installer is unsigned.
 
 ## First run
 
-1. Run the EXE under your own account. You need Internet access if dependencies are missing.
+1. Install YASB 3 with QML and GlazeWM 3.10.1 or later in the 3.x series separately. Run the EXE under your own account to review detected versions and previous YACS installations.
 2. Choose a **new folder**. The default is `%LOCALAPPDATA%\YACS`. **Elegir** adds a `YACS` subfolder to the location you pick. Setup stops if a destination or shortcut already exists.
 3. To start YACS on sign-in, select **Abrir YACS al iniciar sesión en Windows**. Leave individual YASB and GlazeWM autostart options off to prevent competing instances.
-4. Click **Instalar YACS**. Complete any dependency wizards using their default paths. Windows may ask for administrator permission. Installed dependencies remain if you cancel.
+4. Click **Instalar YACS**. Setup checks available space, write permissions and the embedded package SHA-256 before extracting files. Setup leaves dependencies unchanged.
 5. Close any YASB or GlazeWM instances started separately. Click **Abrir YACS** or open **Start → YACS**. Test **Alt + B** for the dashboard and **Alt + 2** for the second workspace.
 
 The launcher sets `YASB_CONFIG_HOME`, `GLAZEWM_CONFIG_PATH` and `PATH` only for
@@ -31,8 +31,9 @@ stored in `%LOCALAPPDATA%\YASB\data\IztliDots`.
 
 ## Dependencies
 
-- [YASB 3 Dev with QML](https://github.com/amnweb/yasb/releases/tag/dev). Setup checks for YASB 3 and verifies the x64 MSI against the SHA-256 digest in the GitHub release metadata. Dev builds change over time. Setup stops if it finds YASB 2. Back up your settings before switching versions.
-- [Standalone GlazeWM 3.10.1](https://github.com/glzr-io/glazewm/releases/tag/v3.10.1). Setup checks a pinned SHA-256 digest or reuses a compatible version from 3.10.1 through the rest of the 3.x series.
+- [YASB 3 Dev with QML](https://github.com/amnweb/yasb/releases/tag/dev). Setup reports the detected version and compatibility.
+- [Standalone GlazeWM](https://github.com/glzr-io/glazewm/releases/tag/v3.10.1). Setup detects version 3.10.1 or later in the 3.x series.
+- Address missing or incompatible dependencies separately before launching YACS.
 - OBS Studio, hardware sensors and personal wallpapers are optional and installed separately.
 
 ## Manual installation from GitHub or ZIP
@@ -61,7 +62,7 @@ terminal. Manual installation does not create shortcuts.
 | Symptom | Check |
 | --- | --- |
 | Setup reports an existing folder or shortcut | Choose a new folder. Check the shortcut target before removing it. |
-| An installed application is missing | Check its default path or `PATH`. Restart Windows if prompted and reopen Setup. |
+| An installed application is missing | Check its default path or `PATH`, then reopen Setup. |
 | Panels are missing | Close independent instances, launch YACS again and check `yasbc log`. |
 | Workspaces do not switch | Run `glazewm query monitors` and reload with **Alt + Shift + R**. |
 

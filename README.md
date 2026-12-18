@@ -19,7 +19,7 @@ Each monitor has its own frame that hides in full screen.
 ### Install with the Windows installer
 
 1. [Open the latest release](https://github.com/iztlinxy/IztliDots/releases/latest) and download **YACS-Setup-v…-x64.exe** and its `.sha256` file. The installer is unsigned. [Check the download](docs/en/installation.md) before running it.
-2. Choose a new folder and click **Instalar YACS**. The wizard downloads missing dependencies. Keep their default locations.
+2. Install YASB and GlazeWM separately if needed. Choose a new folder and click **Instalar YACS**. The wizard reports detected dependencies.
 3. Close any separate YASB and GlazeWM instances. Click **Abrir YACS** or open **Start → YACS**. Press **Alt + B** to check the dashboard.
 
 ### Install directly from GitHub

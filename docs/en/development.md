@@ -62,10 +62,9 @@ Get-Content -LiteralPath "$exe.sha256"
 $LASTEXITCODE
 ```
 
-Exit code 0 means the default destination passed local checks. Run
-`.\dist\TestSetup.exe --downloads` to download and verify both MSI packages.
-The test deletes its temporary downloads without executing them. On a clean PC,
-check the permission prompts, both wizards, first launch and sign-in behavior.
+Exit code 0 means the default destination passed local checks. The installer
+tests cover detection, package integrity, write permissions and extraction.
+On a clean PC, check the displayed dependency status, first launch and sign-in behavior.
 
 ## Publish a version
 
