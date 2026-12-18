@@ -19,13 +19,15 @@ $zip = Join-Path $out "YACS-v$version.zip"
 $setup = Join-Path $out "YACS-Setup-v$version-x64.exe"
 
 # Only tracked runtime files. Never include local .env, logs, or maintenance tools.
-$tracked = git -C $root ls-files -- yasb glazewm/config.yaml version.json Scripts
+$tracked = git -C $root ls-files -- yasb glazewm/config.yaml version.json Scripts LICENSE docs/licenses
 if ($LASTEXITCODE -ne 0) { throw 'Se necesita un repositorio Git.' }
 $requiredFiles = @(
     'version.json', 'Scripts/Get-DotfilesVersion.ps1', 'Scripts/Set-DotfilesEnvironment.ps1',
-    'glazewm/config.yaml', 'yasb/config.yaml', 'yasb/.env.example', 'yasb/settings/Desktop.qml'
+    'glazewm/config.yaml', 'yasb/config.yaml', 'yasb/settings/Desktop.qml',
+    'LICENSE', 'docs/licenses/MIT.es.txt', 'docs/licenses/GPL-3.0.txt', 'docs/licenses/notices.md'
 )
 $files = @($tracked | Where-Object {
+    if ($_ -match '(^|/)\.env($|\.)') { return $false }
     $_ -cin $requiredFiles -or
     $_ -cmatch '^yasb/(components|layouts|modules|services|settings|themes|widgets)/(.+\.(qml|js|svg)|(.+/)?qmldir)$' -or
     $_ -cmatch '^yasb/services/[^/]+\.ps1$'

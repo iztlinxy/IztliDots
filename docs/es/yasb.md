@@ -1,4 +1,13 @@
+[YACS](../../README.md#español) · [English](../en/yasb.md) · [Instalación](installation.md) · [Ventanas y atajos](glazewm.md) · [Desarrollo](development.md)
+
 # Guía del escritorio YASB
+
+## Primeros atajos
+
+**Alt + Espacio** abre el lanzador y **Esc** lo cierra. Pulsa **Alt + B**
+para ver el panel superior o **Alt + C** para el centro de control.
+GlazeWM también usa **Alt + S**. Si cambia de escritorio, abre Ajustes con
+el engranaje o escribe `>settings` en el lanzador.
 
 ## Paneles y widgets
 
@@ -70,11 +79,18 @@ Enter. La lista inicial ordena las aplicaciones por nombre. Esc cierra el panel.
 **Settings → Wallpaper & Style** muestra el fondo actual. **Wallpapers** abre
 la biblioteca o permite elegir un archivo. **Colours** abre el selector de acento.
 
-Para elegir qué carpeta recorre la biblioteca, copia [.env.example](.env.example)
-a `yasb/.env` si aún no existe y define
-`YASB_WALLPAPERS_PATH=C:/Users/tu-usuario/Pictures/wallpapers`.
+Crea `yasb/.env` solo si quieres cambiar la carpeta de fondos o la conexión a OBS.
+Si ya existe, edítalo sin reemplazar las demás opciones. Por ejemplo, para una
+biblioteca en la unidad D puedes usar
+
+```dotenv
+YASB_WALLPAPERS_PATH=D:/Wallpapers
+```
+
 YASB incluye las subcarpetas. Usa barras `/` y ejecuta `yasbc reload` después
-de editar la ruta. El archivo `.env` se excluye de Git.
+de editar la ruta. Para una instalación no estándar de OBS, `OBS_EXECUTABLE`
+indica la ruta a `obs64.exe`. Conserva las contraseñas y los archivos `.env`
+solo en tu equipo.
 
 **Settings → Network** busca redes cercanas en **Wi-Fi**. Selecciona una red
 para conectarte e introduce la contraseña si hace falta. **Ethernet** muestra
@@ -84,21 +100,28 @@ los datos de la conexión principal por cable y abre su configuración en Window
 y silenciarlos por separado. Abre **App volumes** para actualizar la lista
 y controlar el volumen y el silencio de cada aplicación.
 
+**Connected devices** permite gestionar dispositivos Bluetooth guardados.
+En **Wallpaper & Style** elige el acento rosa, durazno o salvia.
+Las secciones de **Updates** a **About** siguen en desarrollo.
+Las preferencias se guardan en `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`.
+
+![Mezclador de audio con dispositivos de ejemplo](../previews/ajustes.png)
+
 ## Arquitectura
 
 | Carpeta | Qué contiene |
 | --- | --- |
-| [settings](settings) | `Desktop.qml` registra opciones, señales compartidas y atajos. `Caelestia.qml` define la paleta Material 3. |
-| [themes](themes) | `yasb.qml` conecta la paleta con los roles de color de los widgets nativos. |
-| [layouts](layouts) | `minimal.qml` distribuye las ranuras. Los auxiliares en [components/frame](components/frame) pintan las curvas con las dimensiones por monitor de `FrameState`. |
-| [widgets](widgets) | Puntos de entrada que se pueden colocar en [config.yaml](config.yaml). |
-| [components](components) | `BarPopup` gestiona el ciclo de vida de los popups. `SidePanel` y `DockedSurface` comparten el anclaje al marco. `PopupHover` gestiona los tiempos del cursor. |
-| [modules/sidebar](modules/sidebar) | Reloj, bandeja, estado, perfiles de energía y sesión. |
-| [modules/dashboard](modules/dashboard) | Pestañas, perfil, calendario, clima, música y [rendimiento](modules/dashboard/performance). |
-| [modules/controls](modules/controls) | Centro de control, accesos rápidos e indicadores de nivel. |
-| [modules/settings](modules/settings) | La ventana se crea al abrir Ajustes y carga solo la página seleccionada. Audio reutiliza los servicios del centro de control. |
-| [modules/launcher](modules/launcher) | Proveedores de búsqueda, lista de acciones, resultados y selector de fondos. |
-| [services](services) | Catálogo de GlazeWM, consultas de hardware y utilidades de Windows. |
+| [settings](../../yasb/settings) | `Desktop.qml` registra opciones, señales compartidas y atajos. `Caelestia.qml` define la paleta Material 3. |
+| [themes](../../yasb/themes) | `yasb.qml` conecta la paleta con los roles de color de los widgets nativos. |
+| [layouts](../../yasb/layouts) | `minimal.qml` distribuye las ranuras. Los auxiliares en [components/frame](../../yasb/components/frame) pintan las curvas con las dimensiones por monitor de `FrameState`. |
+| [widgets](../../yasb/widgets) | Puntos de entrada que se pueden colocar en [config.yaml](../../yasb/config.yaml). |
+| [components](../../yasb/components) | `BarPopup` gestiona el ciclo de vida de los popups. `SidePanel` y `DockedSurface` comparten el anclaje al marco. `PopupHover` gestiona los tiempos del cursor. |
+| [modules/sidebar](../../yasb/modules/sidebar) | Reloj, bandeja, estado, perfiles de energía y sesión. |
+| [modules/dashboard](../../yasb/modules/dashboard) | Pestañas, perfil, calendario, clima, música y [rendimiento](../../yasb/modules/dashboard/performance). |
+| [modules/controls](../../yasb/modules/controls) | Centro de control, accesos rápidos e indicadores de nivel. |
+| [modules/settings](../../yasb/modules/settings) | La ventana se crea al abrir Ajustes y carga solo la página seleccionada. Audio reutiliza los servicios del centro de control. |
+| [modules/launcher](../../yasb/modules/launcher) | Proveedores de búsqueda, lista de acciones, resultados y selector de fondos. |
+| [services](../../yasb/services) | Catálogo de GlazeWM, consultas de hardware y utilidades de Windows. |
 
 Para agregar un widget, crea `widgets/Nombre/Nombre.qml` con la propiedad
 `required property BarBase bar` y registra `Nombre` en el borde correspondiente.

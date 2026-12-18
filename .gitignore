@@ -1,7 +1,6 @@
 # Configuración privada y datos locales
 .env
 .env.*
-!.env.example
 *.local.yaml
 preferences.json
 *.pfx

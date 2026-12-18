@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Adapted by YACS from glzr-io/glazewm's sample-config.yaml (2026-12-17).
+# See docs/licenses/notices.md for the source and changes.
 general:
   # Start YASB separately so restarting GlazeWM preserves the desktop panels.
   startup_commands: []

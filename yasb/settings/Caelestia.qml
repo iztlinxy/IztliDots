@@ -2,7 +2,8 @@ pragma Singleton
 
 import QtQuick
 
-// Material 3 defaults from caelestia-dots/shell, services/Colours.qml (M3Palette).
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted by YACS from caelestia-dots/shell, services/Colours.qml (M3Palette), 2026-12-15.
 QtObject {
     readonly property color surface: "#191114"
     readonly property color lowest: "#130c0e"
