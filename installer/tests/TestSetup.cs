@@ -84,11 +84,18 @@ internal static class TestSetup
             Require(link.TargetPath == Path.Combine(root, "YACS.exe"), "Destino del acceso directo");
             Marshal.FinalReleaseComObject(link);
             Marshal.FinalReleaseComObject(shell);
-            foreach (string item in new[] { "version.json", "YACS.exe", "LICENSE", @"docs\licenses\MIT.es.txt",
+            foreach (string item in new[] { "version.json", "YACS.exe", "LICENSE", 
                 @"docs\licenses\GPL-3.0.txt", @"docs\licenses\notices.md", @"yasb\config.yaml", @"glazewm\config.yaml",
                 @"yasb\services\Get-Hardware.ps1", @"yasb\settings\qmldir", @"yasb\modules\launcher\Actions.js", @"yasb\modules\dashboard\dashboard-cat.svg" })
                 Require(File.Exists(Path.Combine(root, item)), item);
             Require(Directory.GetFiles(root, ".env*", SearchOption.AllDirectories).Length == 0, "Excluir archivos .env");
+            var fonts = Directory.GetFiles(Path.Combine(root, @"yasb\fonts"), "*.ttf", SearchOption.AllDirectories);
+            Require(fonts.Length == 4, "Cuatro fuentes locales para YACS");
+            foreach (string font in fonts)
+            {
+                using (var reader = new BinaryReader(File.OpenRead(font)))
+                    Require(reader.ReadUInt32() == 0x00000100, "TrueType " + Path.GetFileName(font));
+            }
             foreach (string item in new[] { @"yasb\yasb.log", @"yasb\.qmlls.ini", @"yasb\.qmllint.ini",
                 @"Scripts\maintenance", @"Scripts\Build-Installer.ps1", ".git", ".vscode", "installer",
                 @"docs\previews", @"docs\releases", @"docs\en", @"docs\es", "tests", "dist" })
@@ -119,3 +126,4 @@ internal static class TestSetup
         finally { Directory.Delete(dir, true); }
     }
 }
+

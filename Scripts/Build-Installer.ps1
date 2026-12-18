@@ -24,7 +24,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Se necesita un repositorio Git.' }
 $requiredFiles = @(
     'version.json', 'Scripts/Get-DotfilesVersion.ps1', 'Scripts/Set-DotfilesEnvironment.ps1',
     'glazewm/config.yaml', 'yasb/config.yaml', 'yasb/settings/Desktop.qml',
-    'LICENSE', 'docs/licenses/MIT.es.txt', 'docs/licenses/GPL-3.0.txt', 'docs/licenses/notices.md'
+    'yasb/settings/Typography.qml', 'yasb/settings/Symbols.qml',
+    'yasb/fonts/GoogleSansFlex/GoogleSansFlex.ttf', 'yasb/fonts/GoogleSansFlex/OFL.txt',
+    'yasb/fonts/GoogleSansFlex/TRADEMARKS.md', 'yasb/fonts/Rubik.ttf', 'yasb/fonts/Rubik-OFL.txt',
+    'yasb/fonts/CaskaydiaCoveNerdFont-Regular.ttf', 'yasb/fonts/CaskaydiaCove-OFL.txt',
+    'yasb/fonts/NerdFonts-LICENSE.txt', 'yasb/fonts/MaterialSymbolsRounded.ttf',
+    'yasb/fonts/MaterialSymbolsRounded-LICENSE.txt',
+    'LICENSE', 'docs/licenses/GPL-3.0.txt', 'docs/licenses/notices.md'
 )
 $files = @($tracked | Where-Object {
     if ($_ -match '(^|/)\.env($|\.)') { return $false }
@@ -82,3 +88,4 @@ if ($Test) {
     if ($LASTEXITCODE -ne 0) { throw 'Fallaron las pruebas del instalador.' }
 }
 Write-Output $setup
+

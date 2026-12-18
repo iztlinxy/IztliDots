@@ -119,7 +119,9 @@ internal static class Setup
             using (var stream = Payload())
             using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
                 archive.ExtractToDirectory(stage);
-            foreach (string item in new[] { "version.json", @"yasb\config.yaml", @"glazewm\config.yaml", @"yasb\settings\Desktop.qml" })
+            foreach (string item in new[] { "version.json", @"yasb\config.yaml", @"glazewm\config.yaml", @"yasb\settings\Desktop.qml",
+                @"yasb\settings\Typography.qml", @"yasb\settings\Symbols.qml", @"yasb\fonts\GoogleSansFlex\GoogleSansFlex.ttf",
+                @"yasb\fonts\Rubik.ttf", @"yasb\fonts\CaskaydiaCoveNerdFont-Regular.ttf", @"yasb\fonts\MaterialSymbolsRounded.ttf" })
                 if (!File.Exists(Path.Combine(stage, item))) throw new InvalidDataException("Falta " + item);
             File.Copy(executable, Path.Combine(stage, LauncherName));
             Directory.Move(stage, root);
