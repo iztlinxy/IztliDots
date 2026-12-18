@@ -8,7 +8,6 @@ using System.Web.Script.Serialization;
 
 internal static class DependencyInstaller
 {
-    const string YasbId = "AmN.yasb";
     const string YasbUrl = "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi";
     const string GlazeUrl = "https://github.com/glzr-io/glazewm/releases/download/v3.10.1/standalone-glazewm-v3.10.1-x64.msi";
     const string GlazeHash = "ad4122dd4420690e502e7df3ce8d1e4772bf1246cc815db0dd2aaac0e4dc583f";
@@ -34,69 +33,10 @@ internal static class DependencyInstaller
         return asset.digest.Substring(7);
     }
 
-    static string WingetPath()
-    {
-        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            @"Microsoft\WindowsApps\winget.exe");
-        return File.Exists(path) ? path : null;
-    }
-
-    static string RunWinget(string path, string arguments, out int exitCode)
-    {
-        var start = new ProcessStartInfo(path, arguments) {
-            UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        using (var process = Process.Start(start))
-        {
-            var errors = process.StandardError.ReadToEndAsync();
-            string output = process.StandardOutput.ReadToEnd();
-            process.WaitForExit();
-            errors.Wait();
-            exitCode = process.ExitCode;
-            return output;
-        }
-    }
-
-    // The WinGet YASB package may still be on version 2. Only install version 3.
-    internal static string CompatibleWingetVersion(string output)
-    {
-        var match = Regex.Match(output ?? "", @"(?im)^\s*(?:Version|Versión)\s*:\s*(3\.\d+\.\d+(?:\.\d+)?)\s*$");
-        return match.Success ? match.Groups[1].Value : null;
-    }
-
     internal static void Install(Dependency dependency, Action<string> report)
     {
         if (dependency.Find() != null) return;
-        if (dependency == Dependency.Yasb)
-        {
-            string winget = WingetPath();
-            string version = null;
-            if (winget != null)
-            {
-                try
-                {
-                    int code;
-                    string output = RunWinget(winget, "show --id " + YasbId +
-                        " --exact --source winget --accept-source-agreements --disable-interactivity", out code);
-                    if (code == 0) version = CompatibleWingetVersion(output);
-                }
-                catch (System.ComponentModel.Win32Exception) { }
-            }
-            if (version != null)
-            {
-                report("Installing YASB through WinGet…");
-                int code;
-                RunWinget(winget, "install --id " + YasbId + " --exact --source winget --version " + version +
-                    " --accept-source-agreements --accept-package-agreements --disable-interactivity", out code);
-                if (code != 0) throw new IOException("WinGet could not install YASB. Exit code " + code + ".");
-                if (dependency.Find() == null) throw new IOException("YASB was not found after installation.");
-                return;
-            }
-        }
-
-        // GlazeWM's WinGet package is the universal bundle, which can install Zebar.
-        // Use the official standalone MSI to exclude Zebar entirely.
+        // The standalone GlazeWM MSI excludes Zebar.
         report("Downloading standalone " + dependency.Name + "…");
         string folder = Path.Combine(Path.GetTempPath(), "YACS-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);

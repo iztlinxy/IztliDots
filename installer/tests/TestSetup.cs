@@ -48,9 +48,11 @@ internal static class TestSetup
         try
         {
             Setup.CheckSystem();
-            Require(DependencyInstaller.CompatibleWingetVersion("Version: 3.0.1") == "3.0.1", "Accept YASB 3 from WinGet");
-            Require(DependencyInstaller.CompatibleWingetVersion("Version: 2.9.0") == null, "Reject YASB 2 from WinGet");
-            Require(DependencyInstaller.CompatibleWingetVersion("No package found") == null, "Reject unknown WinGet output");
+            string digest = new string('a', 64);
+            string release = "{\"name\":\"YASB 3.0.0 Dev\",\"assets\":[{\"browser_download_url\":\"https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi\",\"digest\":\"sha256:" + digest + "\"}]}";
+            Require(DependencyInstaller.YasbDigest(release) == digest, "Verify YASB release digest");
+            Refuse(() => DependencyInstaller.YasbDigest(release.Replace("3.0.0", "2.0.0")), "Reject incompatible YASB release");
+            Refuse(() => DependencyInstaller.YasbDigest(release.Replace(digest, "invalid")), "Reject invalid YASB digest");
             Require(Setup.DefaultRoot == Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "YACS"),
                 "Default path in the user .config folder");
             foreach (var dependency in Dependency.All)
