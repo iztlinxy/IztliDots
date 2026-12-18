@@ -45,6 +45,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         settings.locale: "es_MX"
                         settings.format: Desktop.enabled("clock24") ? "HH:mm" : "hh:mm AP"
+                        settings.font.family: Typography.clock
                         settings.font.pixelSize: 38
                         settings.font.weight: Font.DemiBold
                         color: Caelestia.primary
@@ -60,6 +61,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         settings.locale: "es_MX"
                         settings.format: "dddd d 'de' MMMM"
+                        settings.font.family: Typography.clock
                         settings.font.pixelSize: 16
                         color: Caelestia.text
                     }

@@ -44,10 +44,9 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: "Wallpapers"
-                font.family: "Segoe UI"
                 font.pixelSize: 19
                 font.weight: Font.DemiBold
                 color: Caelestia.text
@@ -57,7 +56,7 @@ Popup {
                 Layout.preferredHeight: 36
                 iconOnly: true
                 text: "Close wallpaper picker"
-                glyph: "\ue711"
+                glyph: Symbols.close
                 onClicked: root.close()
             }
         }
@@ -87,25 +86,23 @@ Popup {
                 }
             }
 
-            Text {
+            UiText {
                 anchors.centerIn: parent
                 width: parent.width
                 visible: grid.count === 0
                 text: WallpaperCatalog.scanning ? "Looking for wallpapers…" : "No images in the library."
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                font.family: "Segoe UI"
                 font.pixelSize: 14
                 color: Caelestia.muted
             }
         }
 
-        Text {
+        UiText {
             Layout.fillWidth: true
             visible: text !== ""
             text: root.errorMessage
             wrapMode: Text.WordWrap
-            font.family: "Segoe UI"
             font.pixelSize: 13
             color: Caelestia.error
         }
@@ -114,7 +111,7 @@ Popup {
             Layout.preferredWidth: 155
             Layout.preferredHeight: 40
             text: "Choose file…"
-            glyph: "\ue8e5"
+            glyph: Symbols.folder_open
             onClicked: files.open()
         }
     }
@@ -154,11 +151,10 @@ Popup {
                 clip: true
                 asynchronous: true
             }
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: tile.text
                 elide: Text.ElideRight
-                font.family: "Segoe UI"
                 color: Caelestia.text
             }
         }

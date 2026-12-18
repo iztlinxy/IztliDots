@@ -17,7 +17,7 @@ Rectangle {
 
     DashboardButton {
         x: 16; y: 16
-        glyph: "\ue76b"; size: 12
+        glyph: Symbols.chevron_left; size: 18
         text: "Mes anterior"
         onClicked: root.offset--
     }
@@ -33,7 +33,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 16
         y: 16
-        glyph: "\ue76c"; size: 12
+        glyph: Symbols.chevron_right; size: 18
         text: "Mes siguiente"
         onClicked: root.offset++
     }
@@ -43,7 +43,7 @@ Rectangle {
         locale: root.locale
         spacing: 0
         padding: 0
-        delegate: Text {
+        delegate: UiText {
             required property string shortName
             text: shortName.charAt(0).toUpperCase() + shortName.slice(1,3)
             horizontalAlignment: Text.AlignHCenter
@@ -85,7 +85,7 @@ Rectangle {
                     ctx.fill()
                 }
             }
-            Text {
+            UiText {
                 anchors.centerIn: parent
                 text: day.model.day
                 color: day.current ? Caelestia.primaryInk : day.model.month === root.first.getMonth() ? Caelestia.text : Caelestia.outline

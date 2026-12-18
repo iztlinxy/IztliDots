@@ -21,7 +21,8 @@ T.Button {
     }
     contentItem: Text {
         text: button.glyph || button.text
-        font.family: button.glyph ? "Segoe Fluent Icons" : "Segoe UI"
+        font.family: button.glyph ? Typography.icon : Typography.sans
+        font.variableAxes: button.glyph ? Typography.iconAxes : Typography.sansAxes
         font.pixelSize: button.size
         font.weight: button.glyph ? Font.Normal : Font.DemiBold
         color: Caelestia.text

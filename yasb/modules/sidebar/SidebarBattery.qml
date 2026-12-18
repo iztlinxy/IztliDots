@@ -1,9 +1,12 @@
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb.Widgets as Builtin
 
 Builtin.Battery {
     id: root
+    settings.batteryIcons: Symbols.batteryLevels
+    settings.chargingIcons: Symbols.chargingLevels
     settings.label: ""
     settings.alternateLabel: ""
     settings.hideUnsupported: true
@@ -38,11 +41,13 @@ Builtin.Battery {
             y: 16 + panel.dockInset
             spacing: 4
             Label {
+                font.family: Typography.sans
                 text: `Batería · ${root.info.percent} %`
                 color: root.bar.theme.colors.text
                 font.pixelSize: 16
             }
             Label {
+                font.family: Typography.sans
                 text: root.info.charging ? "Cargando" : root.pluggedIn ? "Conectada a la corriente" : "En batería"
                 color: root.bar.theme.colors.textSecondary
             }

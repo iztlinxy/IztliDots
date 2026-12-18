@@ -11,7 +11,8 @@ Rectangle {
     color: Caelestia.card
     Column {
         anchors.centerIn: parent
-        Text {
+        UiText {
+            font.family: Typography.clock
             anchors.horizontalCenter: parent.horizontalCenter
             text: String(root.clock24 ? root.now.getHours() : root.now.getHours() % 12 || 12).padStart(2, "0")
             font.pixelSize: 34; font.weight: Font.Bold
@@ -25,13 +26,15 @@ Rectangle {
                 Rectangle { width: 6; height: 6; radius: 3; color: Caelestia.text }
             }
         }
-        Text {
+        UiText {
+            font.family: Typography.clock
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root.now, "mm")
             font.pixelSize: 34; font.weight: Font.Bold
             color: Caelestia.primary
         }
-        Text {
+        UiText {
+            font.family: Typography.clock
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !root.clock24
             text: root.now.getHours() < 12 ? "AM" : "PM"

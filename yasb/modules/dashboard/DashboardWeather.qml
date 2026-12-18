@@ -15,32 +15,15 @@ Item {
     readonly property bool picking: expanded && field.text.trim().length > 1
     onExpandedChanged: if (!expanded) field.clear()
 
-    component SkyIcon: Text {
+    component SkyIcon: MaterialIcon {
         required property string condition
-        font.family: "Segoe Fluent Icons"
         color: Caelestia.tertiary
-        text: condition === "sunnyDay" ? "\ue706" : condition === "clearNight" ? "\ue708"
-            : condition.startsWith("thunder") ? "\ue945"
-            : "\ue753"
-        Row {
-            id: drops
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.87
-            spacing: parent.width * 0.12
-            visible: /^(rain|drizzle|snow)/.test(parent.condition)
-            readonly property bool snow: parent.condition.startsWith("snow")
-            readonly property real drop: Math.max(2, parent.width * 0.06)
-            Repeater {
-                model: 3
-                Rectangle {
-                    width: drops.drop
-                    height: drops.snow ? width : width * 2
-                    radius: width / 2
-                    rotation: 20
-                    color: Caelestia.muted
-                }
-            }
-        }
+        text: condition === "sunnyDay" ? Symbols.clear_day : condition === "clearNight" ? Symbols.clear_night
+            : condition.startsWith("thunder") ? Symbols.thunderstorm
+            : condition.startsWith("snow") ? Symbols.weather_snowy
+            : /^(rain|drizzle)/.test(condition) ? Symbols.rainy
+            : condition.startsWith("fog") ? Symbols.foggy
+            : condition.startsWith("partly") ? Symbols.partly_cloudy_day : Symbols.cloud
     }
 
     Rectangle {
@@ -69,14 +52,14 @@ Item {
             width: root.expanded ? 510 : 115
             anchors.verticalCenter: parent.verticalCenter
             spacing: 3
-            Text {
+            UiText {
                 width: parent.width
                 visible: root.expanded && root.weather.hasLocation
                 text: root.weather.location.name || ""
                 color: Caelestia.muted; font.pixelSize: 19
                 elide: Text.ElideRight
             }
-            Text {
+            UiText {
                 id: temperature
                 width: parent.width
                 text: root.weather.ready ? root.weather.values.temp : "—°C"
@@ -87,7 +70,7 @@ Item {
                 minimumPixelSize: 24
                 horizontalAlignment: root.expanded ? Text.AlignLeft : Text.AlignHCenter
             }
-            Text {
+            UiText {
                 id: conditionText
                 width: parent.width
                 text: !root.weather.hasLocation ? "Elegir ciudad" : root.weather.ready
@@ -99,7 +82,7 @@ Item {
                 maximumLineCount: 2
                 elide: Text.ElideRight
             }
-            Text {
+            UiText {
                 visible: root.expanded && root.weather.ready
                 text: "Sensación " + root.weather.values.feelslike + "    Humedad " + root.weather.values.humidity
                     + "    Viento " + root.weather.values.wind
@@ -114,6 +97,7 @@ Item {
         visible: root.expanded
         TextField {
             id: field
+            font.family: Typography.sans
             width: 709; height: 48
             placeholderText: "Buscar ciudad…"
             Accessible.name: "Buscar ciudad"
@@ -133,12 +117,12 @@ Item {
             x: 720
             width: 48; height: 48
             text: "Actualizar clima"
-            glyph: "\ue72c"
+            glyph: Symbols.refresh
             filled: true
             enabled: root.weather.hasLocation && !root.weather.loading
             onClicked: root.weather.refresh()
         }
-        Text {
+        UiText {
             y: 310
             width: parent.width
             visible: !root.weather.hasLocation && !root.picking
@@ -178,7 +162,7 @@ Item {
                     Column {
                         anchors.centerIn: parent
                         spacing: 9
-                        Text {
+                        UiText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: daily.index ? Qt.locale("es_MX").dayName(daily.modelData.weekday, Locale.ShortFormat) : "Hoy"
                             color: Caelestia.text; font.pixelSize: 15
@@ -188,7 +172,7 @@ Item {
                             font.pixelSize: 26
                             condition: daily.modelData.condition
                         }
-                        Text {
+                        UiText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Math.round(daily.modelData.low) + "° / " + Math.round(daily.modelData.high) + "°"
                             color: Caelestia.muted; font.pixelSize: 14
@@ -197,7 +181,7 @@ Item {
                 }
             }
         }
-        Text {
+        UiText {
             anchors.bottom: parent.bottom
             width: parent.width
             text: root.picking ? root.weather.searchError || (root.weather.searching ? "Buscando…"

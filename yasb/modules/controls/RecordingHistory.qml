@@ -27,6 +27,7 @@ ColumnLayout {
 
     ItemDelegate {
         id: heading
+        font.family: Typography.sans
         Layout.fillWidth: true
         implicitHeight: 33
         text: "Grabaciones"
@@ -38,29 +39,27 @@ ColumnLayout {
         }
         contentItem: RowLayout {
             spacing: 9
-            Text {
-                text: "\uea37"
-                font.family: "Segoe Fluent Icons"
+            MaterialIcon {
+                text: Symbols.video_library
                 font.pixelSize: 14
                 color: Caelestia.text
             }
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: heading.text
                 color: Caelestia.text
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
             }
-            Text {
-                text: root.expanded ? "\ue70e" : "\ue70d"
-                font.family: "Segoe Fluent Icons"
-                font.pixelSize: 10
+            MaterialIcon {
+                text: root.expanded ? Symbols.expand_less : Symbols.expand_more
+                font.pixelSize: 16
                 color: Caelestia.muted
             }
         }
     }
 
-    Text {
+    UiText {
         Layout.fillWidth: true
         Layout.preferredHeight: 44
         visible: root.expanded && root.recordings.length === 0
@@ -82,6 +81,7 @@ ColumnLayout {
         clip: true
         delegate: ItemDelegate {
             id: file
+            font.family: Typography.sans
             required property var modelData
             width: files.width
             height: 32
@@ -91,7 +91,7 @@ ColumnLayout {
                 radius: 8
                 color: file.hovered || file.visualFocus ? Caelestia.highest : Caelestia.high
             }
-            contentItem: Text {
+            contentItem: UiText {
                 text: file.text
                 textFormat: Text.PlainText
                 elide: Text.ElideRight

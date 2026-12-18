@@ -9,17 +9,72 @@ from pathlib import Path
 
 import PySide6
 import yaml
-from PySide6.QtCore import QCoreApplication, QUrl
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QGuiApplication, QRawFont
 from PySide6.QtQml import QJSEngine, QQmlComponent, QQmlEngine
 
 ROOT = Path(__file__).resolve().parents[1]
 YASB = ROOT / "yasb"
 FRAME = yaml.safe_load((YASB / "config.yaml").read_text(encoding="utf-8"))
 GLAZE = yaml.safe_load((ROOT / "glazewm/config.yaml").read_text(encoding="utf-8"))
-APP = QCoreApplication.instance() or QCoreApplication([])
+APP = QGuiApplication.instance() or QGuiApplication([])
+
+
+def settings_engine(folder):
+    # Load the real singletons against an in-memory store, never the user profile.
+    module = Path(folder) / "Yasb"
+    module.mkdir()
+    (module / "qmldir").write_text("module Yasb\nsingleton FileStore 1.0 FileStore.qml\n")
+    (module / "FileStore.qml").write_text("""pragma Singleton
+import QtQml
+QtObject {
+    property string data: "invalid"
+    function read(path) { return data }
+    function write(path, text) { data = text; return true }
+}
+""")
+    engine = QQmlEngine()
+    engine.addImportPath(folder)
+    return engine
 
 
 class DesktopTests(unittest.TestCase):
+    def test_typography(self):
+        # Resolve the real QML font files, not similarly named system fonts.
+        with tempfile.TemporaryDirectory() as folder:
+            engine = settings_engine(folder)
+            probe = QQmlComponent(engine)
+            probe.setData(b"""
+import QtQuick
+import "settings"
+import "modules/launcher/Actions.js" as Actions
+Item {
+    property bool loaded: [Typography.google, Typography.rubik, Typography.caskaydia, Typography.material]
+        .every(loader => loader.status === FontLoader.Ready)
+    property bool actionsReady: Actions.matching("").every(action => Symbols[action.symbol]?.length === 1)
+    UiText { objectName: "body"; text: "YACS" }
+    UiText { objectName: "clock"; text: "12:34"; font.family: Typography.clock }
+    UiText { objectName: "mono"; text: "100%"; font.family: Typography.mono }
+    MaterialIcon { objectName: "icon"; text: Symbols.wifi; font.pixelSize: 24 }
+}
+""", QUrl.fromLocalFile(str(YASB / "TypographyProbe.qml")))
+            self.assertTrue(probe.isReady(), probe.errorString())
+            obj = probe.create()
+            self.assertIsNotNone(obj, probe.errorString())
+            self.assertTrue(obj.property("loaded"))
+            self.assertTrue(obj.property("actionsReady"))
+            fonts = {item.objectName(): QRawFont.fromFont(item.property("font"))
+                     for item in obj.children() if item.objectName()}
+            self.assertEqual(fonts["body"].familyName(), "Google Sans Flex")
+            self.assertEqual(fonts["clock"].familyName(), "Rubik")
+            self.assertIn(fonts["mono"].familyName(), ("CaskaydiaCove Nerd Font", "CaskaydiaCove NF"))
+            self.assertEqual(fonts["icon"].familyName(), "Material Symbols Rounded")
+            catalog = (YASB / "settings/Symbols.qml").read_text(encoding="utf-8")
+            glyphs = re.findall(r'property string (\w+): "\\u([0-9a-f]{4})"', catalog)
+            self.assertTrue(glyphs)
+            for name, code in glyphs:
+                self.assertTrue(fonts["icon"].supportsCharacter(int(code, 16)), name)
+
     def test_frame(self):
         self.assertTrue((YASB / "themes" / (FRAME["theme"] + ".qml")).is_file())
         bars = FRAME["bars"].values()
@@ -71,21 +126,8 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(len(actions), len({a["id"] for a in actions}))
 
     def test_preferences(self):
-        # Load the real singleton against an in-memory store, never the user's profile.
         with tempfile.TemporaryDirectory() as folder:
-            module = Path(folder) / "Yasb"
-            module.mkdir()
-            (module / "qmldir").write_text("module Yasb\nsingleton FileStore 1.0 FileStore.qml\n")
-            (module / "FileStore.qml").write_text("""pragma Singleton
-import QtQml
-QtObject {
-    property string data: "invalid"
-    function read(path) { return data }
-    function write(path, text) { data = text; return true }
-}
-""")
-            engine = QQmlEngine()
-            engine.addImportPath(folder)
+            engine = settings_engine(folder)
             probe = QQmlComponent(engine)
             probe.setData(b"""
 import QtQml

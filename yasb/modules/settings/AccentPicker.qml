@@ -30,7 +30,7 @@ Row {
                 border.width: option.Accessible.selected ? 4 : option.hovered || option.visualFocus ? 2 : 0
                 border.color: option.Accessible.selected ? Caelestia.text : Caelestia.outline
             }
-            contentItem: Text {
+            contentItem: UiText {
                 text: option.modelData.name
                 color: Caelestia.surface
                 horizontalAlignment: Text.AlignHCenter

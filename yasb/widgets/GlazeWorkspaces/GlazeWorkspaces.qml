@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb.Bar
 import "../../services" as Services
@@ -62,6 +63,7 @@ Local.BarItem {
                 model: glaze.workspaces
                 delegate: Button {
                     id: workspace
+                    font.family: Typography.workspaces
                     required property var modelData
                     readonly property bool current: modelData.focused
                     readonly property bool populated: modelData.windowCount > 0
@@ -89,35 +91,27 @@ Local.BarItem {
                         color: workspace.surface
                     }
                     contentItem: Item {
-                        Canvas {
-                            id: pacman
+                        UiText {
+                            id: number
                             anchors.centerIn: parent
-                            width: 14; height: 14
-                            visible: workspace.current || workspace.populated
-                            readonly property color ink: workspace.foreground
-                            readonly property color eye: workspace.current ? root.activeColor : root.bar.theme.bar.background
-                            onInkChanged: requestPaint()
-                            onEyeChanged: requestPaint()
-                            onPaint: {
-                                const ctx = getContext("2d")
-                                ctx.reset()
-                                ctx.scale(width / 18, height / 18)
-                                ctx.fillStyle = ink
-                                ctx.beginPath()
-                                ctx.moveTo(9, 9)
-                                ctx.arc(9, 9, 8, Math.PI / 4, Math.PI * 7 / 4)
-                                ctx.closePath()
-                                ctx.fill()
-                                ctx.fillStyle = eye
-                                ctx.beginPath()
-                                ctx.arc(9, 4.5, 1.2, 0, Math.PI * 2)
-                                ctx.fill()
-                            }
+                            visible: workspace.current || workspace.hovered || workspace.visualFocus
+                            text: workspace.modelData.name
+                            font.family: Typography.workspaces
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            color: workspace.foreground
+                        }
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            visible: !number.visible && workspace.populated
+                            text: Symbols.desktop_windows
+                            font.pixelSize: 15
+                            color: workspace.foreground
                         }
                         Rectangle {
                             anchors.centerIn: parent
                             width: 4; height: 4; radius: 2
-                            visible: !pacman.visible
+                            visible: !number.visible && !workspace.populated
                             color: root.emptyColor
                         }
                     }
@@ -125,7 +119,8 @@ Local.BarItem {
             }
         }
     }
-    Text {
+    UiText {
+        font.family: Typography.workspaces
         anchors.centerIn: parent
         text: "—"
         color: root.emptyColor

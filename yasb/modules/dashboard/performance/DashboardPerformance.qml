@@ -60,33 +60,11 @@ Item {
                 anchors.centerIn: parent
                 width: 78
                 percent: stat.percent
-                Text {
-                    visible: stat.index !== 2
+                MaterialIcon {
                     anchors.centerIn: parent
-                    text: stat.index === 0 ? "\ue950" : "\ue964"
+                    text: stat.index === 0 ? Symbols.memory : stat.index === 1 ? Symbols.memory_alt : Symbols.hard_disk
                     color: stat.percent < 0 ? Caelestia.outline : Caelestia.text
-                    font.family: "Segoe Fluent Icons"
                     font.pixelSize: 22
-                }
-                Rectangle {
-                    id: drive
-                    visible: stat.index === 2
-                    anchors.centerIn: parent
-                    width: 17; height: 24; radius: 3
-                    color: "transparent"
-                    border.width: 2
-                    border.color: stat.percent < 0 ? Caelestia.outline : Caelestia.text
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 5; width: 9; height: 9; radius: 5
-                        color: "transparent"
-                        border.width: 2; border.color: drive.border.color
-                    }
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 17; width: 8; height: 2; radius: 1
-                        color: drive.border.color
-                    }
                 }
             }
         }

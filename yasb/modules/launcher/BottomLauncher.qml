@@ -178,7 +178,9 @@ Item {
                             title: model.title
                             description: model.description
                             imageSource: model.icon
-                            glyph: model.iconText || "\ue8a5"
+                            glyph: root.query.startsWith("=") ? Symbols.calculate
+                                : root.query.startsWith("~") ? Symbols.straighten
+                                : root.query.startsWith("@") ? Symbols.desktop_windows : Symbols.apps
                             selected: ListView.isCurrentItem && !model.separator
                             enabled: !model.separator
                             height: model.separator ? 28 : 56
@@ -204,7 +206,7 @@ Item {
                             bar: root.bar
                             title: modelData.title
                             description: modelData.description
-                            glyph: modelData.glyph
+                            glyph: Symbols[modelData.symbol]
                             selected: ListView.isCurrentItem
                             onClicked: root.dispatch(modelData)
                         }
@@ -223,7 +225,7 @@ Item {
                             title: modelData.name
                             description: "Aplicar como fondo de pantalla"
                             imageSource: preview.source
-                            glyph: "\ue7aa"
+                            glyph: Symbols.wallpaper
                             thumbnail: true
                             selected: ListView.isCurrentItem
                             WallpaperThumbnail {
@@ -253,6 +255,7 @@ Item {
                     }
                 }
                 Label {
+                    font.family: Typography.sans
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: root.errorMessage || (root.wallpaperMode
@@ -275,8 +278,10 @@ Item {
                         spacing: 4
                         ToolButton {
                             Layout.preferredWidth: 24
-                            text: root.wallpaperMode ? "\ue72b" : "\ue721"
-                            font.family: root.bar.theme.bar.iconFont.family
+                            text: root.wallpaperMode ? Symbols.arrow_back : Symbols.search
+                            font.family: Typography.icon
+                            font.variableAxes: Typography.iconAxes
+                            font.pixelSize: 20
                             palette.buttonText: root.bar.theme.colors.text
                             Accessible.name: root.wallpaperMode ? "Volver a buscar" : "Buscar"
                             background: Item {}
@@ -290,6 +295,7 @@ Item {
                         }
                         TextField {
                             id: field
+                            font.family: Typography.sans
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             color: root.bar.theme.colors.text
@@ -311,8 +317,10 @@ Item {
                         }
                         ToolButton {
                             Layout.preferredWidth: 24
-                            text: "\ue711"
-                            font.family: root.bar.theme.bar.iconFont.family
+                            text: Symbols.close
+                            font.family: Typography.icon
+                            font.variableAxes: Typography.iconAxes
+                            font.pixelSize: 20
                             palette.buttonText: root.bar.theme.colors.text
                             Accessible.name: "Cerrar Quick Launch"
                             background: Item {}

@@ -35,11 +35,9 @@ Local.BarItem {
         active: false
         sourceComponent: Launcher.BottomLauncher { bar: root.bar }
     }
-    Text {
+    MaterialIcon {
         anchors.centerIn: parent
-        text: "仙"
-        font.family: "Microsoft YaHei"
-        font.weight: Font.DemiBold
+        text: Symbols.apps
         font.pixelSize: 22
         color: root.bar.vertical ? root.bar.theme.colors.accent : root.bar.theme.colors.textSecondary
     }

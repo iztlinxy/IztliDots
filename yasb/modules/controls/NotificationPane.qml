@@ -42,7 +42,7 @@ Rectangle {
         anchors.margins: 12
         spacing: 8
 
-        Text {
+        UiText {
             Layout.fillWidth: true
             text: center.count === 1 ? "1 notificación" : `${center.count} notificaciones`
             color: Caelestia.muted
@@ -59,7 +59,7 @@ Rectangle {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            Text {
+            UiText {
                 anchors.centerIn: parent
                 visible: notifications.count === 0
                 text: center.allowed ? "No hay notificaciones" : "Notificaciones no disponibles"
@@ -96,11 +96,10 @@ Rectangle {
                             source: group.modelData.icon ?? ""
                             fillMode: Image.PreserveAspectFit
                         }
-                        Text {
+                        MaterialIcon {
                             anchors.centerIn: parent
                             visible: groupIcon.status !== Image.Ready
-                            text: "\uea8f"
-                            font.family: "Segoe Fluent Icons"
+                            text: Symbols.notifications
                             color: Caelestia.muted
                         }
                     }
@@ -111,7 +110,7 @@ Rectangle {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            Text {
+                            UiText {
                                 Layout.fillWidth: true
                                 text: group.modelData.name
                                 textFormat: Text.PlainText
@@ -120,15 +119,16 @@ Rectangle {
                                 font.pixelSize: 13
                                 font.weight: Font.DemiBold
                             }
-                            Text {
+                            UiText {
                                 text: root.age(group.modelData.items[0].time)
                                 color: Caelestia.muted
                                 font.pixelSize: 12
                             }
                             Button {
                                 id: expandGroup
+                                font.family: Typography.sans
                                 visible: group.modelData.items.length > 1
-                                text: `${group.modelData.items.length} ${group.expanded ? "⌃" : "⌄"}`
+                                text: String(group.modelData.items.length)
                                 implicitHeight: 22
                                 leftPadding: 6
                                 rightPadding: 6
@@ -141,12 +141,20 @@ Rectangle {
                                     border.width: expandGroup.visualFocus ? 1 : 0
                                     border.color: Caelestia.primary
                                 }
-                                contentItem: Text {
-                                    text: expandGroup.text
-                                    color: Caelestia.text
-                                    font.pixelSize: 12
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: Row {
+                                    spacing: 2
+                                    UiText {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: expandGroup.text
+                                        color: Caelestia.text
+                                        font.pixelSize: 12
+                                    }
+                                    MaterialIcon {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: group.expanded ? Symbols.expand_less : Symbols.expand_more
+                                        color: Caelestia.text
+                                        font.pixelSize: 16
+                                    }
                                 }
                             }
                         }
@@ -154,6 +162,7 @@ Rectangle {
                             model: group.expanded ? group.modelData.items : group.modelData.items.slice(0, 3)
                             delegate: ItemDelegate {
                                 id: notice
+                                font.family: Typography.sans
                                 required property var modelData
                                 Layout.fillWidth: true
                                 padding: 2
@@ -163,7 +172,7 @@ Rectangle {
                                     radius: 6
                                     color: notice.hovered || notice.visualFocus ? Caelestia.highest : "transparent"
                                 }
-                                contentItem: Text {
+                                contentItem: UiText {
                                     text: notice.text
                                     textFormat: Text.PlainText
                                     wrapMode: group.expanded ? Text.WordWrap : Text.NoWrap
@@ -190,7 +199,7 @@ Rectangle {
             visible: center.allowed && center.count > 0
             iconOnly: true
             text: "Borrar todas las notificaciones"
-            glyph: "\ue74d"
+            glyph: Symbols.delete_sweep
             selected: true
             glyphColor: Caelestia.primaryInk
             onClicked: center.clearAll()

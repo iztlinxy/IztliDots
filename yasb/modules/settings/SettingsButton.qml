@@ -30,41 +30,37 @@ T.Button {
             Layout.preferredHeight: 36
             radius: 18
             color: !button.circularIcon ? "transparent" : button.checked ? Caelestia.primary : Caelestia.highest
-            Text {
+            MaterialIcon {
                 anchors.centerIn: parent
                 text: button.glyph
-                font.family: "Segoe Fluent Icons"
-                font.pixelSize: 16
+                font.pixelSize: 20
                 color: button.circularIcon && button.checked ? Caelestia.primaryInk : Caelestia.muted
             }
         }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 1
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: button.text
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                font.family: "Segoe UI"
                 font.pixelSize: 14
                 color: Caelestia.text
             }
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: button.description
                 elide: Text.ElideRight
-                font.family: "Segoe UI"
                 font.pixelSize: 12
                 color: button.accentDescription ? Caelestia.primary : Caelestia.muted
             }
         }
-        Text {
+        MaterialIcon {
             visible: text !== ""
             text: button.trailingGlyph
-            font.family: "Segoe Fluent Icons"
-            font.pixelSize: 14
+            font.pixelSize: 18
             color: button.checked ? Caelestia.primary : Caelestia.muted
         }
     }

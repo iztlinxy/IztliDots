@@ -35,20 +35,19 @@ Window {
         color: Caelestia.low
         radius: 22
         border.color: Caelestia.divider
-        Text {
+        MaterialIcon {
             x: 16; y: 13
             text: root.glyph
-            font.family: "Segoe Fluent Icons"
             font.pixelSize: 17
             color: root.muted ? Caelestia.error : Caelestia.primary
         }
-        Text {
+        UiText {
             x: 44; y: 12
             text: root.caption
             color: Caelestia.text
             font.pixelSize: 14
         }
-        Text {
+        UiText {
             anchors.right: parent.right
             anchors.rightMargin: 17
             y: 12

@@ -21,22 +21,21 @@ Rectangle {
         x: 15; y: 18
         width: 44
         percent: root.usage
-        Text {
+        MaterialIcon {
             anchors.centerIn: parent
-            font.family: "Segoe Fluent Icons"
             font.pixelSize: 17
-            text: root.gpu ? "\ue7f4" : "\ue950"
+            text: root.gpu ? Symbols.developer_board : Symbols.memory
             color: Caelestia.text
         }
     }
-    Text {
+    UiText {
         x: 70; y: 16
         text: root.title
         font.pixelSize: 18
         font.weight: Font.DemiBold
         color: Caelestia.text
     }
-    Text {
+    UiText {
         x: 70; y: 42
         width: badge.x - x - 6
         text: root.modelName || "Sin datos"
@@ -49,7 +48,8 @@ Rectangle {
         ToolTip.text: text
         ToolTip.delay: 250
     }
-    Text {
+    UiText {
+        font.family: Typography.mono
         x: 18
         anchors.bottom: track.top
         anchors.bottomMargin: 8
@@ -57,11 +57,10 @@ Rectangle {
         font.pixelSize: 15
         text: root.thermal ? Math.round(root.temperature) + " °C" : root.fallback
         leftPadding: root.thermal ? 21 : 0
-        Text {
+        MaterialIcon {
             visible: root.thermal
             anchors.verticalCenter: parent.verticalCenter
-            text: "\ue9ca"
-            font.family: "Segoe Fluent Icons"
+            text: Symbols.thermostat
             font.pixelSize: 16
             color: Caelestia.text
         }
@@ -86,7 +85,7 @@ Rectangle {
             color: Caelestia.muted
         }
     }
-    Text {
+    UiText {
         anchors.horizontalCenter: badge.horizontalCenter
         y: 18
         text: "Uso"
@@ -114,7 +113,8 @@ Rectangle {
             ctx.closePath()
             ctx.fill()
         }
-        Text {
+        UiText {
+            font.family: Typography.mono
             anchors.centerIn: parent
             text: root.usage >= 0 ? Math.round(root.usage) + "%" : "—"
             font.pixelSize: 23

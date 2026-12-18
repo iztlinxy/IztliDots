@@ -33,16 +33,15 @@ T.Button {
     contentItem: Row {
         leftPadding: root.iconOnly ? Math.round((width - icon.implicitWidth) / 2) : 14
         spacing: 9
-        Text {
+        MaterialIcon {
             id: icon
             visible: root.glyph !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.glyph
-            font.family: "Segoe Fluent Icons"
-            font.pixelSize: 16
+            font.pixelSize: 20
             color: root.glyphColor
         }
-        Text {
+        UiText {
             visible: !root.iconOnly
             width: Math.max(0, parent.width - x - 10)
             anchors.verticalCenter: parent.verticalCenter

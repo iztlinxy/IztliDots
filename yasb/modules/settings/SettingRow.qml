@@ -34,20 +34,18 @@ T.Button {
             id: label
             Layout.fillWidth: true
             spacing: 1
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: row.text
                 color: Caelestia.text
-                font.family: "Segoe UI"
                 font.pixelSize: 14
                 wrapMode: Text.WordWrap
             }
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: row.description
                 color: Caelestia.muted
-                font.family: "Segoe UI"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
             }
@@ -70,11 +68,10 @@ T.Button {
                 radius: width / 2
                 color: row.selected ? Caelestia.primaryInk : Caelestia.outline
 
-                Text {
+                MaterialIcon {
                     anchors.centerIn: parent
-                    text: row.selected ? "\ue73e" : "\ue711"
-                    font.family: "Segoe Fluent Icons"
-                    font.pixelSize: 9
+                    text: row.selected ? Symbols.check : Symbols.close
+                    font.pixelSize: 13
                     color: row.selected ? Caelestia.primary : Caelestia.surface
                 }
             }

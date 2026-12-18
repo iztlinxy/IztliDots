@@ -43,7 +43,7 @@ ColumnLayout {
             id: wifiTab
             Layout.fillWidth: true
             text: "Wi-Fi"
-            glyph: "\ue701"
+            glyph: Symbols.wifi
             selected: !root.ethernet
             onClicked: root.ethernet = false
             onActiveFocusChanged: if (activeFocus) root.revealRequested(wifiTab)
@@ -52,7 +52,7 @@ ColumnLayout {
             id: ethernetTab
             Layout.fillWidth: true
             text: "Ethernet"
-            glyph: "\ue839"
+            glyph: Symbols.lan
             selected: root.ethernet
             onClicked: root.ethernet = true
             onActiveFocusChanged: if (activeFocus) root.revealRequested(ethernetTab)
@@ -67,14 +67,14 @@ ColumnLayout {
         ActionTile {
             Layout.fillWidth: true
             text: wifi.enabled ? "Turn off Wi-Fi" : "Turn on Wi-Fi"
-            glyph: "\ue701"
+            glyph: Symbols.wifi
             enabled: !wifi.connecting
             onClicked: wifi.setEnabled(!wifi.enabled)
         }
         ActionTile {
             Layout.preferredWidth: 125
             text: wifi.scanning ? "Scanning…" : "Scan"
-            glyph: "\ue72c"
+            glyph: Symbols.refresh
             enabled: wifi.enabled && !wifi.scanning && !wifi.connecting
             onClicked: wifi.scan()
         }
@@ -117,7 +117,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: !root.ethernet && wifi.available && wifi.error !== ""
         text: "Open Windows Wi-Fi settings"
-        glyph: "\ue713"
+        glyph: Symbols.settings
         onClicked: root.openWindowsSettings("ms-settings:network-wifi")
     }
 
@@ -161,7 +161,7 @@ ColumnLayout {
             ActionTile {
                 Layout.fillWidth: true
                 text: "Open Windows Ethernet settings"
-                glyph: "\ue713"
+                glyph: Symbols.settings
                 onClicked: root.openWindowsSettings("ms-settings:network-ethernet")
             }
         }
@@ -262,7 +262,7 @@ ColumnLayout {
                 id: automatic
                 visible: !joinDialog.connected
                 text: "Connect automatically"
-                font.family: "Segoe UI"
+                font.family: Typography.sans
                 palette.windowText: Caelestia.text
             }
             RowLayout {
@@ -318,9 +318,8 @@ ColumnLayout {
         contentItem: RowLayout {
             spacing: 12
 
-            Text {
-                text: entry.secured ? "\ue72e" : "\ue701"
-                font.family: "Segoe Fluent Icons"
+            MaterialIcon {
+                text: entry.secured ? Symbols.lock : Symbols.wifi
                 font.pixelSize: 16
                 color: Caelestia.primary
             }
@@ -348,9 +347,8 @@ ColumnLayout {
         }
     }
 
-    component NetworkText: Text {
+    component NetworkText: UiText {
         color: Caelestia.text
-        font.family: "Segoe UI"
         font.pixelSize: 14
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
@@ -358,7 +356,7 @@ ColumnLayout {
 
     component NetworkField: TextField {
         id: field
-        font.family: "Segoe UI"
+        font.family: Typography.sans
         color: Caelestia.text
         placeholderTextColor: Caelestia.muted
         Accessible.name: placeholderText

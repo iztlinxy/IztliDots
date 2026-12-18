@@ -23,16 +23,16 @@ Column {
         width: root.width
         endpoint: root.output
         title: "Output"
-        glyph: "\ue767"
-        deviceGlyph: "\ue7f5"
+        glyph: Symbols.volume_up
+        deviceGlyph: Symbols.speaker
         emptyText: "No output devices available"
     }
     EndpointCard {
         width: root.width
         endpoint: root.input
         title: "Input"
-        glyph: "\ue720"
-        deviceGlyph: "\ue720"
+        glyph: Symbols.mic
+        deviceGlyph: Symbols.mic
         emptyText: "No input devices available"
     }
 
@@ -52,8 +52,8 @@ Column {
                 width: mixer.width
                 text: "App volumes"
                 description: count === 1 ? "1 app playing audio" : count + " apps playing audio"
-                glyph: "\ue9e9"
-                trailingGlyph: checked ? "\ue70e" : "\ue76c"
+                glyph: Symbols.tune
+                trailingGlyph: checked ? Symbols.expand_less : Symbols.chevron_right
                 checkable: true
                 Accessible.expanded: checked
                 onActiveFocusChanged: if (activeFocus) root.revealRequested(appButton)
@@ -74,7 +74,7 @@ Column {
                     enabled: !!app
                     Component.onCompleted: if (index === 0) Qt.callLater(reveal)
                     function reveal() { root.revealRequested(session) }
-                    glyph: muted ? "\ue74f" : "\ue767"
+                    glyph: muted ? Symbols.volume_off : Symbols.volume_up
                     onLevelRequested: value => root.output.setAppVolume(session.app.key, value)
                     onMuteRequested: root.output.setAppMuted(app.key, !muted)
                 }
@@ -133,20 +133,19 @@ Column {
                     glyph: card.deviceGlyph
                     circularIcon: true
                     checked: modelData.current
-                    trailingGlyph: checked ? "\ue73e" : ""
+                    trailingGlyph: checked ? Symbols.check : ""
                     Accessible.role: Accessible.RadioButton
                     Accessible.checked: checked
                     onActiveFocusChanged: if (activeFocus) root.revealRequested(device)
                     onClicked: if (!modelData.current) card.endpoint.setDevice(modelData.id)
                 }
             }
-            Text {
+            UiText {
                 visible: !card.endpoint.devices.length
                 width: rows.width
                 padding: 14
                 text: card.emptyText
                 color: Caelestia.muted
-                font.family: "Segoe UI"
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
             }
@@ -189,19 +188,17 @@ Column {
                 Layout.fillWidth: true
                 Layout.leftMargin: slider.leftPadding
                 Layout.rightMargin: slider.rightPadding
-                Text {
+                UiText {
                     Layout.fillWidth: true
                     text: volume.title
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: Caelestia.text
-                    font.family: "Segoe UI"
                     font.pixelSize: 14
                 }
-                Text {
+                UiText {
                     text: volume.enabled ? Math.round(slider.value) + "%" : "—"
                     color: Caelestia.muted
-                    font.family: "Segoe UI"
                     font.pixelSize: 13
                 }
             }

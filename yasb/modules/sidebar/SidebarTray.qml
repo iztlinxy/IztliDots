@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb
 import Yasb.Bar
@@ -8,6 +9,7 @@ import "../../components" as Local
 
 Button {
     id: root
+    font.family: Typography.sans
     required property BarBase bar
     implicitWidth: 28
     implicitHeight: 28
@@ -33,8 +35,8 @@ Button {
         color: root.down ? Qt.alpha(root.bar.theme.colors.text, 0.18)
             : root.hovered || root.activeFocus ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
     }
-    contentItem: Text {
-        text: "\u203a"
+    contentItem: MaterialIcon {
+        text: Symbols.chevron_right
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.pixelSize: 22
@@ -116,6 +118,7 @@ Button {
             }
         }
         Label {
+            font.family: Typography.sans
             anchors.centerIn: parent
             visible: panel.iconCount === 0
             text: "Sin iconos"

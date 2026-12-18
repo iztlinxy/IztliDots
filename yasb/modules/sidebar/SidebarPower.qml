@@ -20,11 +20,10 @@ T.Button {
         radius: 14
         color: root.hovered || root.visualFocus || panel.visible ? Caelestia.primaryContainer : "transparent"
     }
-    contentItem: Text {
+    contentItem: MaterialIcon {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        text: "\ue7e8"
-        font.family: root.bar.theme.bar.iconFont.family
+        text: Symbols.power_settings_new
         font.pixelSize: 18
         color: Caelestia.primary
     }

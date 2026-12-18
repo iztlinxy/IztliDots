@@ -11,11 +11,6 @@ Column {
     required property bool active
     signal revealRequested(Item item)
 
-    readonly property var icons: ({
-        headphones: "\ue7f6", headset: "\ue95b", speaker: "\ue7f5",
-        phone: "\ue8ea", tablet: "\ue70a", laptop: "\ue7f8", computer: "\ue950",
-        keyboard: "\ue765", mouse: "\ue962", controller: "\ue7fc", watch: "\ue918", camera: "\ue722"
-    })
     property string expandedAddress: ""
     property string launchError: ""
     visible: active
@@ -82,8 +77,8 @@ Column {
                         description: device.status
                         accentDescription: device.connected
                         circularIcon: true
-                        glyph: root.icons[device.kind] ?? "\ue702"
-                        trailingGlyph: "\ue713"
+                        glyph: Symbols.devicesByKind[device.kind] ?? Symbols.bluetooth
+                        trailingGlyph: Symbols.settings
                         Accessible.expanded: device.expanded
                         onClicked: {
                             if (!device.address) root.openBluetoothSettings()
@@ -118,7 +113,7 @@ Column {
                             Layout.bottomMargin: 8
                             Layout.rightMargin: 8
                             text: actions.width < 320 ? "Manage" : "Manage in Windows"
-                            glyph: "\ue8a7"
+                            glyph: Symbols.open_in_new
                             onClicked: root.openBluetoothSettings()
                         }
                     }
@@ -129,7 +124,7 @@ Column {
                 id: pair
                 width: deviceRows.width
                 height: 46
-                glyph: "\ue710"
+                glyph: Symbols.add
                 text: "Pair new device"
                 onClicked: root.openBluetoothSettings()
                 onActiveFocusChanged: if (activeFocus) root.revealRequested(pair)
@@ -164,13 +159,12 @@ Column {
             }
         }
     }
-    Text {
+    UiText {
         width: root.width
         visible: text !== ""
         text: root.launchError || bluetooth.error
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        font.family: "Segoe UI"
         color: Caelestia.error
     }
 

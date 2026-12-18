@@ -16,7 +16,7 @@ ControlCard {
     property bool regionSelected: false
     readonly property bool useObs: recording || !regionSelected
 
-    glyph: "\ue7c8"
+    glyph: Symbols.screen_record
     title: "Grabación de pantalla"
     subtitle: recording ? (paused ? "En pausa" : "En curso")
         : !useObs ? "Selecciona un área" : Utilities.obsStarting ? "Iniciando grabación" : "Lista para grabar"
@@ -51,6 +51,7 @@ ControlCard {
         id: sourcePicker
         ComboBox {
             id: selector
+            font.family: Typography.sans
             implicitWidth: 116
             implicitHeight: 34
             leftPadding: 27
@@ -66,19 +67,18 @@ ControlCard {
                 border.width: selector.visualFocus ? 1 : 0
                 border.color: Caelestia.primary
             }
-            contentItem: Text {
+            contentItem: UiText {
                 text: selector.displayText
                 font.pixelSize: 12
                 color: selector.enabled ? Caelestia.text : Caelestia.muted
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
             }
-            Text {
+            MaterialIcon {
                 x: 9
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.useObs ? "\ue740" : "\ue7a8"
-                font.family: "Segoe Fluent Icons"
-                font.pixelSize: 12
+                text: root.useObs ? Symbols.videocam : Symbols.crop
+                font.pixelSize: 16
                 color: Caelestia.muted
             }
             indicator: Item {
@@ -91,23 +91,23 @@ ControlCard {
                     height: parent.height - 12
                     color: Caelestia.divider
                 }
-                Text {
+                MaterialIcon {
                     anchors.centerIn: parent
-                    text: "\ue70d"
-                    font.family: "Segoe Fluent Icons"
-                    font.pixelSize: 10
+                    text: Symbols.expand_more
+                    font.pixelSize: 16
                     color: Caelestia.muted
                 }
             }
             delegate: ItemDelegate {
                 id: option
+                font.family: Typography.sans
                 required property int index
                 required property string modelData
                 width: selector.width - 8
                 implicitHeight: 30
                 text: modelData
                 highlighted: selector.highlightedIndex === index
-                contentItem: Text {
+                contentItem: UiText {
                     text: option.text
                     color: Caelestia.text
                     font.pixelSize: 12
@@ -135,7 +135,7 @@ ControlCard {
     Component {
         id: startButton
         ColumnLayout {
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 visible: root.useObs && text !== ""
                 text: Utilities.obsStartMessage
@@ -150,7 +150,7 @@ ControlCard {
                 selected: true
                 enabled: !root.useObs || !Utilities.obsStarting
                 text: root.useObs ? "Grabar" : "Recortes"
-                glyph: root.useObs ? "\ue7c8" : "\ue7a8"
+                glyph: root.useObs ? Symbols.screen_record : Symbols.crop
                 Accessible.name: root.useObs ? "Iniciar grabación en OBS" : "Abrir grabación por área en Recortes"
                 onClicked: root.useObs ? Utilities.startObsRecording() : root.openRegion()
             }
@@ -165,7 +165,7 @@ ControlCard {
                 Layout.preferredHeight: 25
                 radius: height / 2
                 color: root.paused ? Caelestia.highest : Qt.alpha(Caelestia.error, 0.2)
-                Text {
+                UiText {
                     id: badge
                     anchors.centerIn: parent
                     text: root.paused ? "PAUSA" : "REC"
@@ -174,7 +174,7 @@ ControlCard {
                     font.weight: Font.DemiBold
                 }
             }
-            Text {
+            UiText {
                 Layout.fillWidth: true
                 text: `${root.paused ? "En pausa" : "Grabando"} · ${root.clock(Utilities.recorder.recording.duration ?? 0)}`
                 elide: Text.ElideRight
@@ -187,7 +187,7 @@ ControlCard {
                 implicitHeight: 36
                 iconOnly: true
                 text: root.paused ? "Reanudar grabación" : "Pausar grabación"
-                glyph: root.paused ? "\ue768" : "\ue769"
+                glyph: root.paused ? Symbols.play_arrow : Symbols.pause
                 selected: root.paused
                 onClicked: Utilities.recorder.toggleRecordPause()
             }
@@ -198,7 +198,7 @@ ControlCard {
                 iconOnly: true
                 glyphColor: Caelestia.surface
                 text: "Detener grabación"
-                glyph: "\ue71a"
+                glyph: Symbols.stop
                 onClicked: Utilities.recorder.toggleRecord()
                 background: Rectangle {
                     radius: height / 2

@@ -31,10 +31,17 @@ Theme {
     bar {
         background: colors.background
         border: colors.border
-        font.family: "Segoe UI"
+        font.family: Typography.sans
+        font.variableAxes: Typography.sansAxes
+        iconFont.family: Typography.icon
+        iconFont.variableAxes: Typography.iconAxes
         font.pixelSize: 13
     }
     popup {
+        font.family: Typography.sans
+        font.variableAxes: Typography.sansAxes
+        iconFont.family: Typography.icon
+        iconFont.variableAxes: Typography.iconAxes
         background: colors.backgroundSecondary
         border: colors.border
         radius: 22
@@ -43,6 +50,8 @@ Theme {
         closeDuration: 100
     }
     menu {
+        font.family: Typography.sans
+        font.variableAxes: Typography.sansAxes
         background: colors.backgroundSecondary
         border: colors.border
         radius: 12

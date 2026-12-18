@@ -134,12 +134,12 @@ Item {
     }
     AudioOutput {
         id: outputService
-        onVolumeChanged: if (available) osd.announce("Volumen", muted ? "\ue74f" : "\ue767", volume, muted)
+        onVolumeChanged: if (available) osd.announce("Volumen", muted ? Symbols.volume_off : Symbols.volume_up, volume, muted)
     }
     AudioInput {
         id: inputService
         onVolumeChanged: if (available && Desktop.enabled("micOsd"))
-            osd.announce("Micrófono", muted ? "\uf781" : "\ue720", volume, muted)
+            osd.announce("Micrófono", muted ? Symbols.mic_off : Symbols.mic, volume, muted)
     }
     DisplayBrightness {
         id: brightnessService
@@ -148,7 +148,7 @@ Item {
         property int previousLevel: -1
         onChanged: {
             if (available && previousLevel >= 0 && brightness !== previousLevel)
-                osd.announce("Brillo", "\ue706", brightness, false)
+                osd.announce("Brillo", Symbols.brightness_high, brightness, false)
             previousLevel = available ? brightness : -1
         }
     }

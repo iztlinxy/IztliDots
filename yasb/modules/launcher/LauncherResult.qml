@@ -1,14 +1,16 @@
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb.Bar
 
 Button {
     id: root
+    font.family: Typography.sans
     required property BarBase bar
     required property string title
     required property string description
     property string imageSource: ""
-    property string glyph: "\ue8a5"
+    property string glyph: Symbols.apps
     property bool selected: false
     property bool thumbnail: false
     width: ListView.view ? ListView.view.width : implicitWidth
@@ -35,11 +37,10 @@ Button {
                 sourceSize: Qt.size(root.thumbnail ? 216 : 56, root.thumbnail ? 124 : 56)
                 fillMode: root.thumbnail ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             }
-            Text {
+            MaterialIcon {
                 anchors.centerIn: parent
                 visible: picture.status !== Image.Ready
                 text: root.glyph
-                font.family: root.bar.theme.bar.iconFont.family
                 font.pixelSize: 24
                 color: root.bar.theme.colors.text
             }
@@ -51,6 +52,7 @@ Button {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 3
             Label {
+                font.family: Typography.sans
                 width: parent.width
                 text: root.title
                 textFormat: Text.PlainText
@@ -59,6 +61,7 @@ Button {
                 elide: Text.ElideRight
             }
             Label {
+                font.family: Typography.sans
                 width: parent.width
                 text: root.description
                 textFormat: Text.PlainText

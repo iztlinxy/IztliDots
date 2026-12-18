@@ -20,7 +20,7 @@ Column {
 
     ControlCard {
         width: root.width
-        glyph: "\uec32"
+        glyph: Symbols.lightbulb
         title: "Mantener activo"
         subtitle: Utilities.awake.running ? "Suspensión desactivada por 1 h" : "Suspensión normal"
         highlighted: Utilities.awake.running
@@ -49,11 +49,10 @@ Column {
                     radius: width / 2
                     color: stayAwake.selected ? Caelestia.primary : Caelestia.outline
                     Behavior on x { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
-                    Text {
+                    MaterialIcon {
                         anchors.centerIn: parent
-                        text: stayAwake.selected ? "\ue73e" : "\ue711"
-                        font.family: "Segoe Fluent Icons"
-                        font.pixelSize: 11
+                        text: stayAwake.selected ? Symbols.check : Symbols.close
+                        font.pixelSize: 15
                         color: stayAwake.selected ? Caelestia.primaryInk : Caelestia.surface
                     }
                 }
@@ -91,7 +90,7 @@ Column {
             anchors.margins: 14
             spacing: 10
 
-            Text {
+            UiText {
                 text: "Accesos rápidos"
                 color: Caelestia.text
                 font.pixelSize: 14
@@ -105,40 +104,40 @@ Column {
 
                 QuickToggle {
                     text: "Wi-Fi"
-                    glyph: "\ue701"
+                    glyph: Symbols.wifi
                     selected: wifi.enabled
                     enabled: wifi.available && !wifi.connecting
                     onClicked: wifi.setEnabled(!wifi.enabled)
                 }
                 QuickToggle {
                     text: "Bluetooth"
-                    glyph: "\ue702"
+                    glyph: Symbols.bluetooth
                     selected: bluetooth.radioOn
                     enabled: !bluetooth.busy
                     onClicked: bluetooth.setRadio(!bluetooth.radioOn)
                 }
                 QuickToggle {
                     text: "Micrófono"
-                    glyph: selected ? "\ue720" : "\uf781"
+                    glyph: selected ? Symbols.mic : Symbols.mic_off
                     selected: root.input.available && !root.input.muted
                     enabled: root.input.available
                     onClicked: root.input.toggleMute()
                 }
                 QuickToggle {
                     text: "Ajustes"
-                    glyph: "\ue713"
+                    glyph: Symbols.settings
                     onClicked: root.settingsRequested()
                 }
                 QuickToggle {
                     text: selected ? "Sonido" : "Silenciado"
-                    glyph: selected ? "\ue767" : "\ue74f"
+                    glyph: selected ? Symbols.volume_up : Symbols.volume_off
                     selected: root.output.available && !root.output.muted
                     enabled: root.output.available
                     onClicked: root.output.toggleMute()
                 }
                 QuickToggle {
                     text: "No molestar"
-                    glyph: "\ue7ed"
+                    glyph: Symbols.do_not_disturb_on
                     enabled: focusMode.available
                     selected: focusMode.active
                     onClicked: focusMode.toggle("priority")
@@ -146,7 +145,7 @@ Column {
             }
         }
     }
-    Text {
+    UiText {
         width: parent.width
         visible: !!text
         text: wifi.error || bluetooth.error || (Utilities.awake.error && Utilities.awake.error !== "Stopped"

@@ -8,13 +8,12 @@ Column {
     required property BarBase bar
     readonly property bool compact: bar.height < 900
     spacing: 6
-    Text {
+    MaterialIcon {
         width: parent.width
         height: 18
-        text: "\ue787"
+        text: Symbols.calendar_month
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.family: root.bar.theme.bar.iconFont.family
         font.pixelSize: 15
         color: root.bar.theme.colors.text
     }
@@ -32,6 +31,7 @@ Column {
         settings.format: Desktop.enabled("clock24") ? "HH'<br/>'mm" : "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
         settings.alternateFormat: "dd'<br/>'MMM"
         color: root.bar.theme.colors.text
+        settings.font.family: Typography.clock
         settings.font.pixelSize: root.compact ? 13 : 14
     }
 }

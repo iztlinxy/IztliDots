@@ -33,7 +33,7 @@ Rectangle {
         }
         return bytes.toFixed(1) + " " + units[index]
     }
-    Text {
+    UiText {
         x: 17; y: 15
         text: "Red"
         color: Caelestia.text
@@ -70,7 +70,7 @@ Rectangle {
                 ctx.fill()
             }
         }
-        Text {
+        UiText {
             anchors.centerIn: parent
             visible: !root.online
             text: monitor.loading ? "Conectando…" : monitor.error ? "Sin datos" : "Sin conexión"
@@ -82,21 +82,32 @@ Rectangle {
         width: parent.width - 34
         spacing: 7
         Repeater {
-            model: ["↓  Descarga", "↑  Subida", "Total"]
+            model: ["Descarga", "Subida", "Total"]
             delegate: Item {
                 id: line
                 required property int index
                 required property string modelData
                 width: root.width - 34
                 height: 23
-                Text {
+                Row {
                     id: caption
                     anchors.verticalCenter: parent.verticalCenter
-                    text: line.modelData
-                    color: Caelestia.muted
-                    font.pixelSize: 14
+                    spacing: 4
+                    MaterialIcon {
+                        visible: line.index !== 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: line.index === 0 ? Symbols.arrow_downward : Symbols.arrow_upward
+                        color: Caelestia.muted
+                        font.pixelSize: 14
+                    }
+                    UiText {
+                        text: line.modelData
+                        color: Caelestia.muted
+                        font.pixelSize: 14
+                    }
                 }
-                Text {
+                UiText {
+                    font.family: Typography.mono
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight

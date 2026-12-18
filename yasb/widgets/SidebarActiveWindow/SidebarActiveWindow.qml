@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb
 import Yasb.Bar
@@ -8,6 +9,7 @@ import "../../components" as Local
 
 Button {
     id: root
+    font.family: Typography.sans
     required property BarBase bar
     readonly property Bar frame: bar as Bar
     readonly property real titleBudget: frame ? Math.max(0, bar.height - bar.topPadding - bar.bottomPadding
@@ -77,11 +79,10 @@ Button {
             sourceSize: Qt.size(32, 32)
             asynchronous: true
         }
-        Text {
+        MaterialIcon {
             anchors.centerIn: appIcon
             visible: appIcon.status !== Image.Ready
-            text: "\ue737"
-            font.family: root.bar.theme.bar.iconFont.family
+            text: Symbols.web_asset
             font.pixelSize: 16
             color: root.bar.theme.colors.text
         }
@@ -116,6 +117,7 @@ Button {
             width: panel.width - 24
             spacing: 12
             Button {
+                font.family: Typography.sans
                 width: parent.width; height: 44; padding: 0
                 Accessible.name: "Activar " + tracker.text
                 onClicked: root.activateWindow()
@@ -129,7 +131,7 @@ Button {
                     }
                     Column {
                         x: 44; width: parent.width - 68
-                        Text {
+                        UiText {
                             width: parent.width
                             text: tracker.text
                             textFormat: Text.PlainText
@@ -137,7 +139,7 @@ Button {
                             color: root.bar.theme.colors.text
                             elide: Text.ElideRight
                         }
-                        Text {
+                        UiText {
                             width: parent.width
                             text: tracker.window.app_name || tracker.window.process?.name || ""
                             textFormat: Text.PlainText
@@ -146,10 +148,10 @@ Button {
                             elide: Text.ElideRight
                         }
                     }
-                    Text {
+                    MaterialIcon {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "\u203a"
+                        text: Symbols.chevron_right
                         font.pixelSize: 24
                         color: root.bar.theme.colors.text
                     }

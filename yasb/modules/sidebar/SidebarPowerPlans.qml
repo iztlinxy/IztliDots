@@ -1,12 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../settings"
 import QtQuick.Controls
 import Yasb
 import Yasb.Bar
 
 Button {
     id: root
+    font.family: Typography.sans
     required property BarBase bar
     implicitWidth: 24
     implicitHeight: 22
@@ -57,6 +59,7 @@ Button {
             width: parent.width - 32 - panel.dockInset
             spacing: 8
             Label {
+                font.family: Typography.sans
                 width: parent.width
                 text: "Perfil de energía: " + root.activePlan
                 wrapMode: Text.Wrap
@@ -89,6 +92,7 @@ Button {
                         model: root.mainPlans
                         delegate: Button {
                             id: option
+                            font.family: Typography.sans
                             required property var modelData
                             readonly property bool selected: modelData.id === PowerPlans.activeId
                             readonly property bool available: PowerPlans.plans.some(plan => plan.id === modelData.id)
@@ -126,6 +130,7 @@ Button {
                 }
             }
             Label {
+                font.family: Typography.sans
                 width: parent.width
                 visible: PowerPlans.loading || PowerPlans.error !== ""
                 text: PowerPlans.error || "Actualizando planes..."

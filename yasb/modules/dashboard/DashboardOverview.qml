@@ -13,7 +13,6 @@ Item {
     required property WeatherForecast weather
     property int page: 0
     property date now: new Date()
-    readonly property string icons: bar.theme.bar.iconFont.family
 
     Timer {
         interval: 1000
@@ -25,10 +24,10 @@ Item {
     Row {
         Repeater {
             model: [
-                { name: "Dashboard", glyph: "\ueca5" },
-                { name: "Media", glyph: "\ue8d6" },
-                { name: "Rendimiento", glyph: "\uec4a" },
-                { name: "Clima", glyph: "\ue753" }
+                { name: "Dashboard", glyph: Symbols.dashboard },
+                { name: "Media", glyph: Symbols.library_music },
+                { name: "Rendimiento", glyph: Symbols.speed },
+                { name: "Clima", glyph: Symbols.cloud }
             ]
             delegate: T.Button {
                 id: tab
@@ -52,14 +51,13 @@ Item {
                     topPadding: 8
                     spacing: 3
                     opacity: root.page === tab.index ? 1 : 0.72
-                    Text {
+                    MaterialIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tab.modelData.glyph
-                        font.family: root.icons
-                        font.pixelSize: 17
+                        font.pixelSize: 20
                         color: root.page === tab.index ? Caelestia.primary : Caelestia.muted
                     }
-                    Text {
+                    UiText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tab.modelData.name
                         font.pixelSize: 15
@@ -82,7 +80,7 @@ Item {
         y: 74
         width: 768; height: 410
         visible: root.page === 0
-        DashboardProfile { x: 262; icons: root.icons }
+        DashboardProfile { x: 262 }
         DashboardClock { y: 132; now: root.now }
         DashboardCalendar { x: 112; y: 132; today: root.now }
     }

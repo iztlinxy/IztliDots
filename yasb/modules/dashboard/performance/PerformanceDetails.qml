@@ -57,14 +57,15 @@ Item {
         Column {
             anchors.centerIn: parent
             spacing: 1
-            Text {
+            UiText {
+                font.family: Typography.mono
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: meter.percent >= 0 ? Math.round(meter.percent) + "%" : "—"
                 font.pixelSize: 23
                 font.weight: Font.DemiBold
                 color: Caelestia.text
             }
-            Text {
+            UiText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "En uso"
                 font.pixelSize: 13
@@ -92,7 +93,7 @@ Item {
             anchors.verticalCenter: diskMeter.verticalCenter
             width: parent.width - x - 9
             spacing: 7
-            Text {
+            UiText {
                 width: parent.width
                 text: "Almacenamiento"
                 color: Caelestia.text
@@ -101,7 +102,8 @@ Item {
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 13
             }
-            Text {
+            UiText {
+                font.family: Typography.mono
                 width: parent.width
                 text: root.capacity(root.drive.used, root.drive.total)
                 font.pixelSize: 15
@@ -112,6 +114,7 @@ Item {
         }
         Basic.ComboBox {
             id: selector
+            font.family: Typography.sans
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 24
@@ -125,21 +128,20 @@ Item {
                 radius: 19
                 color: selector.hovered ? Caelestia.highest : Caelestia.high
             }
-            contentItem: Text {
+            contentItem: UiText {
                 text: selector.currentText ? "Unidad " + selector.currentText : "Sin unidades"
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 color: Caelestia.text
             }
-            indicator: Text {
+            indicator: MaterialIcon {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 visible: selector.enabled
-                text: "\ue70d"
-                font.family: "Segoe Fluent Icons"
-                font.pixelSize: 12
+                text: Symbols.expand_more
+                font.pixelSize: 16
                 color: Caelestia.muted
             }
             popup: Basic.Popup {
@@ -162,7 +164,7 @@ Item {
                 required property string modelData
                 width: selector.width - 8; height: 34
                 highlighted: selector.highlightedIndex === index
-                contentItem: Text {
+                contentItem: UiText {
                     text: "Unidad " + option.modelData
                     color: Caelestia.text
                     horizontalAlignment: Text.AlignHCenter
@@ -192,14 +194,13 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 19
             spacing: 7
-            Text {
+            MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "\ue964"
-                font.family: "Segoe Fluent Icons"
+                text: Symbols.memory_alt
                 font.pixelSize: 18
                 color: Caelestia.text
             }
-            Text {
+            UiText {
                 text: "Memoria"
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
@@ -211,7 +212,8 @@ Item {
             width: Math.min(110, parent.width - 22)
             percent: root.ram.percent ?? -1
         }
-        Text {
+        UiText {
+            font.family: Typography.mono
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 29
@@ -245,33 +247,33 @@ Item {
                 color: parent.ink
                 Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -3; width: 7; height: 3; color: parent.color }
             }
-            Text {
+            UiText {
                 x: 13; y: 45
                 text: "Batería"
                 color: parent.ink
                 font.pixelSize: 16
             }
-            Text {
+            UiText {
                 anchors.right: parent.right; anchors.rightMargin: 11
                 y: parent.height - 69
                 text: batteryCard.status
                 color: parent.ink
                 font.pixelSize: 14
             }
-            Text {
+            UiText {
+                font.family: Typography.mono
                 anchors.right: parent.right; anchors.rightMargin: 11
                 y: parent.height - 49
                 text: batteryCard.charge + "%"
                 color: parent.ink
                 font.pixelSize: 26
                 font.weight: Font.DemiBold
-                Text {
+                MaterialIcon {
                     anchors.right: parent.left; anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     visible: battery.data.charging
-                    text: "\ue945"
+                    text: Symbols.bolt
                     color: parent.color
-                    font.family: "Segoe Fluent Icons"
                     font.pixelSize: 17
                 }
             }

@@ -68,11 +68,10 @@ Rectangle {
             sourceSize: Qt.size(300, 300)
             fillMode: Image.PreserveAspectFit
         }
-        Text {
+        MaterialIcon {
             anchors.centerIn: parent
             visible: cover.status !== Image.Ready
-            text: "\ue8b9"
-            font.family: "Segoe Fluent Icons"
+            text: Symbols.music_note
             font.pixelSize: root.expanded ? 66 : 42
             color: Caelestia.muted
         }
@@ -89,7 +88,7 @@ Rectangle {
             Repeater {
                 model: [player.title || player.appName || "Sin música", player.artist || "Sin artista",
                         player.albumTitle || player.appName || "Sin álbum"]
-                delegate: Text {
+                delegate: UiText {
                     required property string modelData
                     required property int index
                     width: parent.width
@@ -121,20 +120,20 @@ Rectangle {
             scale: root.expanded ? 1.25 : 1
             DashboardButton {
                 width: 42; height: 42; filled: true
-                glyph: "\ue892"; text: "Anterior"
+                glyph: Symbols.skip_previous; text: "Anterior"
                 enabled: player.canPrevious
                 onClicked: player.previous()
             }
             DashboardButton {
                 width: 62; height: 42; filled: true
-                glyph: player.playing ? "\ue769" : "\ue768"
+                glyph: player.playing ? Symbols.pause : Symbols.play_arrow
                 text: player.playing ? "Pausar" : "Reproducir"
                 enabled: player.canPlayPause
                 onClicked: player.playPause()
             }
             DashboardButton {
                 width: 42; height: 42; filled: true
-                glyph: "\ue893"; text: "Siguiente"
+                glyph: Symbols.skip_next; text: "Siguiente"
                 enabled: player.canNext
                 onClicked: player.next()
             }

@@ -15,17 +15,17 @@ Window {
     required property AudioInput input
 
     readonly property var sections: [
-        { page: appearancePage, title: "Wallpaper & Style", glyph: "\ue790", description: "Wallpapers, fonts, colours" },
-        { page: networkPage, title: "Network", glyph: "\ue701", description: "Wi-Fi and Ethernet" },
-        { page: devicesPage, title: "Connected devices", glyph: "\ue772", description: "Bluetooth, pairing" },
-        { page: audioPage, title: "Audio", glyph: "\ue767", description: "App volumes, sound devices" },
-        { title: "Updates", glyph: "\ue895", description: "System updates" },
-        { title: "Plugins", glyph: "\ue74c", description: "Manage plugins" },
-        { title: "Panels", glyph: "\ue7f4", description: "Dashboard, taskbar, launcher, sidebar" },
-        { title: "Apps", glyph: "\ue71d", description: "Default apps, favourites, hidden apps" },
-        { title: "Services", glyph: "\ue90f", description: "Poll intervals, lyrics backend" },
-        { title: "Language & region", glyph: "\ue774", description: "UI language, weather location, display units" },
-        { title: "About", glyph: "\ue946", description: "System information, credits" }
+        { page: appearancePage, title: "Wallpaper & Style", glyph: Symbols.palette, description: "Wallpapers, fonts, colours" },
+        { page: networkPage, title: "Network", glyph: Symbols.wifi, description: "Wi-Fi and Ethernet" },
+        { page: devicesPage, title: "Connected devices", glyph: Symbols.devices, description: "Bluetooth, pairing" },
+        { page: audioPage, title: "Audio", glyph: Symbols.volume_up, description: "App volumes, sound devices" },
+        { title: "Updates", glyph: Symbols.system_update_alt, description: "System updates" },
+        { title: "Plugins", glyph: Symbols.extension, description: "Manage plugins" },
+        { title: "Panels", glyph: Symbols.desktop_windows, description: "Dashboard, taskbar, launcher, sidebar" },
+        { title: "Apps", glyph: Symbols.apps, description: "Default apps, favourites, hidden apps" },
+        { title: "Services", glyph: Symbols.settings_suggest, description: "Poll intervals, lyrics backend" },
+        { title: "Language & region", glyph: Symbols.language, description: "UI language, weather location, display units" },
+        { title: "About", glyph: Symbols.info, description: "System information, credits" }
     ]
     property int sectionIndex: 0
     readonly property var section: sections[sectionIndex]
@@ -117,17 +117,15 @@ Window {
                         anchors.rightMargin: 16
                         spacing: 10
 
-                        Text {
-                            text: "\ue721"
-                            font.family: "Segoe Fluent Icons"
+                        MaterialIcon {
+                            text: Symbols.search
                             font.pixelSize: 16
                             color: Caelestia.muted
                         }
-                        Text {
+                        UiText {
                             Layout.fillWidth: true
                             visible: !root.compact
                             text: "Search settings"
-                            font.family: "Segoe UI"
                             font.pixelSize: 15
                             color: Caelestia.muted
                         }
@@ -185,10 +183,9 @@ Window {
                                         radius: width / 2
                                         color: category.selected ? Caelestia.primary : "transparent"
 
-                                        Text {
+                                        MaterialIcon {
                                             anchors.centerIn: parent
                                             text: category.modelData.glyph
-                                            font.family: "Segoe Fluent Icons"
                                             font.pixelSize: 18
                                             color: category.selected ? Caelestia.primaryInk : Caelestia.muted
                                         }
@@ -199,19 +196,17 @@ Window {
                                         visible: !root.compact
                                         spacing: 1
 
-                                        Text {
+                                        UiText {
                                             Layout.fillWidth: true
                                             text: category.text
-                                            font.family: "Segoe UI"
                                             font.pixelSize: 16
                                             font.weight: Font.DemiBold
                                             color: Caelestia.text
                                             elide: Text.ElideRight
                                         }
-                                        Text {
+                                        UiText {
                                             Layout.fillWidth: true
                                             text: category.modelData.description
-                                            font.family: "Segoe UI"
                                             font.pixelSize: 12
                                             color: Caelestia.muted
                                             elide: Text.ElideRight
@@ -235,10 +230,9 @@ Window {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 46
 
-                    Text {
+                    UiText {
                         Layout.fillWidth: true
                         text: root.section.title
-                        font.family: "Segoe UI"
                         font.pixelSize: root.compact ? 23 : 28
                         font.weight: Font.DemiBold
                         color: Caelestia.text
@@ -251,16 +245,15 @@ Window {
                         Layout.preferredHeight: 38
                         iconOnly: true
                         text: "Close settings (Esc)"
-                        glyph: "\ue711"
+                        glyph: Symbols.close
                         onClicked: root.close()
                     }
                 }
 
-                Text {
+                UiText {
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: Desktop.warning
-                    font.family: "Segoe UI"
                     wrapMode: Text.WordWrap
                     color: Caelestia.error
                 }
@@ -283,7 +276,7 @@ Window {
                             visible: active
                             sourceComponent: root.section.page ?? null
                         }
-                        Text {
+                        UiText {
                             width: options.width
                             height: page.height
                             visible: !root.section.page
@@ -293,7 +286,6 @@ Window {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             wrapMode: Text.WordWrap
-                            font.family: "Segoe UI"
                             font.pixelSize: 16
                             color: Caelestia.muted
                         }

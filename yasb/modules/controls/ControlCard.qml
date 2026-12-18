@@ -32,10 +32,9 @@ Rectangle {
                 Layout.preferredHeight: 44
                 radius: 22
                 color: root.accentIcon ? Caelestia.primary : root.highlighted ? Caelestia.primaryContainer : Caelestia.high
-                Text {
+                MaterialIcon {
                     anchors.centerIn: parent
                     text: root.glyph
-                    font.family: "Segoe Fluent Icons"
                     font.pixelSize: 20
                     color: root.accentIcon ? Caelestia.primaryInk : Caelestia.text
                 }
@@ -43,7 +42,7 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text {
+                UiText {
                     Layout.fillWidth: true
                     text: root.title
                     color: Caelestia.text
@@ -51,7 +50,7 @@ Rectangle {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
-                Text {
+                UiText {
                     Layout.fillWidth: true
                     text: root.subtitle
                     textFormat: Text.PlainText

@@ -7,7 +7,6 @@ import Yasb
 
 Rectangle {
     id: root
-    required property string icons
     User { id: user }
     PowerSession { id: session; Component.onCompleted: refresh() }
 
@@ -24,11 +23,10 @@ Rectangle {
         x: 38; y: 15
         width: 91; height: 91; radius: 46
         color: Caelestia.high
-        Text {
+        MaterialIcon {
             anchors.centerIn: parent
             visible: userPicture.status !== Image.Ready
-            text: "\ue8fa"
-            font.family: root.icons
+            text: Symbols.person
             font.pixelSize: 35
             color: Caelestia.muted
         }
@@ -80,14 +78,13 @@ Rectangle {
         width: Math.min(158, username.implicitWidth + 46)
         height: 34; radius: 17
         color: Caelestia.high
-        Text {
+        MaterialIcon {
             x: 11; anchors.verticalCenter: parent.verticalCenter
-            text: "\ue7f4"
-            font.family: root.icons
+            text: Symbols.desktop_windows
             font.pixelSize: 14
             color: Caelestia.primary
         }
-        Text {
+        UiText {
             id: username
             x: 31; width: parent.width - 42
             anchors.verticalCenter: parent.verticalCenter
@@ -103,15 +100,14 @@ Rectangle {
         x: 102; y: 77
         width: 42; height: 31; radius: 14
         color: Caelestia.primary
-        Text {
+        MaterialIcon {
             anchors.centerIn: parent
-            text: "\ue823"
-            font.family: root.icons
+            text: Symbols.schedule
             font.pixelSize: 16
             color: Caelestia.primaryInk
         }
     }
-    Text {
+    UiText {
         x: 151; y: 81; width: 152
         text: "Activo " + root.uptime(session.uptime)
         elide: Text.ElideRight
