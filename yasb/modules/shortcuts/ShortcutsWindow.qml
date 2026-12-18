@@ -47,9 +47,12 @@ Window {
             if (source !== "All apps" && entry.source !== source) continue
             const keys = entry.keys.join("+").split("+")
             const keyLabels = keys.map(key => root.keyLabel(key))
-            const text = [entry.source, entry.group, entry.description, ...entry.commands,
+            const text = [entry.source, entry.group, entry.description, entry.mode === "resize" ? "alt+r" : "", ...entry.commands,
                 ...keys, ...keyLabels].join(" ").toLowerCase()
             if (chordQuery) {
+                if (entry.mode === "resize" && chordQuery === "alt+r") {
+                    // Include the actions available after entering resize mode.
+                } else
                 if (!entry.keys.some(chord => {
                     const labels = chord.split("+").map(key => root.keyLabel(key).toLowerCase()).join("+")
                     return chord === chordQuery || chord.startsWith(chordQuery + "+")
@@ -266,12 +269,36 @@ Window {
     component ShortcutRow: Rectangle {
         id: shortcut
         required property var entry
-        implicitHeight: Math.max(28, row.implicitHeight + 4)
+        implicitHeight: entry.mode === "resize" ? resizeDetails.implicitHeight + 8 : Math.max(28, row.implicitHeight + 4)
         radius: 4
         color: hover.hovered ? Caelestia.low : "transparent"
         HoverHandler { id: hover }
+        ColumnLayout {
+            id: resizeDetails
+            visible: shortcut.entry.mode === "resize"
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 4
+            spacing: 2
+            ShortcutText {
+                Layout.fillWidth: true
+                text: "Alt + R → " + shortcut.entry.keys.map(key => root.keyLabel(key)).join(" / ")
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: Caelestia.primary
+            }
+            ShortcutText {
+                Layout.fillWidth: true
+                text: shortcut.entry.description
+                font.pixelSize: 13
+                color: Caelestia.text
+                wrapMode: Text.Wrap
+            }
+        }
         RowLayout {
             id: row
+            visible: shortcut.entry.mode !== "resize"
             anchors.fill: parent
             anchors.margins: 2
             spacing: 8
