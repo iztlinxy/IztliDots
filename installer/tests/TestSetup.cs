@@ -43,7 +43,10 @@ internal static class TestSetup
         Directory.CreateDirectory(dir);
         try
         {
-            Setup.CheckSystem();
+            Require(Setup.SupportsSystem(22000, "Client", true, true, "AMD64"), "Accept Windows 11 x64");
+            Require(!Setup.SupportsSystem(20348, "Server", true, true, "AMD64"), "Reject Windows Server");
+            Require(!Setup.SupportsSystem(19045, "Client", true, true, "AMD64"), "Reject Windows 10");
+            Require(!Setup.SupportsSystem(26100, "Client", true, true, "ARM64"), "Reject ARM64");
             using (var current = Process.GetCurrentProcess())
             {
                 Require(Launcher.RunningInSession(current.ProcessName, current.SessionId), "Detect a running process in this session");

@@ -6,6 +6,9 @@ on:
     paths:
       - version.json
       - 'docs/releases/*.md'
+      - 'installer/src/**'
+      - 'installer/tests/**'
+      - 'Scripts/Build-Installer.ps1'
   workflow_dispatch:
 
 permissions:

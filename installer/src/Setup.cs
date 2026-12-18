@@ -56,10 +56,15 @@ internal static class Setup
         int build;
         string value = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", "") as string;
         string type = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "InstallationType", "") as string;
-        if (!int.TryParse(value, out build) || build < 22000 || type != "Client" ||
-            !Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess ||
-            !String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "AMD64", StringComparison.OrdinalIgnoreCase))
+        if (!int.TryParse(value, out build) || !SupportsSystem(build, type, Environment.Is64BitOperatingSystem,
+            Environment.Is64BitProcess, Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE")))
             throw new PlatformNotSupportedException("This edition of YACS requires Windows 11 x64.");
+    }
+
+    internal static bool SupportsSystem(int build, string type, bool os64, bool process64, string architecture)
+    {
+        return build >= 22000 && type == "Client" && os64 && process64 &&
+            String.Equals(architecture, "AMD64", StringComparison.OrdinalIgnoreCase);
     }
 
     internal static string Describe(Dependency dependency)
