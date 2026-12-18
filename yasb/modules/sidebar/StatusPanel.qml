@@ -1,12 +1,16 @@
 import QtQuick
+import "../../settings"
 import "../../components" as Local
 
 Local.SidePanel {
     id: root
-    default property alias panelContent: contentLayer.data
+    default property alias panelContent: panelBody.data
+    property string heading: title
     property real reveal: 0
+    readonly property int padding: 16
 
     dockToBottom: true
+    height: panelColumn.implicitHeight + 2 * (padding + dockInset)
     enter: NumberAnimation {
         target: root
         property: "reveal"
@@ -23,10 +27,13 @@ Local.SidePanel {
     }
     onVisibleChanged: if (!visible) reveal = 0
 
-    readonly property Item contentLayer: Item {
-        id: contentLayer
+    readonly property Column contentLayer: Column {
+        id: panelColumn
         parent: root.backdropItem
-        anchors.fill: parent
+        x: root.padding
+        y: root.padding + root.dockInset
+        width: parent.width - 2 * root.padding - root.dockInset
+        spacing: 8
 
         Binding { target: root.backdropItem; property: "opacity"; value: root.reveal }
         Binding { target: root.backdropItem; property: "scale"; value: 0.85 + 0.15 * root.reveal }
@@ -34,6 +41,20 @@ Local.SidePanel {
             target: root.backdropItem
             property: "transformOrigin"
             value: root.dockToBottom ? Item.BottomLeft : Item.Left
+        }
+
+        UiText {
+            width: parent.width
+            text: root.heading
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            font.pixelSize: 14
+            color: root.theme.colors.text
+        }
+        Column {
+            id: panelBody
+            width: parent.width
+            spacing: panelColumn.spacing
         }
     }
 }

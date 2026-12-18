@@ -9,17 +9,12 @@ Column {
     id: root
     signal dismissed()
     property var pending: null
-    spacing: 10
+    readonly property int tileGap: 8
+    readonly property real tileWidth: (width - tileGap) / 2
     PowerSession { id: session }
-    UiText {
-        text: root.pending ? "¿" + root.pending.label + "?" : "Sesión"
-        color: Caelestia.primary
-        font.pixelSize: 20
-        font.weight: Font.DemiBold
-    }
     Grid {
         columns: 2
-        spacing: 8
+        spacing: root.tileGap
         visible: !root.pending
         Repeater {
             model: [
@@ -32,6 +27,7 @@ Column {
             ]
             delegate: ActionTile {
                 required property var modelData
+                width: root.tileWidth
                 glyph: modelData.glyph
                 text: modelData.label
                 danger: modelData.action === "shutdown"
@@ -40,10 +36,11 @@ Column {
         }
     }
     Row {
-        spacing: 8
+        spacing: root.tileGap
         visible: !!root.pending
-        ActionTile { text: "Cancelar"; glyph: Symbols.close; onClicked: root.pending = null }
+        ActionTile { width: root.tileWidth; text: "Cancelar"; glyph: Symbols.close; onClicked: root.pending = null }
         ActionTile {
+            width: root.tileWidth
             text: "Confirmar"
             glyph: Symbols.check
             selected: true

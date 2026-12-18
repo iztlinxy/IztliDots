@@ -5,7 +5,6 @@ import "../../settings"
 import QtQuick.Controls
 import Yasb
 import Yasb.Bar
-import "../../components" as Local
 
 Button {
     id: root
@@ -61,7 +60,7 @@ Button {
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: width / 2
             color: hover.hovered || icon.activeFocus
                 ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
         }
@@ -90,7 +89,7 @@ Button {
         }
     }
 
-    Local.SidePanel {
+    StatusPanel {
         id: panel
         ownerBar: root.bar
         anchor: root
@@ -99,30 +98,32 @@ Button {
         readonly property int iconCount: pinnedIcons.count + otherIcons.count
         readonly property int columns: Math.max(1, Math.min(5, iconCount))
         readonly property int rows: Math.max(1, Math.ceil(iconCount / columns))
-        width: Math.max(120, columns * 34) + 32
-        height: rows * 34 + 16 + 2 * dockInset
+        Rectangle {
+            width: parent.width
+            height: 14 + panel.rows * 34
+            radius: 24
+            color: root.bar.theme.colors.card
 
-        Grid {
-            x: 16
-            y: panel.dockInset + 8
-            columns: panel.columns
-            Repeater {
-                id: pinnedIcons
-                model: tray.pinnedIcons
-                delegate: TrayIcon {}
+            Grid {
+                anchors.centerIn: parent
+                columns: panel.columns
+                Repeater {
+                    id: pinnedIcons
+                    model: tray.pinnedIcons
+                    delegate: TrayIcon {}
+                }
+                Repeater {
+                    id: otherIcons
+                    model: tray.unpinnedIcons
+                    delegate: TrayIcon {}
+                }
             }
-            Repeater {
-                id: otherIcons
-                model: tray.unpinnedIcons
-                delegate: TrayIcon {}
+            UiText {
+                anchors.centerIn: parent
+                visible: panel.iconCount === 0
+                text: "Sin iconos"
+                color: root.bar.theme.colors.textSecondary
             }
-        }
-        Label {
-            font.family: Typography.sans
-            anchors.centerIn: parent
-            visible: panel.iconCount === 0
-            text: "Sin iconos"
-            color: root.bar.theme.colors.text
         }
     }
 }

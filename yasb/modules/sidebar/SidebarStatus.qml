@@ -14,6 +14,7 @@ Rectangle {
     height: status.implicitHeight + 12
     radius: 14
     color: Caelestia.card
+    readonly property font panelTitleFont: Qt.font({ family: Typography.sans, pixelSize: 14 })
     property BackdropPopup currentPanel: null
 
     component Icon: StatusItem {
@@ -33,6 +34,8 @@ Rectangle {
             active: Desktop.enabled("notifications")
             sourceComponent: Builtin.Notifications {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.iconSize: 16
                 settings.badgeColor: Caelestia.primary
                 settings.icon: Symbols.notifications
@@ -48,6 +51,8 @@ Rectangle {
             active: Desktop.enabled("keyboard")
             sourceComponent: Builtin.Language {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.label: ""
                 settings.alternateLabel: ""
                 settings.icon: Symbols.keyboard
@@ -60,6 +65,8 @@ Rectangle {
             active: Desktop.enabled("volume")
             sourceComponent: Builtin.Volume {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.label: ""
                 settings.scrollStep: Desktop.volumeStep
                 settings.icons: [Symbols.volume_mute, Symbols.volume_down, Symbols.volume_down_alt, Symbols.volume_up]
@@ -75,6 +82,8 @@ Rectangle {
             active: Desktop.enabled("microphone")
             sourceComponent: Builtin.Microphone {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.label: ""
                 settings.icon: Symbols.mic
                 settings.mutedIcon: Symbols.mic_off
@@ -89,6 +98,8 @@ Rectangle {
             active: Desktop.enabled("network")
             sourceComponent: Builtin.Network {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.label: ""
                 settings.hideIfEthernet: false
                 settings.wifiIcons: Symbols.wifiLevels
@@ -107,6 +118,8 @@ Rectangle {
             active: Desktop.enabled("bluetooth")
             sourceComponent: Builtin.Bluetooth {
                 bar: root.bar
+                settings.popupTitleFont: root.panelTitleFont
+                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
                 settings.label: ""
                 settings.connectedColor: Caelestia.primary
                 settings.offColor: Caelestia.outline

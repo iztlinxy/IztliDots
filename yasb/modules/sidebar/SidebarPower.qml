@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import Yasb.Bar
-import "../../components"
 import "../../settings"
 
 T.Button {
@@ -27,19 +26,17 @@ T.Button {
         font.pixelSize: 18
         color: Caelestia.primary
     }
-    SidePanel {
+    StatusPanel {
         id: panel
         ownerBar: root.bar
         anchor: root
         title: "Sesión"
-        dockToBottom: true
-        width: 344 + dockInset
-        height: actions.implicitHeight + 40 + dockInset
+        heading: actions.pending ? "¿" + actions.pending.label + "?" : title
+        width: 324
         onVisibleChanged: if (!visible) actions.pending = null
         SessionMenu {
             id: actions
-            x: 20
-            y: panel.dockInset + 18
+            width: parent.width
             onDismissed: panel.close()
         }
     }

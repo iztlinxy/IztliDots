@@ -51,92 +51,78 @@ Button {
         ownerBar: root.bar
         anchor: root
         title: "Perfil de energía"
-        width: 300
-        height: panelBody.implicitHeight + 32 + 2 * dockInset
-        Column {
-            id: panelBody
-            x: 16; y: 16 + panel.dockInset
-            width: parent.width - 32 - panel.dockInset
-            spacing: 8
-            Label {
-                font.family: Typography.sans
-                width: parent.width
-                text: "Perfil de energía: " + root.activePlan
-                wrapMode: Text.Wrap
-                font.pixelSize: 14
-                color: root.bar.theme.colors.text
-            }
+        heading: title + ": " + root.activePlan
+
+        Rectangle {
+            width: parent.width
+            height: 48
+            radius: 24
+            color: root.bar.theme.colors.card
             Rectangle {
-                width: parent.width
-                height: 48
-                radius: 24
-                color: root.bar.theme.colors.card
-                Rectangle {
-                    id: selection
-                    x: options.x + (Math.max(0, root.activeIndex) + 0.5) * options.width / root.mainPlans.length - width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 40; height: 40
-                    radius: 20
-                    visible: root.activeIndex >= 0
-                    color: root.bar.theme.colors.selected
-                    Behavior on x {
-                        enabled: panel.visible && selection.visible
-                        NumberAnimation { duration: 145; easing.type: Easing.OutCubic }
-                    }
+                id: selection
+                x: options.x + (Math.max(0, root.activeIndex) + 0.5) * options.width / root.mainPlans.length - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40; height: 40
+                radius: 20
+                visible: root.activeIndex >= 0
+                color: root.bar.theme.colors.selected
+                Behavior on x {
+                    enabled: panel.visible && selection.visible
+                    NumberAnimation { duration: 145; easing.type: Easing.OutCubic }
                 }
-                Row {
-                    id: options
-                    anchors.fill: parent
-                    anchors.margins: 4
-                    Repeater {
-                        model: root.mainPlans
-                        delegate: Button {
-                            id: option
-                            font.family: Typography.sans
-                            required property var modelData
-                            readonly property bool selected: modelData.id === PowerPlans.activeId
-                            readonly property bool available: PowerPlans.plans.some(plan => plan.id === modelData.id)
-                            width: parent.width / root.mainPlans.length
-                            height: parent.height
-                            padding: 0
-                            hoverEnabled: true
-                            enabled: available && !PowerPlans.loading
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.name: modelData.name
-                            Accessible.checkable: true
-                            Accessible.checked: selected
-                            onClicked: PowerPlans.selectPlan(modelData.id)
-                            background: Item {
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: 40; height: 40
-                                    radius: 20
-                                    color: !option.selected && (option.hovered || option.activeFocus)
-                                        ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
-                                    border.width: option.activeFocus ? 1 : 0
-                                    border.color: root.bar.theme.colors.text
-                                }
+            }
+            Row {
+                id: options
+                anchors.fill: parent
+                anchors.margins: 4
+                Repeater {
+                    model: root.mainPlans
+                    delegate: Button {
+                        id: option
+                        font.family: Typography.sans
+                        required property var modelData
+                        readonly property bool selected: modelData.id === PowerPlans.activeId
+                        readonly property bool available: PowerPlans.plans.some(plan => plan.id === modelData.id)
+                        width: parent.width / root.mainPlans.length
+                        height: parent.height
+                        padding: 0
+                        hoverEnabled: true
+                        enabled: available && !PowerPlans.loading
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: modelData.name
+                        Accessible.checkable: true
+                        Accessible.checked: selected
+                        onClicked: PowerPlans.selectPlan(modelData.id)
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 40; height: 40
+                                radius: 20
+                                color: !option.selected && (option.hovered || option.activeFocus)
+                                    ? Qt.alpha(root.bar.theme.colors.text, 0.12) : "transparent"
+                                border.width: option.activeFocus ? 1 : 0
+                                border.color: root.bar.theme.colors.text
                             }
-                            contentItem: Item {
-                                PowerProfileIcon {
-                                    anchors.centerIn: parent
-                                    width: 22; height: 22
-                                    profile: option.modelData.icon
-                                    color: Qt.alpha(root.bar.theme.colors.text, option.available ? 1 : 0.35)
-                                }
+                        }
+                        contentItem: Item {
+                            PowerProfileIcon {
+                                anchors.centerIn: parent
+                                width: 22; height: 22
+                                profile: option.modelData.icon
+                                color: Qt.alpha(root.bar.theme.colors.text, option.available ? 1 : 0.35)
                             }
                         }
                     }
                 }
             }
-            Label {
-                font.family: Typography.sans
-                width: parent.width
-                visible: PowerPlans.loading || PowerPlans.error !== ""
-                text: PowerPlans.error || "Actualizando planes..."
-                wrapMode: Text.Wrap
-                color: root.bar.theme.colors.text
-            }
+        }
+        Label {
+            font.family: Typography.sans
+            width: parent.width
+            visible: PowerPlans.loading || PowerPlans.error !== ""
+            text: PowerPlans.error || "Actualizando planes..."
+            wrapMode: Text.Wrap
+            color: root.bar.theme.colors.text
         }
     }
 }

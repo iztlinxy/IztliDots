@@ -1,6 +1,5 @@
 import QtQuick
 import "../../settings"
-import QtQuick.Controls
 import Yasb.Widgets as Builtin
 
 Builtin.Battery {
@@ -32,24 +31,22 @@ Builtin.Battery {
         ownerBar: root.bar
         anchor: root
         title: "Batería"
-        width: 220
-        height: details.implicitHeight + 32 + 2 * dockInset
+        heading: title + " · " + root.info.percent + " %"
 
-        Column {
-            id: details
-            x: 16
-            y: 16 + panel.dockInset
-            spacing: 4
-            Label {
-                font.family: Typography.sans
-                text: `Batería · ${root.info.percent} %`
-                color: root.bar.theme.colors.text
-                font.pixelSize: 16
-            }
-            Label {
-                font.family: Typography.sans
+        Rectangle {
+            width: parent.width
+            height: 48
+            radius: height / 2
+            color: root.bar.theme.colors.card
+
+            UiText {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
                 text: root.info.charging ? "Cargando" : root.pluggedIn ? "Conectada a la corriente" : "En batería"
-                color: root.bar.theme.colors.textSecondary
+                color: root.bar.theme.colors.text
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
             }
         }
     }

@@ -25,10 +25,11 @@ Loader {
             if (!popup) continue
             const surface = popup.backdropItem
             const rectangle = surface as Rectangle
+            let hoverSurface = surface
             if (rectangle && ownerBar.edge === "left") {
-                nativeStyle.createObject(rectangle, { ownerBar, popup: popup, nativeSurface: rectangle })
+                hoverSurface = nativeStyle.createObject(rectangle, { ownerBar, popup: popup, nativeSurface: rectangle }) ?? surface
             }
-            if (surface) panelHover = popupHover.createObject(surface, { parent: surface })
+            if (hoverSurface) panelHover = popupHover.createObject(hoverSurface, { parent: hoverSurface })
             panel = popup
             break
         }
