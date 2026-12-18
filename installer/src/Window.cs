@@ -13,7 +13,7 @@ internal sealed class SetupWindow : Form
     static readonly Color Ink = Color.FromArgb(249, 225, 232);
     static readonly Color Muted = Color.FromArgb(210, 188, 197);
     readonly TextBox destination;
-    readonly Button browse, install, close;
+    readonly Button browse, install, close, uninstall;
     readonly Label message;
     readonly ProgressBar progress;
     bool busy, ready;
@@ -80,6 +80,8 @@ internal sealed class SetupWindow : Form
         Controls.Add(progress);
         close = ActionButton("Cancel", 449, 447, 116, false);
         close.Click += delegate { Close(); };
+        uninstall = ActionButton("Uninstall", 269, 447, 130, false);
+        uninstall.Click += Uninstall;
         install = ActionButton("Install YACS", 577, 447, 155, true);
         destination.TextChanged += delegate { RefreshAction(); };
         RefreshAction();
@@ -97,8 +99,39 @@ internal sealed class SetupWindow : Form
     void RefreshAction()
     {
         if (ready) return;
-        try { install.Text = Deployment.CanUpdate(destination.Text.Trim().TrimEnd('\\')) ? "Update YACS" : "Install YACS"; }
-        catch (Exception) { install.Text = "Install YACS"; }
+        string root = destination.Text.Trim().TrimEnd('\\');
+        try
+        {
+            uninstall.Enabled = Deployment.CanRemove(root);
+            install.Text = Deployment.CanUpdate(root) ? "Update YACS" : "Install YACS";
+        }
+        catch (Exception) { uninstall.Enabled = false; install.Text = "Install YACS"; }
+    }
+
+    async void Uninstall(object sender, EventArgs e)
+    {
+        string root = destination.Text.Trim().TrimEnd('\\');
+        if (MessageBox.Show(this, "Remove managed YACS files from " + root +
+            "? Modified and personal files will be kept. YASB and GlazeWM will remain installed.",
+            "Uninstall YACS", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        busy = true;
+        install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = uninstall.Enabled = false;
+        progress.Visible = true;
+        try
+        {
+            int preserved = await Task.Run(() => Deployment.Remove(root));
+            message.Text = "YACS removed. Personal or modified files retained: " + preserved + ".";
+            install.Enabled = true;
+            close.Text = "Finish";
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        finally
+        {
+            busy = false;
+            progress.Visible = false;
+            close.Enabled = browse.Enabled = destination.Enabled = install.Enabled = true;
+            RefreshAction();
+        }
     }
 
     static Label Caption(string text, int x, int y, int w, int h, float size, Color color, bool bold = false)
@@ -159,7 +192,7 @@ internal sealed class SetupWindow : Form
             return;
         }
         busy = true;
-        install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = false;
+        install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = uninstall.Enabled = false;
         progress.Visible = true;
         try
         {
@@ -199,6 +232,8 @@ internal sealed class SetupWindow : Form
                 progress.Visible = false;
                 install.Enabled = close.Enabled = true;
                 browse.Enabled = destination.Enabled = !ready;
+                uninstall.Enabled = false;
+                if (!ready) RefreshAction();
             }
         }
     }

@@ -123,11 +123,16 @@ internal static class Setup
 
     internal static void CheckDestination(string root)
     {
+        CheckPath(root);
+        if (File.Exists(root) || Directory.Exists(root))
+            throw new IOException("Already exists: " + root + ". YACS does not overwrite folders.");
+    }
+
+    internal static void CheckPath(string root)
+    {
         if (String.IsNullOrWhiteSpace(root) || root.Length < 4 || root[1] != ':' || root[2] != '\\' ||
             Path.GetFullPath(root).TrimEnd('\\') != root || root.Length > 160 || root.EndsWith(".") || root.EndsWith(" "))
             throw new IOException("Choose a new local folder with a path of up to 160 characters.");
-        if (File.Exists(root) || Directory.Exists(root))
-            throw new IOException("Already exists: " + root + ". YACS does not overwrite folders.");
     }
 
     static Stream Payload()

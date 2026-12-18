@@ -95,6 +95,46 @@ internal static class Deployment
         return comparison < 0 || (comparison == 0 && oldBeta < newBeta);
     }
 
+    internal static bool CanRemove(string root)
+    {
+        Setup.CheckPath(root);
+        if (!Directory.Exists(root) || !File.Exists(Path.Combine(root, Inventory))) return false;
+        ReadInventory(root);
+        VersionAt(root);
+        return true;
+    }
+
+    internal static int Remove(string root)
+    {
+        if (!CanRemove(root)) throw new IOException("This folder is not a managed YACS installation.");
+        string running = System.Windows.Forms.Application.ExecutablePath;
+        if (running.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Run YACS Setup from outside the installation folder to uninstall.");
+        var baseline = ReadInventory(root);
+        var files = Files(root).ToArray();
+        var removable = new List<string>();
+        int preserved = 0;
+        foreach (string file in files)
+        {
+            string relative = file.Substring(root.Length + 1);
+            if (relative.Equals(Inventory, StringComparison.OrdinalIgnoreCase)) continue;
+            string hash;
+            if (baseline.TryGetValue(relative, out hash) && Hash(file).Equals(hash, StringComparison.OrdinalIgnoreCase))
+                removable.Add(file);
+            else preserved++;
+        }
+        // Check locks before deleting any managed files.
+        foreach (string file in removable)
+            using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+        foreach (string file in removable.OrderBy(f => f.EndsWith("version.json", StringComparison.OrdinalIgnoreCase) ? 1 : 0))
+            File.Delete(file);
+        File.Delete(Path.Combine(root, Inventory));
+        foreach (string directory in Directory.GetDirectories(root, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+            if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory);
+        if (!Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root);
+        return preserved;
+    }
+
     internal static string Update(string root, string executable)
     {
         if (!CanUpdate(root)) throw new IOException("This installation cannot be updated with this version.");

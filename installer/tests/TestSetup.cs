@@ -96,6 +96,12 @@ internal static class TestSetup
             Require(Directory.Exists(backup) && File.ReadAllText(config) == "local customization" &&
                 File.ReadAllText(Path.Combine(root, "personal.txt")) == "personal", "Preserve local changes and backup");
             Require(!Deployment.CanUpdate(root), "Reject same-version updates");
+            Require(!Deployment.CanRemove(existing), "Reject unmanaged folders");
+            int preserved = Deployment.Remove(root);
+            Require(preserved == 2 && File.ReadAllText(config) == "local customization" &&
+                File.ReadAllText(Path.Combine(root, "personal.txt")) == "personal" &&
+                !File.Exists(Path.Combine(root, "YACS.exe")) && Directory.Exists(backup),
+                "Uninstall preserves modified files and backups");
             string original = Environment.GetEnvironmentVariable("YASB_CONFIG_HOME");
             var cmd = Launcher.Command(root, @"C:\a\yasbc.exe", @"C:\b\glazewm.exe", false);
             Require(cmd.EnvironmentVariables["YASB_CONFIG_HOME"] == Path.Combine(root, "yasb") &&
