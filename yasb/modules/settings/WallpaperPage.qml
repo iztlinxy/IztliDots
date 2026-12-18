@@ -13,6 +13,7 @@ Column {
     required property string screenName
     signal revealRequested(Item item)
     readonly property bool dialogVisible: wallpaperPicker.visible || accentPopup.visible
+    readonly property size dialogBounds: Qt.size(Window.width - 20, Window.height - 20)
     property string currentWallpaper: ""
 
     Component.onCompleted: {
@@ -38,8 +39,8 @@ Column {
         id: wallpaperPicker
         parent: Overlay.overlay
         anchors.centerIn: parent
-        width: Math.min(540, root.Window.width - 20)
-        height: Math.min(348, root.Window.height - 20)
+        width: Math.min(540, root.dialogBounds.width)
+        height: Math.min(348, root.dialogBounds.height)
         currentPath: root.currentWallpaper
         onClosed: if (root.visible) wallpaperButton.forceActiveFocus()
     }
@@ -48,7 +49,7 @@ Column {
         id: accentPopup
         parent: Overlay.overlay
         anchors.centerIn: parent
-        width: Math.min(320, root.Window.width - 20)
+        width: Math.min(320, root.dialogBounds.width)
         implicitHeight: accentOptions.implicitHeight + 2 * padding
         padding: 16
         modal: true
