@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -17,6 +18,7 @@ internal sealed class SetupWindow : Form
     readonly Label message;
     readonly ProgressBar progress;
     bool busy, ready;
+    CancellationTokenSource cancellation;
 
     internal SetupWindow()
     {
@@ -76,24 +78,43 @@ internal sealed class SetupWindow : Form
             "Previous YACS installations were detected.";
         message = Caption(previous + " Space, permissions and integrity will be checked during setup.", 267, 309, 465, 82, 10, Muted);
         Controls.Add(message);
+        var log = new LinkLabel { Text = "View setup log", Bounds = new Rectangle(269, 390, 160, 26),
+            LinkColor = Pink, ActiveLinkColor = Ink, BackColor = Paper };
+        log.LinkClicked += delegate {
+            try { SetupDiagnostics.Open(); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
+        Controls.Add(log);
         progress = new ProgressBar { Bounds = new Rectangle(269, 420, 463, 5), Style = ProgressBarStyle.Marquee, Visible = false };
         Controls.Add(progress);
         close = ActionButton("Cancel", 449, 447, 116, false);
-        close.Click += delegate { Close(); };
+        close.Click += delegate {
+            if (busy && cancellation != null) RequestCancellation();
+            else if (!busy) Close();
+        };
         uninstall = ActionButton("Uninstall", 269, 447, 130, false);
         uninstall.Click += Uninstall;
         install = ActionButton("Install YACS", 577, 447, 155, true);
         destination.TextChanged += delegate { RefreshAction(); };
         RefreshAction();
-        Shown += delegate {
-            string previousDetails = Setup.PreviousInstallations();
-            if (previousDetails != "None detected")
-                MessageBox.Show(this, previousDetails, "Previous YACS installations", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        };
         install.Click += Install;
         CancelButton = close;
-        FormClosing += (s, e) => { if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
+        FormClosing += (s, e) => {
+            if (busy && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                if (cancellation != null) RequestCancellation();
+            }
+        };
         ResumeLayout(true);
+    }
+
+    void RequestCancellation()
+    {
+        cancellation.Cancel();
+        close.Enabled = false;
+        message.Text = "Cancellation requested. Waiting for the current dependency installer to finish.";
+        SetupDiagnostics.Write("Cancellation requested.");
     }
 
     void RefreshAction()
@@ -124,7 +145,11 @@ internal sealed class SetupWindow : Form
             install.Enabled = true;
             close.Text = "Finish";
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception ex)
+        {
+            SetupDiagnostics.Write(ex.GetType().Name + ": " + ex.Message);
+            MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         finally
         {
             busy = false;
@@ -205,10 +230,28 @@ internal sealed class SetupWindow : Form
             }
             if (!update) Setup.CheckDestination(root);
             var path = Application.ExecutablePath;
-            IProgress<string> status = new Progress<string>(text => message.Text = text);
+            cancellation = new CancellationTokenSource();
+            var token = cancellation.Token;
+            close.Enabled = true;
+            close.Text = "Cancel";
+            IProgress<string> status = new Progress<string>(text => {
+                SetupDiagnostics.Write(text);
+                if (!token.IsCancellationRequested) message.Text = text;
+            });
+            await Task.Run(() => {
+                foreach (var app in Dependency.All)
+                {
+                    token.ThrowIfCancellationRequested();
+                    DependencyInstaller.Install(app, status.Report);
+                }
+            });
+            token.ThrowIfCancellationRequested();
+            cancellation.Dispose();
+            cancellation = null;
+            close.Enabled = false;
+            message.Text = "Verifying and preparing the desktop…";
+            SetupDiagnostics.Write(message.Text);
             string backup = await Task.Run(() => {
-                foreach (var app in Dependency.All) DependencyInstaller.Install(app, status.Report);
-                status.Report("Verifying and preparing the desktop…");
                 if (update) return Deployment.Update(root, path);
                 Setup.InstallFiles(root, path);
                 return null;
@@ -219,14 +262,21 @@ internal sealed class SetupWindow : Form
             install.Text = "Open YACS";
             close.Text = "Finish";
         }
+        catch (OperationCanceledException)
+        {
+            message.Text = "Setup cancelled. Dependencies already installed remain on your system.";
+            SetupDiagnostics.Write(message.Text);
+        }
         catch (Exception ex)
         {
+            SetupDiagnostics.Write(ex.GetType().Name + ": " + ex.Message);
             message.Text = ready ? "You can open YACS.exe from the installation folder." : "Setup did not complete. You can try again.";
             MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
             busy = false;
+            if (cancellation != null) { cancellation.Dispose(); cancellation = null; }
             if (!IsDisposed)
             {
                 progress.Visible = false;

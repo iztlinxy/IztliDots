@@ -44,6 +44,7 @@ internal static class Setup
         }
         catch (Exception ex)
         {
+            if (!preview) SetupDiagnostics.Write(ex.GetType().Name + ": " + ex.Message);
             if (preview) Console.Error.WriteLine(ex.Message);
             else MessageBox.Show(ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 1;
