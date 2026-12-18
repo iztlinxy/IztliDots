@@ -13,7 +13,6 @@ internal sealed class SetupWindow : Form
     static readonly Color Ink = Color.FromArgb(249, 225, 232);
     static readonly Color Muted = Color.FromArgb(210, 188, 197);
     readonly TextBox destination;
-    readonly CheckBox login;
     readonly Button browse, install, close;
     readonly Label message;
     readonly ProgressBar progress;
@@ -71,13 +70,11 @@ internal sealed class SetupWindow : Form
             using (var dialog = new FolderBrowserDialog { Description = "Choose a folder in which to create the YACS subfolder." })
                 if (dialog.ShowDialog(this) == DialogResult.OK) destination.Text = Path.Combine(dialog.SelectedPath, "YACS");
         };
-        login = new CheckBox { Text = "Open YACS when signing in to Windows", Bounds = new Rectangle(269, 309, 456, 32) };
-        Controls.Add(login);
         string detection = Setup.PreviousInstallations();
         string previous = detection == "None detected" ? "No previous installations detected." :
             detection == "Application registry inaccessible" ? "The application registry could not be read." :
             "Previous YACS installations were detected.";
-        message = Caption(previous + " Space, permissions and integrity will be checked during setup.", 267, 352, 465, 58, 10, Muted);
+        message = Caption(previous + " Space, permissions and integrity will be checked during setup.", 267, 309, 465, 82, 10, Muted);
         Controls.Add(message);
         progress = new ProgressBar { Bounds = new Rectangle(269, 420, 463, 5), Style = ProgressBarStyle.Marquee, Visible = false };
         Controls.Add(progress);
@@ -136,9 +133,8 @@ internal sealed class SetupWindow : Form
     async void Install(object sender, EventArgs e)
     {
         string root = destination.Text.Trim().TrimEnd('\\');
-        bool autostart = login.Checked;
         busy = true;
-        install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = login.Enabled = false;
+        install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = false;
         progress.Visible = true;
         try
         {
@@ -149,14 +145,13 @@ internal sealed class SetupWindow : Form
                 Close();
                 return;
             }
-            string startup = autostart ? Setup.Startup : null;
-            Setup.CheckDestination(root, Setup.Shortcut, startup);
+            Setup.CheckDestination(root);
             var path = Application.ExecutablePath;
             IProgress<string> status = new Progress<string>(text => message.Text = text);
             await Task.Run(() => {
                 foreach (var app in Dependency.All) DependencyInstaller.Install(app, status.Report);
                 status.Report("Verifying and preparing the desktop…");
-                Setup.InstallFiles(root, Setup.Shortcut, startup, path);
+                Setup.InstallFiles(root, path);
             });
             ready = true;
             message.Text = "YACS is installed. Close any independently running YASB or GlazeWM instances before opening it.";
@@ -165,7 +160,7 @@ internal sealed class SetupWindow : Form
         }
         catch (Exception ex)
         {
-            message.Text = ready ? "You can open YACS from Start." : "Setup did not complete. You can try again.";
+            message.Text = ready ? "You can open YACS.exe from the installation folder." : "Setup did not complete. You can try again.";
             MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
@@ -175,7 +170,7 @@ internal sealed class SetupWindow : Form
             {
                 progress.Visible = false;
                 install.Enabled = close.Enabled = true;
-                browse.Enabled = destination.Enabled = login.Enabled = !ready;
+                browse.Enabled = destination.Enabled = !ready;
             }
         }
     }

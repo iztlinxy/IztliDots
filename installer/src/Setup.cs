@@ -4,7 +4,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -12,8 +11,6 @@ internal static class Setup
 {
     internal const string LauncherName = "YACS.exe";
     internal static readonly string DefaultRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "YACS");
-    internal static readonly string Shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "YACS.lnk");
-    internal static readonly string Startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "YACS.lnk");
 
     [STAThread]
     static int Main(string[] args)
@@ -32,11 +29,11 @@ internal static class Setup
             CheckSystem();
             if (preview)
             {
-                CheckPackageAndSpace(DefaultRoot, Shortcut, null);
+                CheckPackageAndSpace(DefaultRoot);
                 Console.WriteLine("YACS " + BuildInfo.Version + " | " + DefaultRoot);
                 foreach (var dep in Dependency.All) Console.WriteLine(dep.Name + " | " + Describe(dep));
                 Console.WriteLine("Previous YACS installations | " + PreviousInstallations());
-                CheckDestination(DefaultRoot, Shortcut, null);
+                CheckDestination(DefaultRoot);
                 Console.WriteLine("Simulation completed without changes.");
             }
             else if (args.Length == 0 && Path.GetFileName(Application.ExecutablePath).Equals(LauncherName, StringComparison.OrdinalIgnoreCase))
@@ -74,8 +71,6 @@ internal static class Setup
     {
         var found = new System.Collections.Generic.List<string>();
         if (Directory.Exists(DefaultRoot)) found.Add(DefaultRoot);
-        foreach (var shortcut in new[] { Shortcut, Startup })
-            if (File.Exists(shortcut)) found.Add(shortcut);
         foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
         {
             try
@@ -113,7 +108,7 @@ internal static class Setup
         return dir;
     }
 
-    internal static void CheckPackageAndSpace(string root, string shortcut, string startup)
+    internal static void CheckPackageAndSpace(string root)
     {
         using (var stream = Payload())
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
@@ -123,19 +118,16 @@ internal static class Setup
             string dir = WritableDirectory(root);
             if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < required)
                 throw new IOException("Insufficient space on the destination drive.");
-            WritableDirectory(shortcut);
-            if (startup != null) WritableDirectory(startup);
         }
     }
 
-    internal static void CheckDestination(string root, string shortcut, string startup)
+    internal static void CheckDestination(string root)
     {
         if (String.IsNullOrWhiteSpace(root) || root.Length < 4 || root[1] != ':' || root[2] != '\\' ||
             Path.GetFullPath(root).TrimEnd('\\') != root || root.Length > 160 || root.EndsWith(".") || root.EndsWith(" "))
             throw new IOException("Choose a new local folder with a path of up to 160 characters.");
-        foreach (var path in new[] { root, shortcut, startup })
-            if (path != null && (File.Exists(path) || Directory.Exists(path)))
-                throw new IOException("Already exists: " + path + ". YACS does not overwrite folders or shortcuts.");
+        if (File.Exists(root) || Directory.Exists(root))
+            throw new IOException("Already exists: " + root + ". YACS does not overwrite folders.");
     }
 
     static Stream Payload()
@@ -150,38 +142,12 @@ internal static class Setup
         return stream;
     }
 
-    static void WriteShortcut(string path, string target)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var temp = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".lnk");
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
-        try
-        {
-            dynamic link = shell.CreateShortcut(temp);
-            try
-            {
-                link.TargetPath = target;
-                link.WorkingDirectory = Path.GetDirectoryName(target);
-                link.Description = "Open the YACS desktop";
-                link.Save();
-            }
-            finally { Marshal.FinalReleaseComObject(link); }
-            File.Move(temp, path);
-        }
-        finally
-        {
-            Marshal.FinalReleaseComObject(shell);
-            File.Delete(temp);
-        }
-    }
-
     // Publish only after checking and extracting the whole package to a sibling folder.
-    internal static void InstallFiles(string root, string shortcut, string startup, string executable)
+    internal static void InstallFiles(string root, string executable)
     {
-        CheckDestination(root, shortcut, startup);
-        CheckPackageAndSpace(root, shortcut, startup);
+        CheckDestination(root);
+        CheckPackageAndSpace(root);
         string stage = Path.Combine(Path.GetDirectoryName(root), ".yacs-" + Guid.NewGuid().ToString("N"));
-        bool moved = false, linked = false;
         try
         {
             using (var stream = Payload())
@@ -193,20 +159,6 @@ internal static class Setup
                 if (!File.Exists(Path.Combine(stage, item))) throw new InvalidDataException("Missing " + item);
             File.Copy(executable, Path.Combine(stage, LauncherName));
             Directory.Move(stage, root);
-            moved = true;
-            WriteShortcut(shortcut, Path.Combine(root, LauncherName));
-            linked = true;
-            if (startup != null)
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(startup));
-                File.Copy(shortcut, startup);
-            }
-        }
-        catch
-        {
-            if (linked) File.Delete(shortcut);
-            if (moved) Directory.Move(root, stage);
-            throw;
         }
         finally
         {
@@ -236,7 +188,7 @@ internal static class Setup
         if (yasb == null || glaze == null) throw new IOException("YASB 3 and GlazeWM are required to start YACS.");
         int session = Process.GetCurrentProcess().SessionId;
         if (new[] { "yasb", "glazewm" }.Any(name => Process.GetProcessesByName(name).Any(p => p.SessionId == session)))
-            throw new InvalidOperationException("Close YASB and GlazeWM in your session, then open YACS from Start.");
+            throw new InvalidOperationException("Close YASB and GlazeWM in your session, then open YACS.exe from its installation folder.");
         using (var bar = Process.Start(Command(root, yasb, glaze, true)))
         {
             if (bar.WaitForExit(2500) && bar.ExitCode != 0)
