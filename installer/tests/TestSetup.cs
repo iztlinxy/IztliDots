@@ -48,9 +48,9 @@ internal static class TestSetup
         try
         {
             Setup.CheckSystem();
-            Require(Dependency.CompatibleWingetVersion("Version: 3.0.1") == "3.0.1", "Accept YASB 3 from WinGet");
-            Require(Dependency.CompatibleWingetVersion("Version: 2.9.0") == null, "Reject YASB 2 from WinGet");
-            Require(Dependency.CompatibleWingetVersion("No package found") == null, "Reject unknown WinGet output");
+            Require(DependencyInstaller.CompatibleWingetVersion("Version: 3.0.1") == "3.0.1", "Accept YASB 3 from WinGet");
+            Require(DependencyInstaller.CompatibleWingetVersion("Version: 2.9.0") == null, "Reject YASB 2 from WinGet");
+            Require(DependencyInstaller.CompatibleWingetVersion("No package found") == null, "Reject unknown WinGet output");
             Require(Setup.DefaultRoot == Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "YACS"),
                 "Default path in the user .config folder");
             foreach (var dependency in Dependency.All)

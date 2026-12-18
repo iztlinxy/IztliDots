@@ -154,7 +154,7 @@ internal sealed class SetupWindow : Form
             var path = Application.ExecutablePath;
             IProgress<string> status = new Progress<string>(text => message.Text = text);
             await Task.Run(() => {
-                foreach (var app in Dependency.All) app.Install(status.Report);
+                foreach (var app in Dependency.All) DependencyInstaller.Install(app, status.Report);
                 status.Report("Verifying and preparing the desktop…");
                 Setup.InstallFiles(root, Setup.Shortcut, startup, path);
             });
