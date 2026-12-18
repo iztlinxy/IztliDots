@@ -41,6 +41,8 @@ Window {
             ? query.replace(/\s*\+\s*/g, "+") : ""
         const terms = query.split(/\s+/).filter(Boolean)
         const groupsByTitle = new Map()
+        const firstGroups = ["YASB · Desktop", "GlazeWM · Window focus",
+            "GlazeWM · Move windows", "GlazeWM · Resize mode"]
         for (const entry of Catalog.entries) {
             if (source !== "All apps" && entry.source !== source) continue
             const keys = entry.keys.join("+").split("+")
@@ -55,15 +57,17 @@ Window {
                 })) continue
             } else if (!terms.every(term => text.includes(term))) continue
 
-            const title = entry.mode === "resize" ? "Resize mode" : entry.group
-            const heading = entry.source === title ? title : entry.source + " · " + title
+            const heading = entry.source === entry.group ? entry.group : entry.source + " · " + entry.group
             if (!groupsByTitle.has(heading)) {
-                const firstGroups = ["YASB · Desktop", "GlazeWM · Window focus", "GlazeWM · Move windows"]
                 const position = firstGroups.indexOf(heading)
                 const order = position >= 0 ? position : firstGroups.length + groupsByTitle.size
                 groupsByTitle.set(heading, {title: heading, order: order, entries: []})
             }
-            groupsByTitle.get(heading).entries.push(entry)
+            const entries = groupsByTitle.get(heading).entries
+            if (entry.group === "Resize mode" && entry.mode === "global")
+                entries.unshift(entry)
+            else
+                entries.push(entry)
         }
         return Array.from(groupsByTitle.values()).sort((left, right) => left.order - right.order)
     }
@@ -73,7 +77,8 @@ Window {
         for (const group of groups) {
             const column = columns.reduce((shortest, candidate) => candidate.rows < shortest.rows ? candidate : shortest)
             column.groups.push(group)
-            column.rows += 2 + group.entries.reduce((rows, entry) => rows + entry.keys.length, 0)
+            column.rows += 2 + group.entries.reduce((rows, entry) => rows
+                + (entry.mode === "resize" ? 1 : entry.keys.length), 0)
         }
         return columns
     }
@@ -271,15 +276,26 @@ Window {
             anchors.margins: 2
             spacing: 8
 
-            Column {
+            Flow {
+                id: keyBindings
                 Layout.preferredWidth: Math.min(124, shortcut.width * 0.43)
                 spacing: 3
                 Repeater {
                     model: shortcut.entry.keys
                     delegate: Row {
                         id: chord
+                        required property int index
                         required property string modelData
+                        width: shortcut.entry.mode === "resize" ? implicitWidth : keyBindings.width
                         spacing: 3
+                        ShortcutText {
+                            visible: shortcut.entry.mode === "resize" && chord.index > 0
+                            height: 22
+                            verticalAlignment: Text.AlignVCenter
+                            text: "or"
+                            color: Caelestia.muted
+                            font.pixelSize: 11
+                        }
                         Repeater {
                             model: chord.modelData.split("+")
                             delegate: Rectangle {

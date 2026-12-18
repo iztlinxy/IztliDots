@@ -2,10 +2,10 @@
 .pragma library
 
 var entries = [
-    {"source":"GlazeWM","group":"Window size","keys":["h","left"],"description":"Decrease window width by 2%.","mode":"resize","commands":["resize --width -2%"]},
-    {"source":"GlazeWM","group":"Window size","keys":["l","right"],"description":"Increase window width by 2%.","mode":"resize","commands":["resize --width +2%"]},
-    {"source":"GlazeWM","group":"Window size","keys":["k","up"],"description":"Increase window height by 2%.","mode":"resize","commands":["resize --height +2%"]},
-    {"source":"GlazeWM","group":"Window size","keys":["j","down"],"description":"Decrease window height by 2%.","mode":"resize","commands":["resize --height -2%"]},
+    {"source":"GlazeWM","group":"Resize mode","keys":["h","left"],"description":"Narrow the window by 2%.","mode":"resize","commands":["resize --width -2%"]},
+    {"source":"GlazeWM","group":"Resize mode","keys":["l","right"],"description":"Widen the window by 2%.","mode":"resize","commands":["resize --width +2%"]},
+    {"source":"GlazeWM","group":"Resize mode","keys":["k","up"],"description":"Make the window 2% taller.","mode":"resize","commands":["resize --height +2%"]},
+    {"source":"GlazeWM","group":"Resize mode","keys":["j","down"],"description":"Make the window 2% shorter.","mode":"resize","commands":["resize --height -2%"]},
     {"source":"GlazeWM","group":"Resize mode","keys":["escape","enter"],"description":"Exit resize mode.","mode":"resize","commands":["wm-disable-binding-mode --name resize"]},
     {"source":"GlazeWM","group":"Window focus","keys":["alt+h","alt+left"],"description":"Focus the window to the left.","mode":"global","commands":["focus --direction left"]},
     {"source":"GlazeWM","group":"Window focus","keys":["alt+right"],"description":"Focus the window to the right.","mode":"global","commands":["focus --direction right"]},
@@ -19,7 +19,7 @@ var entries = [
     {"source":"GlazeWM","group":"Window size","keys":["alt+p"],"description":"Increase window width by 2%.","mode":"global","commands":["resize --width +2%"]},
     {"source":"GlazeWM","group":"Window size","keys":["alt+o"],"description":"Increase window height by 2%.","mode":"global","commands":["resize --height +2%"]},
     {"source":"GlazeWM","group":"Window size","keys":["alt+i"],"description":"Decrease window height by 2%.","mode":"global","commands":["resize --height -2%"]},
-    {"source":"GlazeWM","group":"Window size","keys":["alt+r"],"description":"Enter resize mode. Use H/J/K/L or arrow keys to resize.","mode":"global","commands":["wm-enable-binding-mode --name resize"]},
+    {"source":"GlazeWM","group":"Resize mode","keys":["alt+r"],"description":"Enter resize mode.","mode":"global","commands":["wm-enable-binding-mode --name resize"]},
     {"source":"GlazeWM","group":"Window management","keys":["alt+shift+p"],"description":"Pause or resume GlazeWM and its shortcuts.","mode":"global","commands":["wm-toggle-pause"]},
     {"source":"GlazeWM","group":"Window management","keys":["alt+v"],"description":"Change the direction used for new tiled windows.","mode":"global","commands":["toggle-tiling-direction"]},
     {"source":"GlazeWM","group":"Window management","keys":["alt+shift+space"],"description":"Toggle the focused window between floating and tiled, centered when floating.","mode":"global","commands":["toggle-floating --centered"]},
