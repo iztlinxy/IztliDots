@@ -9,7 +9,7 @@ el EXE y su archivo `.sha256` en la misma carpeta. El EXE incluye los dots.
 Abre PowerShell en esa carpeta y ajusta el nombre a la versión descargada.
 
 ```powershell
-$exe = '.\YACS-Setup-v0.1.0-x64.exe'
+$exe = '.\YACS-Setup-v0.1.1-x64.exe'
 $expected = ((Get-Content -LiteralPath "$exe.sha256" -Raw).Trim() -split '\s+')[0]
 (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -eq $expected
 ```

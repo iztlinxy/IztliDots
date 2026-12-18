@@ -9,7 +9,7 @@ in the same folder. The EXE contains the desktop configuration. Open PowerShell
 in that folder and substitute the name of the version you downloaded.
 
 ```powershell
-$exe = '.\YACS-Setup-v0.1.0-x64.exe'
+$exe = '.\YACS-Setup-v0.1.1-x64.exe'
 $expected = ((Get-Content -LiteralPath "$exe.sha256" -Raw).Trim() -split '\s+')[0]
 (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -eq $expected
 ```
