@@ -10,6 +10,7 @@ param([switch]$Test)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$source = Join-Path $root 'installer\src'
 $version = (& "$PSScriptRoot\Get-DotfilesVersion.ps1").Version
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $out = Join-Path $root 'dist'
@@ -18,13 +19,19 @@ $zip = Join-Path $out "YACS-v$version.zip"
 $setup = Join-Path $out "YACS-Setup-v$version-x64.exe"
 
 # Only tracked runtime files. Never include local .env, logs, or maintenance tools.
-$tracked = git -C $root ls-files -- yasb glazewm/config.yaml
+$tracked = git -C $root ls-files -- yasb glazewm/config.yaml version.json Scripts
 if ($LASTEXITCODE -ne 0) { throw 'Se necesita un repositorio Git.' }
+$requiredFiles = @(
+    'version.json', 'Scripts/Get-DotfilesVersion.ps1', 'Scripts/Set-DotfilesEnvironment.ps1',
+    'glazewm/config.yaml', 'yasb/config.yaml', 'yasb/.env.example', 'yasb/settings/Desktop.qml'
+)
 $files = @($tracked | Where-Object {
-    $_ -cmatch '^(glazewm/config\.yaml|yasb/(config\.yaml|\.env\.example|.+\.(qml|js|svg|ps1)|.+/qmldir))$'
-}) + @('version.json','Scripts/Get-DotfilesVersion.ps1','Scripts/Set-DotfilesEnvironment.ps1')
-foreach ($required in 'glazewm/config.yaml','yasb/config.yaml','yasb/settings/Desktop.qml') {
-    if ($required -notin $files) { throw "Falta $required" }
+    $_ -cin $requiredFiles -or
+    $_ -cmatch '^yasb/(components|layouts|modules|services|settings|themes|widgets)/(.+\.(qml|js|svg)|(.+/)?qmldir)$' -or
+    $_ -cmatch '^yasb/services/[^/]+\.ps1$'
+})
+foreach ($required in $requiredFiles) {
+    if ($required -cnotin $files) { throw "Falta $required" }
 }
 
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -56,9 +63,9 @@ internal static class BuildInfo {
 $common = @('/nologo','/platform:x64','/optimize+','/codepage:65001',
     '/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll',
     '/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll',
-    "/resource:$zip,dots.zip", $metadata, "$root\installer\Setup.cs", "$root\installer\Window.cs",
-    "$root\installer\Dependencies.cs")
-& $csc /target:winexe "/out:$setup" "/win32manifest:$root\installer\app.manifest" @common
+    "/resource:$zip,dots.zip", $metadata, "$source\Setup.cs", "$source\Window.cs",
+    "$source\Dependencies.cs")
+& $csc /target:winexe "/out:$setup" "/win32manifest:$source\app.manifest" @common
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar YACS Setup.' }
 foreach ($artifact in $zip, $setup) {
     $digest = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash
@@ -67,7 +74,7 @@ foreach ($artifact in $zip, $setup) {
 
 if ($Test) {
     $runner = Join-Path $out 'TestSetup.exe'
-    & $csc /target:exe /main:TestSetup "/out:$runner" @common "$root\tests\TestSetup.cs"
+    & $csc /target:exe /main:TestSetup "/out:$runner" @common "$root\installer\tests\TestSetup.cs"
     if ($LASTEXITCODE -ne 0) { throw 'Error al compilar las pruebas.' }
     & $runner $setup
     if ($LASTEXITCODE -ne 0) { throw 'Fallaron las pruebas del instalador.' }

@@ -132,8 +132,25 @@ Las preferencias de YACS se guardan por usuario en
 `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`.
 
 El [script de configuración](Scripts/Set-DotfilesEnvironment.ps1) solo prepara
-las rutas. La utilidad opcional `Scripts\maintenance\Remove-DefaultUserFolders.ps1`
-puede eliminar carpetas personales de forma permanente y se ejecuta por separado.
+las rutas. Para guardar opciones privadas, copia [yasb/.env.example](yasb/.env.example)
+a `yasb/.env`. Git ignora ese archivo.
+
+</details>
+
+<details>
+<summary>Organización del repositorio</summary>
+
+| Carpeta | Contenido |
+| --- | --- |
+| [yasb](yasb/) y [glazewm](glazewm/) | Configuración del escritorio que usa el lanzador. |
+| [Scripts](Scripts/) | Comandos de configuración, versión y compilación. |
+| [installer/src](installer/src/) y [installer/tests](installer/tests/) | Código y pruebas del instalador de Windows. |
+| [tests](tests/) | Pruebas del escritorio y del número de versión. |
+| [docs](docs/) | Guía de instalación, capturas y notas de versión. |
+| [.github/workflows](.github/workflows/) | Automatización de GitHub Releases. |
+
+Los paquetes compilados se generan localmente en `dist/`. Las instrucciones
+para construirlos y probarlos están en la [guía del instalador](docs/instalador.md#construir-y-verificar).
 
 </details>
 

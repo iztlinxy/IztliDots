@@ -87,7 +87,8 @@ internal static class TestSetup
             foreach (string item in new[] { "version.json", "YACS.exe", @"yasb\config.yaml", @"glazewm\config.yaml",
                 @"yasb\services\Get-Hardware.ps1", @"yasb\settings\qmldir", @"yasb\modules\launcher\Actions.js", @"yasb\modules\dashboard\dashboard-cat.svg" })
                 Require(File.Exists(Path.Combine(root, item)), item);
-            foreach (string item in new[] { @"yasb\.env", @"yasb\yasb.log", @"yasb\.qmlls.ini", @"Scripts\maintenance", @".git" })
+            foreach (string item in new[] { @"yasb\.env", @"yasb\yasb.log", @"yasb\.qmlls.ini", @"yasb\.qmllint.ini",
+                @"Scripts\maintenance", @"Scripts\Build-Installer.ps1", ".git", ".vscode", "installer", "docs", "tests", "dist" })
                 Require(!File.Exists(Path.Combine(root, item)) && !Directory.Exists(Path.Combine(root, item)), "Excluir " + item);
             Refuse(() => Setup.InstallFiles(root, menu + ".lnk", null, setup), "No sobrescribir instalación");
             Refuse(() => Setup.CheckDestination(root + "2", menu, null), "No sobrescribir acceso directo");
