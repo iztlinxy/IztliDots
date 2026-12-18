@@ -140,7 +140,7 @@ internal sealed class SetupWindow : Form
         {
             if (ready)
             {
-                await Task.Run(() => Setup.Launch(root));
+                await Task.Run(() => Launcher.Launch(root));
                 busy = false;
                 Close();
                 return;

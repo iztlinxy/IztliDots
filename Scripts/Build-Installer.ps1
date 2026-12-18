@@ -72,7 +72,7 @@ $common = @('/nologo','/platform:x64','/optimize+','/codepage:65001',
     '/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll',
     '/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll',
     "/resource:$zip,dots.zip", $metadata, "$source\Setup.cs", "$source\Window.cs",
-    "$source\Dependencies.cs", "$source\DependencyInstaller.cs")
+    "$source\Dependencies.cs", "$source\DependencyInstaller.cs", "$source\Launcher.cs")
 & $csc /target:winexe "/out:$setup" "/win32manifest:$source\app.manifest" @common
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar YACS Setup.' }
 foreach ($artifact in $zip, $setup) {

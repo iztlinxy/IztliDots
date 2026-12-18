@@ -88,7 +88,7 @@ internal static class TestSetup
                 Require(!File.Exists(Path.Combine(root, item)) && !Directory.Exists(Path.Combine(root, item)), "Exclude " + item);
             Refuse(() => Setup.InstallFiles(root, setup), "Do not overwrite installation");
             string original = Environment.GetEnvironmentVariable("YASB_CONFIG_HOME");
-            var cmd = Setup.Command(root, @"C:\a\yasbc.exe", @"C:\b\glazewm.exe", false);
+            var cmd = Launcher.Command(root, @"C:\a\yasbc.exe", @"C:\b\glazewm.exe", false);
             Require(cmd.EnvironmentVariables["YASB_CONFIG_HOME"] == Path.Combine(root, "yasb") &&
                 cmd.Arguments == "start --config \"" + Path.Combine(root, @"glazewm\config.yaml") + "\"" &&
                 Environment.GetEnvironmentVariable("YASB_CONFIG_HOME") == original, "Process-local paths");

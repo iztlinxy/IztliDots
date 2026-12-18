@@ -37,7 +37,7 @@ internal static class Setup
                 Console.WriteLine("Simulation completed without changes.");
             }
             else if (args.Length == 0 && Path.GetFileName(Application.ExecutablePath).Equals(LauncherName, StringComparison.OrdinalIgnoreCase))
-                Launch(AppDomain.CurrentDomain.BaseDirectory);
+                Launcher.Launch(AppDomain.CurrentDomain.BaseDirectory);
             else if (args.Length == 0) Application.Run(new SetupWindow());
             else return 2;
             return 0;
@@ -166,34 +166,4 @@ internal static class Setup
         }
     }
 
-    internal static ProcessStartInfo Command(string root, string yasb, string glaze, bool bar)
-    {
-        string config = Path.Combine(root, @"glazewm\config.yaml");
-        var cmd = new ProcessStartInfo(bar ? yasb : glaze, bar ? "start" : "start --config \"" + config + "\"")
-        {
-            UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root
-        };
-        cmd.EnvironmentVariables["YASB_CONFIG_HOME"] = Path.Combine(root, "yasb");
-        cmd.EnvironmentVariables["GLAZEWM_CONFIG_PATH"] = config;
-        cmd.EnvironmentVariables["PATH"] = Path.GetDirectoryName(glaze) + ";" + Path.GetDirectoryName(yasb) + ";" + cmd.EnvironmentVariables["PATH"];
-        return cmd;
-    }
-
-    internal static void Launch(string root)
-    {
-        if (!File.Exists(Path.Combine(root, @"yasb\config.yaml")) || !File.Exists(Path.Combine(root, @"glazewm\config.yaml")))
-            throw new IOException("YACS configuration files were not found.");
-        var yasb = Dependency.Yasb.Find();
-        var glaze = Dependency.Glaze.Find();
-        if (yasb == null || glaze == null) throw new IOException("YASB 3 and GlazeWM are required to start YACS.");
-        int session = Process.GetCurrentProcess().SessionId;
-        if (new[] { "yasb", "glazewm" }.Any(name => Process.GetProcessesByName(name).Any(p => p.SessionId == session)))
-            throw new InvalidOperationException("Close YASB and GlazeWM in your session, then open YACS.exe from its installation folder.");
-        using (var bar = Process.Start(Command(root, yasb, glaze, true)))
-        {
-            if (bar.WaitForExit(2500) && bar.ExitCode != 0)
-                throw new IOException("YASB could not start. Check the log with yasbc log.");
-        }
-        Process.Start(Command(root, yasb, glaze, false)).Dispose();
-    }
 }
