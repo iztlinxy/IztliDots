@@ -48,6 +48,18 @@ Las secciones de **Updates** a **About** están en desarrollo.
 
 ## Primer inicio
 
+### Instalador para Windows 11 x64
+
+Abre el ejecutable **YACS-Setup** de tu versión, elige una carpeta nueva y pulsa
+**Instalar YACS**. El asistente incluye los dots y descarga YASB 3 Dev y
+GlazeWM si faltan. Puedes abrir el escritorio desde **Inicio → YACS** y
+elegir que YACS se abra al iniciar sesión.
+
+Consulta la [guía del instalador](docs/instalador.md) para compilar el EXE
+desde este repositorio, comprobarlo o retirar YACS.
+
+### Instalación manual desde el repositorio
+
 Necesitas Windows 11, [YASB Reborn 3.0 con QML](https://docs.yasb.dev/preview/)
 y [GlazeWM](https://github.com/glzr-io/glazewm). YASB 2 es incompatible con esta configuración.
 
