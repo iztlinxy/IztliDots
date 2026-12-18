@@ -22,7 +22,7 @@ internal sealed class SetupWindow : Form
     internal SetupWindow()
     {
         SuspendLayout();
-        Text = "Instalación de YACS";
+        Text = "YACS Setup";
         BackColor = Paper;
         ForeColor = Ink;
         Font = new Font("Segoe UI", 10);
@@ -39,10 +39,10 @@ internal sealed class SetupWindow : Form
         sidebar.Controls.Add(Caption("YACS", 24, 25, 180, 55, 27, Pink, true));
         sidebar.Controls.Add(Caption("Yet Another Caelestia Style", 26, 80, 202, 34, 9, Ink));
         sidebar.Controls.Add(Caption("WINDOWS 11   /   X64", 26, 431, 180, 28, 9, Pink, true));
-        sidebar.Controls.Add(Caption("Versión " + BuildInfo.Version, 26, 456, 180, 30, 10, Ink));
+        sidebar.Controls.Add(Caption("Version " + BuildInfo.Version, 26, 456, 180, 30, 10, Ink));
 
-        Controls.Add(Caption("Configura tu escritorio", 263, 20, 480, 50, 21, Ink, true));
-        Controls.Add(Caption("Comprobación de aplicaciones instaladas. YACS no modifica ni instala estas dependencias.", 266, 77, 466, 52, 10, Muted));
+        Controls.Add(Caption("Configure your desktop", 263, 20, 480, 50, 21, Ink, true));
+        Controls.Add(Caption("Compatible applications are reused. Missing dependencies will be installed. Zebar is excluded.", 266, 77, 466, 52, 10, Muted));
 
         int y = 139;
         for (int i = 0; i < Dependency.All.Length; i++)
@@ -53,41 +53,41 @@ internal sealed class SetupWindow : Form
             try
             {
                 var found = app.Detect();
-                status = found == null ? "No detectado" : found.Version + (found.Compatible ? "" : " · incompatible");
+                status = found == null ? "Install required" : found.Version + (found.Compatible ? "" : " · incompatible");
             }
-            catch (Exception) { status = "Error de detección"; }
+            catch (Exception) { status = "Detection error"; }
             var badge = Caption(status, 455, y, 276, 33, 10, Pink);
             badge.TextAlign = ContentAlignment.MiddleRight;
             Controls.Add(badge);
             y += 36;
         }
 
-        Controls.Add(Caption("Carpeta de instalación", 267, 224, 360, 30, 10, Ink, true));
+        Controls.Add(Caption("Installation folder", 267, 224, 360, 30, 10, Ink, true));
         destination = new TextBox { Text = Setup.DefaultRoot, Bounds = new Rectangle(269, 264, 354, 30),
             BackColor = Card, ForeColor = Ink, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 11) };
         Controls.Add(destination);
-        browse = ActionButton("Elegir…", 634, 258, 98, false);
+        browse = ActionButton("Browse…", 634, 258, 98, false);
         browse.Click += delegate {
-            using (var dialog = new FolderBrowserDialog { Description = "Elige la carpeta donde se creará la subcarpeta YACS." })
+            using (var dialog = new FolderBrowserDialog { Description = "Choose a folder in which to create the YACS subfolder." })
                 if (dialog.ShowDialog(this) == DialogResult.OK) destination.Text = Path.Combine(dialog.SelectedPath, "YACS");
         };
-        login = new CheckBox { Text = "Abrir YACS al iniciar sesión en Windows", Bounds = new Rectangle(269, 309, 456, 32) };
+        login = new CheckBox { Text = "Open YACS when signing in to Windows", Bounds = new Rectangle(269, 309, 456, 32) };
         Controls.Add(login);
         string detection = Setup.PreviousInstallations();
-        string previous = detection == "No detectadas" ? "Sin instalaciones anteriores detectadas." :
-            detection == "Registro de aplicaciones no accesible" ? "No se pudo consultar el registro de aplicaciones." :
-            "Se detectaron instalaciones anteriores de YACS.";
-        message = Caption(previous + " Se comprobarán espacio, permisos e integridad al instalar.", 267, 352, 465, 58, 10, Muted);
+        string previous = detection == "None detected" ? "No previous installations detected." :
+            detection == "Application registry inaccessible" ? "The application registry could not be read." :
+            "Previous YACS installations were detected.";
+        message = Caption(previous + " Space, permissions and integrity will be checked during setup.", 267, 352, 465, 58, 10, Muted);
         Controls.Add(message);
         progress = new ProgressBar { Bounds = new Rectangle(269, 420, 463, 5), Style = ProgressBarStyle.Marquee, Visible = false };
         Controls.Add(progress);
-        close = ActionButton("Cancelar", 449, 447, 116, false);
+        close = ActionButton("Cancel", 449, 447, 116, false);
         close.Click += delegate { Close(); };
-        install = ActionButton("Instalar YACS", 577, 447, 155, true);
+        install = ActionButton("Install YACS", 577, 447, 155, true);
         Shown += delegate {
             string previousDetails = Setup.PreviousInstallations();
-            if (previousDetails != "No detectadas")
-                MessageBox.Show(this, previousDetails, "YACS anteriores", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (previousDetails != "None detected")
+                MessageBox.Show(this, previousDetails, "Previous YACS installations", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
         install.Click += Install;
         CancelButton = close;
@@ -154,17 +154,18 @@ internal sealed class SetupWindow : Form
             var path = Application.ExecutablePath;
             IProgress<string> status = new Progress<string>(text => message.Text = text);
             await Task.Run(() => {
-                status.Report("Verificando y preparando el escritorio…");
+                foreach (var app in Dependency.All) app.Install(status.Report);
+                status.Report("Verifying and preparing the desktop…");
                 Setup.InstallFiles(root, Setup.Shortcut, startup, path);
             });
             ready = true;
-            message.Text = "YACS está instalado. Para abrirlo necesitas YASB 3 y GlazeWM 3 compatibles.";
-            install.Text = "Abrir YACS";
-            close.Text = "Finalizar";
+            message.Text = "YACS is installed. Close any independently running YASB or GlazeWM instances before opening it.";
+            install.Text = "Open YACS";
+            close.Text = "Finish";
         }
         catch (Exception ex)
         {
-            message.Text = ready ? "Puedes abrir YACS desde Inicio." : "No se completó la instalación. Puedes volver a intentarlo.";
+            message.Text = ready ? "You can open YACS from Start." : "Setup did not complete. You can try again.";
             MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally

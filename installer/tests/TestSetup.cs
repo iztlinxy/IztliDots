@@ -48,37 +48,42 @@ internal static class TestSetup
         try
         {
             Setup.CheckSystem();
+            Require(Dependency.CompatibleWingetVersion("Version: 3.0.1") == "3.0.1", "Accept YASB 3 from WinGet");
+            Require(Dependency.CompatibleWingetVersion("Version: 2.9.0") == null, "Reject YASB 2 from WinGet");
+            Require(Dependency.CompatibleWingetVersion("No package found") == null, "Reject unknown WinGet output");
+            Require(Setup.DefaultRoot == Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "YACS"),
+                "Default path in the user .config folder");
             foreach (var dependency in Dependency.All)
             {
                 var found = dependency.Detect();
-                Require(found == null || (File.Exists(found.Path) && found.Version != null), "Detección " + dependency.Name);
+                Require(found == null || (File.Exists(found.Path) && found.Version != null), "Detection " + dependency.Name);
             }
-            Require(!String.IsNullOrEmpty(Setup.PreviousInstallations()), "Detección de YACS anteriores");
+            Require(!String.IsNullOrEmpty(Setup.PreviousInstallations()), "Previous YACS detection");
             Setup.CheckPackageAndSpace(root, menu, startup);
-            Require(!Directory.GetFiles(dir, ".yacs-check-*", SearchOption.AllDirectories).Any(), "Permisos sin archivos residuales");
+            Require(!Directory.GetFiles(dir, ".yacs-check-*", SearchOption.AllDirectories).Any(), "Permissions without leftover files");
             using (var stored = Assembly.LoadFile(setup).GetManifestResourceStream("dots.zip"))
-                Require(Dependency.Hash(stored) == BuildInfo.Hash, "ZIP del ejecutable");
+                Require(Dependency.Hash(stored) == BuildInfo.Hash, "Executable ZIP");
 
             // A failed shortcut must not leave a partial installation.
             string blocked = Path.Combine(dir, "file");
             File.WriteAllText(blocked, "preserve");
-            Refuse(() => Setup.InstallFiles(root, menu, Path.Combine(blocked, "YACS.lnk"), setup), "Fallo del segundo acceso directo");
-            Require(!Directory.Exists(root) && !File.Exists(menu) && File.ReadAllText(blocked) == "preserve", "Reversión");
+            Refuse(() => Setup.InstallFiles(root, menu, Path.Combine(blocked, "YACS.lnk"), setup), "Second shortcut failure");
+            Require(!Directory.Exists(root) && !File.Exists(menu) && File.ReadAllText(blocked) == "preserve", "Rollback");
 
             Setup.InstallFiles(root, menu, startup, setup);
-            Require(File.Exists(startup) && File.Exists(menu), "Accesos directos aislados");
+            Require(File.Exists(startup) && File.Exists(menu), "Isolated shortcuts");
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             dynamic link = shell.CreateShortcut(menu);
-            Require(link.TargetPath == Path.Combine(root, "YACS.exe"), "Destino del acceso directo");
+            Require(link.TargetPath == Path.Combine(root, "YACS.exe"), "Shortcut target");
             Marshal.FinalReleaseComObject(link);
             Marshal.FinalReleaseComObject(shell);
             foreach (string item in new[] { "version.json", "YACS.exe", "LICENSE", 
                 @"docs\licenses\GPL-3.0.txt", @"docs\licenses\notices.md", @"yasb\config.yaml", @"glazewm\config.yaml",
                 @"yasb\services\Get-Hardware.ps1", @"yasb\settings\qmldir", @"yasb\modules\launcher\Actions.js", @"yasb\modules\dashboard\dashboard-cat.svg" })
                 Require(File.Exists(Path.Combine(root, item)), item);
-            Require(Directory.GetFiles(root, ".env*", SearchOption.AllDirectories).Length == 0, "Excluir archivos .env");
+            Require(Directory.GetFiles(root, ".env*", SearchOption.AllDirectories).Length == 0, "Exclude .env files");
             var fonts = Directory.GetFiles(Path.Combine(root, @"yasb\fonts"), "*.ttf", SearchOption.AllDirectories);
-            Require(fonts.Length == 4, "Cuatro fuentes locales para YACS");
+            Require(fonts.Length == 4, "Four local YACS fonts");
             foreach (string font in fonts)
             {
                 using (var reader = new BinaryReader(File.OpenRead(font)))
@@ -87,20 +92,20 @@ internal static class TestSetup
             foreach (string item in new[] { @"yasb\yasb.log", @"yasb\.qmlls.ini", @"yasb\.qmllint.ini",
                 @"Scripts\maintenance", @"Scripts\Build-Installer.ps1", ".git", ".vscode", "installer",
                 @"docs\previews", @"docs\releases", @"docs\en", @"docs\es", "tests", "dist" })
-                Require(!File.Exists(Path.Combine(root, item)) && !Directory.Exists(Path.Combine(root, item)), "Excluir " + item);
-            Refuse(() => Setup.InstallFiles(root, menu + ".lnk", null, setup), "No sobrescribir instalación");
-            Refuse(() => Setup.CheckDestination(root + "2", menu, null), "No sobrescribir acceso directo");
+                Require(!File.Exists(Path.Combine(root, item)) && !Directory.Exists(Path.Combine(root, item)), "Exclude " + item);
+            Refuse(() => Setup.InstallFiles(root, menu + ".lnk", null, setup), "Do not overwrite installation");
+            Refuse(() => Setup.CheckDestination(root + "2", menu, null), "Do not overwrite shortcut");
             string original = Environment.GetEnvironmentVariable("YASB_CONFIG_HOME");
             var cmd = Setup.Command(root, @"C:\a\yasbc.exe", @"C:\b\glazewm.exe", false);
             Require(cmd.EnvironmentVariables["YASB_CONFIG_HOME"] == Path.Combine(root, "yasb") &&
                 cmd.Arguments == "start --config \"" + Path.Combine(root, @"glazewm\config.yaml") + "\"" &&
-                Environment.GetEnvironmentVariable("YASB_CONFIG_HOME") == original, "Rutas aisladas por proceso");
+                Environment.GetEnvironmentVariable("YASB_CONFIG_HOME") == original, "Process-local paths");
 
             Application.EnableVisualStyles();
             using (var window = new SetupWindow())
             {
                 foreach (Control control in window.Controls)
-                    if (control is TextBox) control.Text = @"C:\Users\Alex\AppData\Local\YACS";
+                    if (control is TextBox) control.Text = @"C:\Users\Alex\.config\YACS";
                 window.PerformAutoScale();
                 window.PerformLayout();
                 using (var image = new Bitmap(window.ClientSize.Width, window.ClientSize.Height))

@@ -11,7 +11,7 @@ using Microsoft.Win32;
 internal static class Setup
 {
     internal const string LauncherName = "YACS.exe";
-    internal static readonly string DefaultRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YACS");
+    internal static readonly string DefaultRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "YACS");
     internal static readonly string Shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "YACS.lnk");
     internal static readonly string Startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "YACS.lnk");
 
@@ -35,9 +35,9 @@ internal static class Setup
                 CheckPackageAndSpace(DefaultRoot, Shortcut, null);
                 Console.WriteLine("YACS " + BuildInfo.Version + " | " + DefaultRoot);
                 foreach (var dep in Dependency.All) Console.WriteLine(dep.Name + " | " + Describe(dep));
-                Console.WriteLine("YACS anteriores | " + PreviousInstallations());
+                Console.WriteLine("Previous YACS installations | " + PreviousInstallations());
                 CheckDestination(DefaultRoot, Shortcut, null);
-                Console.WriteLine("Simulación completada sin cambios.");
+                Console.WriteLine("Simulation completed without changes.");
             }
             else if (args.Length == 0 && Path.GetFileName(Application.ExecutablePath).Equals(LauncherName, StringComparison.OrdinalIgnoreCase))
                 Launch(AppDomain.CurrentDomain.BaseDirectory);
@@ -61,13 +61,13 @@ internal static class Setup
         if (!int.TryParse(value, out build) || build < 22000 || type != "Client" ||
             !Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess ||
             !String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "AMD64", StringComparison.OrdinalIgnoreCase))
-            throw new PlatformNotSupportedException("Esta edición de YACS requiere Windows 11 x64.");
+            throw new PlatformNotSupportedException("This edition of YACS requires Windows 11 x64.");
     }
 
     internal static string Describe(Dependency dependency)
     {
         var found = dependency.Detect();
-        return found == null ? "No detectado" : found.Version + (found.Compatible ? "" : " · incompatible") + " | " + found.Path;
+        return found == null ? "Not detected" : found.Version + (found.Compatible ? "" : " · incompatible") + " | " + found.Path;
     }
 
     internal static string PreviousInstallations()
@@ -92,10 +92,10 @@ internal static class Setup
                         }
                 }
             }
-            catch (System.Security.SecurityException) { found.Add("Registro de aplicaciones no accesible"); }
-            catch (UnauthorizedAccessException) { found.Add("Registro de aplicaciones no accesible"); }
+            catch (System.Security.SecurityException) { found.Add("Application registry inaccessible"); }
+            catch (UnauthorizedAccessException) { found.Add("Application registry inaccessible"); }
         }
-        return found.Count == 0 ? "No detectadas" : String.Join("; ", found.Distinct());
+        return found.Count == 0 ? "None detected" : String.Join("; ", found.Distinct());
     }
 
     // Probe the nearest existing directory without leaving files behind.
@@ -104,7 +104,7 @@ internal static class Setup
         string dir = Path.GetDirectoryName(Path.GetFullPath(path));
         while (!Directory.Exists(dir))
         {
-            if (String.IsNullOrEmpty(dir)) throw new IOException("No existe la unidad de destino.");
+            if (String.IsNullOrEmpty(dir)) throw new IOException("The destination drive does not exist.");
             dir = Path.GetDirectoryName(dir);
         }
         string probe = Path.Combine(dir, ".yacs-check-" + Guid.NewGuid().ToString("N"));
@@ -122,7 +122,7 @@ internal static class Setup
                 new FileInfo(Application.ExecutablePath).Length + 1024 * 1024);
             string dir = WritableDirectory(root);
             if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < required)
-                throw new IOException("Espacio insuficiente en la unidad de destino.");
+                throw new IOException("Insufficient space on the destination drive.");
             WritableDirectory(shortcut);
             if (startup != null) WritableDirectory(startup);
         }
@@ -132,10 +132,10 @@ internal static class Setup
     {
         if (String.IsNullOrWhiteSpace(root) || root.Length < 4 || root[1] != ':' || root[2] != '\\' ||
             Path.GetFullPath(root).TrimEnd('\\') != root || root.Length > 160 || root.EndsWith(".") || root.EndsWith(" "))
-            throw new IOException("Elige una carpeta local nueva con una ruta de hasta 160 caracteres.");
+            throw new IOException("Choose a new local folder with a path of up to 160 characters.");
         foreach (var path in new[] { root, shortcut, startup })
             if (path != null && (File.Exists(path) || Directory.Exists(path)))
-                throw new IOException("Ya existe " + path + ". YACS no reemplaza carpetas ni accesos directos.");
+                throw new IOException("Already exists: " + path + ". YACS does not overwrite folders or shortcuts.");
     }
 
     static Stream Payload()
@@ -144,7 +144,7 @@ internal static class Setup
         if (stream == null || Dependency.Hash(stream) != BuildInfo.Hash)
         {
             if (stream != null) stream.Dispose();
-            throw new InvalidDataException("El paquete de YACS está incompleto o dañado.");
+            throw new InvalidDataException("The YACS package is incomplete or damaged.");
         }
         stream.Position = 0;
         return stream;
@@ -162,7 +162,7 @@ internal static class Setup
             {
                 link.TargetPath = target;
                 link.WorkingDirectory = Path.GetDirectoryName(target);
-                link.Description = "Abrir el escritorio YACS";
+                link.Description = "Open the YACS desktop";
                 link.Save();
             }
             finally { Marshal.FinalReleaseComObject(link); }
@@ -190,7 +190,7 @@ internal static class Setup
             foreach (string item in new[] { "version.json", @"yasb\config.yaml", @"glazewm\config.yaml", @"yasb\settings\Desktop.qml",
                 @"yasb\settings\Typography.qml", @"yasb\settings\Symbols.qml", @"yasb\fonts\GoogleSansFlex\GoogleSansFlex.ttf",
                 @"yasb\fonts\Rubik.ttf", @"yasb\fonts\CaskaydiaCoveNerdFont-Regular.ttf", @"yasb\fonts\MaterialSymbolsRounded.ttf" })
-                if (!File.Exists(Path.Combine(stage, item))) throw new InvalidDataException("Falta " + item);
+                if (!File.Exists(Path.Combine(stage, item))) throw new InvalidDataException("Missing " + item);
             File.Copy(executable, Path.Combine(stage, LauncherName));
             Directory.Move(stage, root);
             moved = true;
@@ -230,17 +230,17 @@ internal static class Setup
     internal static void Launch(string root)
     {
         if (!File.Exists(Path.Combine(root, @"yasb\config.yaml")) || !File.Exists(Path.Combine(root, @"glazewm\config.yaml")))
-            throw new IOException("No se encuentran los archivos de configuración de YACS.");
+            throw new IOException("YACS configuration files were not found.");
         var yasb = Dependency.Yasb.Find();
         var glaze = Dependency.Glaze.Find();
-        if (yasb == null || glaze == null) throw new IOException("Se requieren YASB 3 y GlazeWM para iniciar YACS.");
+        if (yasb == null || glaze == null) throw new IOException("YASB 3 and GlazeWM are required to start YACS.");
         int session = Process.GetCurrentProcess().SessionId;
         if (new[] { "yasb", "glazewm" }.Any(name => Process.GetProcessesByName(name).Any(p => p.SessionId == session)))
-            throw new InvalidOperationException("Cierra YASB y GlazeWM en tu sesión y vuelve a abrir YACS desde Inicio.");
+            throw new InvalidOperationException("Close YASB and GlazeWM in your session, then open YACS from Start.");
         using (var bar = Process.Start(Command(root, yasb, glaze, true)))
         {
             if (bar.WaitForExit(2500) && bar.ExitCode != 0)
-                throw new IOException("YASB no pudo iniciar. Consulta el registro con yasbc log.");
+                throw new IOException("YASB could not start. Check the log with yasbc log.");
         }
         Process.Start(Command(root, yasb, glaze, false)).Dispose();
     }
