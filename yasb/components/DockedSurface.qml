@@ -18,9 +18,10 @@ Canvas {
         const origin = ownerBar.mapToGlobal(0, 0)
         const x = fromLeft ? origin.x + ownerBar.width - 1 : origin.x - panelWidth + 1
         const bottomDocked = dockToBottom || spanFrame
+        const top = (spanFrame ? ownerBar.Screen.virtualY : origin.y) + inset
         const bottom = (bottomDocked ? frameBottom : origin.y + ownerBar.height) - inset
         const y = bottomDocked ? bottom - panelHeight : Math.min(anchorCenter - panelHeight / 2, bottom - panelHeight)
-        return Qt.point(Math.round(x), Math.round(Math.max(origin.y + inset, y)))
+        return Qt.point(Math.round(x), Math.round(Math.max(top, y)))
     }
 
     onInkChanged: requestPaint()
