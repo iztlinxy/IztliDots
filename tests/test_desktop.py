@@ -1,5 +1,6 @@
 """Regression tests for the desktop. No live YASB instance or devices required."""
 
+import json
 import os
 import re
 import subprocess
@@ -95,9 +96,23 @@ Item {
         glazewm_keys = [key for row in GLAZE["keybindings"] for key in row["bindings"]]
         self.assertEqual(len(glazewm_keys), len(set(glazewm_keys)), "Duplicate GlazeWM shortcut")
 
-        # The Settings shortcut is configured independently of GlazeWM.
-        other_yasb_keys = {key for name, key in yasb_keys.items() if name != "settingsKey"}
-        self.assertFalse(other_yasb_keys.intersection(glazewm_keys), "Duplicate global shortcut")
+        self.assertFalse(set(yasb_keys.values()).intersection(glazewm_keys), "Duplicate global shortcut")
+
+        catalog = (YASB / "modules/shortcuts/ShortcutCatalog.js").read_text(encoding="utf-8")
+        entries = json.loads(catalog.split("var entries = ", 1)[1].strip().removesuffix(";"))
+        self.assertEqual(set(yasb_keys.values()), {
+            key for entry in entries if entry["source"] == "YASB" and entry["mode"] == "global"
+            for key in entry["keys"]
+        }, "YASB shortcut reference is out of date")
+        expected = [
+            (row["bindings"], row["commands"], "resize")
+            for mode in GLAZE["binding_modes"] if mode["name"] == "resize"
+            for row in mode["keybindings"]
+        ] + [(row["bindings"], row["commands"], "global") for row in GLAZE["keybindings"]]
+        actual = [(entry["keys"], entry["commands"], entry["mode"])
+                  for entry in entries if entry["source"] == "GlazeWM"]
+        self.assertEqual(expected, actual, "GlazeWM shortcut reference is out of date")
+        self.assertTrue(all(entry["description"] for entry in entries))
 
     def test_palette(self):
         palette = YASB / "settings/Caelestia.qml"
