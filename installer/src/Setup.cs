@@ -32,9 +32,10 @@ internal static class Setup
             CheckSystem();
             if (preview)
             {
-                using (Payload()) {}
+                CheckPackageAndSpace(DefaultRoot, Shortcut, null);
                 Console.WriteLine("YACS " + BuildInfo.Version + " | " + DefaultRoot);
-                foreach (var dep in Dependency.All) Console.WriteLine(dep.Name + " | " + (dep.Find() ?? "Descargar"));
+                foreach (var dep in Dependency.All) Console.WriteLine(dep.Name + " | " + Describe(dep));
+                Console.WriteLine("YACS anteriores | " + PreviousInstallations());
                 CheckDestination(DefaultRoot, Shortcut, null);
                 Console.WriteLine("Simulación completada sin cambios.");
             }
@@ -56,9 +57,75 @@ internal static class Setup
     {
         int build;
         string value = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", "") as string;
-        if (!int.TryParse(value, out build) || build < 22000 ||
+        string type = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "InstallationType", "") as string;
+        if (!int.TryParse(value, out build) || build < 22000 || type != "Client" ||
+            !Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess ||
             !String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "AMD64", StringComparison.OrdinalIgnoreCase))
             throw new PlatformNotSupportedException("Esta edición de YACS requiere Windows 11 x64.");
+    }
+
+    internal static string Describe(Dependency dependency)
+    {
+        var found = dependency.Detect();
+        return found == null ? "No detectado" : found.Version + (found.Compatible ? "" : " · incompatible") + " | " + found.Path;
+    }
+
+    internal static string PreviousInstallations()
+    {
+        var found = new System.Collections.Generic.List<string>();
+        if (Directory.Exists(DefaultRoot)) found.Add(DefaultRoot);
+        foreach (var shortcut in new[] { Shortcut, Startup })
+            if (File.Exists(shortcut)) found.Add(shortcut);
+        foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            try
+            {
+                using (var uninstall = hive.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
+                {
+                    if (uninstall == null) continue;
+                    foreach (string key in uninstall.GetSubKeyNames())
+                        using (var entry = uninstall.OpenSubKey(key))
+                        {
+                            string name = entry == null ? null : entry.GetValue("DisplayName") as string;
+                            if (String.Equals(name, "YACS", StringComparison.OrdinalIgnoreCase))
+                                found.Add(name + " " + (entry.GetValue("DisplayVersion") as string ?? ""));
+                        }
+                }
+            }
+            catch (System.Security.SecurityException) { found.Add("Registro de aplicaciones no accesible"); }
+            catch (UnauthorizedAccessException) { found.Add("Registro de aplicaciones no accesible"); }
+        }
+        return found.Count == 0 ? "No detectadas" : String.Join("; ", found.Distinct());
+    }
+
+    // Probe the nearest existing directory without leaving files behind.
+    static string WritableDirectory(string path)
+    {
+        string dir = Path.GetDirectoryName(Path.GetFullPath(path));
+        while (!Directory.Exists(dir))
+        {
+            if (String.IsNullOrEmpty(dir)) throw new IOException("No existe la unidad de destino.");
+            dir = Path.GetDirectoryName(dir);
+        }
+        string probe = Path.Combine(dir, ".yacs-check-" + Guid.NewGuid().ToString("N"));
+        using (var file = new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose))
+            file.WriteByte(0);
+        return dir;
+    }
+
+    internal static void CheckPackageAndSpace(string root, string shortcut, string startup)
+    {
+        using (var stream = Payload())
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
+        {
+            long required = checked(archive.Entries.Sum(e => e.Length) +
+                new FileInfo(Application.ExecutablePath).Length + 1024 * 1024);
+            string dir = WritableDirectory(root);
+            if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < required)
+                throw new IOException("Espacio insuficiente en la unidad de destino.");
+            WritableDirectory(shortcut);
+            if (startup != null) WritableDirectory(startup);
+        }
     }
 
     internal static void CheckDestination(string root, string shortcut, string startup)
@@ -112,6 +179,7 @@ internal static class Setup
     internal static void InstallFiles(string root, string shortcut, string startup, string executable)
     {
         CheckDestination(root, shortcut, startup);
+        CheckPackageAndSpace(root, shortcut, startup);
         string stage = Path.Combine(Path.GetDirectoryName(root), ".yacs-" + Guid.NewGuid().ToString("N"));
         bool moved = false, linked = false;
         try

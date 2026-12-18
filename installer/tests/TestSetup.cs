@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -37,20 +38,6 @@ internal static class TestSetup
     [STAThread]
     static void Main(string[] args)
     {
-        if (args[0] == "--downloads")
-        {
-            foreach (var app in Dependency.All)
-            {
-                string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".msi");
-                try
-                {
-                    using (var file = app.Download(path))
-                        Require(file.Length > 0, app.Name + " SHA-256, bytes " + file.Length);
-                }
-                finally { File.Delete(path); }
-            }
-            return;
-        }
         string setup = args[0];
         string dir = Path.Combine(Path.GetDirectoryName(setup), "YACS prueba [á] " + Guid.NewGuid().ToString("N"));
         string root = Path.Combine(dir, "YACS");
@@ -61,13 +48,14 @@ internal static class TestSetup
         try
         {
             Setup.CheckSystem();
-            string hash = new string('a', 64);
-            string json = "{\"name\":\"YASB 3.0.0 Dev\",\"assets\":[{\"browser_download_url\":\"" +
-                Dependency.YasbUrl + "\",\"digest\":\"sha256:" + hash + "\"}]}";
-            Require(Dependency.YasbDigest(json) == hash, "YASB 3 Dev x64");
-            Refuse(() => Dependency.YasbDigest(json.Replace("3.0.0", "2.0.0")), "Rechazar YASB 2");
-            Refuse(() => Dependency.YasbDigest(json.Replace("x64", "aarch64")), "Rechazar arquitectura incorrecta");
-            Refuse(() => Dependency.YasbDigest(json.Replace(hash, "000")), "Rechazar SHA inválido");
+            foreach (var dependency in Dependency.All)
+            {
+                var found = dependency.Detect();
+                Require(found == null || (File.Exists(found.Path) && found.Version != null), "Detección " + dependency.Name);
+            }
+            Require(!String.IsNullOrEmpty(Setup.PreviousInstallations()), "Detección de YACS anteriores");
+            Setup.CheckPackageAndSpace(root, menu, startup);
+            Require(!Directory.GetFiles(dir, ".yacs-check-*", SearchOption.AllDirectories).Any(), "Permisos sin archivos residuales");
             using (var stored = Assembly.LoadFile(setup).GetManifestResourceStream("dots.zip"))
                 Require(Dependency.Hash(stored) == BuildInfo.Hash, "ZIP del ejecutable");
 
