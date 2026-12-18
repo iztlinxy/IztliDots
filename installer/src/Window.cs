@@ -81,6 +81,8 @@ internal sealed class SetupWindow : Form
         close = ActionButton("Cancel", 449, 447, 116, false);
         close.Click += delegate { Close(); };
         install = ActionButton("Install YACS", 577, 447, 155, true);
+        destination.TextChanged += delegate { RefreshAction(); };
+        RefreshAction();
         Shown += delegate {
             string previousDetails = Setup.PreviousInstallations();
             if (previousDetails != "None detected")
@@ -90,6 +92,13 @@ internal sealed class SetupWindow : Form
         CancelButton = close;
         FormClosing += (s, e) => { if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
         ResumeLayout(true);
+    }
+
+    void RefreshAction()
+    {
+        if (ready) return;
+        try { install.Text = Deployment.CanUpdate(destination.Text.Trim().TrimEnd('\\')) ? "Update YACS" : "Install YACS"; }
+        catch (Exception) { install.Text = "Install YACS"; }
     }
 
     static Label Caption(string text, int x, int y, int w, int h, float size, Color color, bool bold = false)
@@ -133,6 +142,22 @@ internal sealed class SetupWindow : Form
     async void Install(object sender, EventArgs e)
     {
         string root = destination.Text.Trim().TrimEnd('\\');
+        bool update = false;
+        try
+        {
+            if (!ready && Directory.Exists(root))
+            {
+                update = Deployment.CanUpdate(root);
+                if (!update) throw new IOException("This folder cannot be updated. Choose a new folder or a newer YACS release.");
+                if (MessageBox.Show(this, "Update this installation? Local changes will be preserved and the previous folder will be backed up.",
+                    "Update YACS", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "YACS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         busy = true;
         install.Enabled = close.Enabled = browse.Enabled = destination.Enabled = false;
         progress.Visible = true;
@@ -145,16 +170,19 @@ internal sealed class SetupWindow : Form
                 Close();
                 return;
             }
-            Setup.CheckDestination(root);
+            if (!update) Setup.CheckDestination(root);
             var path = Application.ExecutablePath;
             IProgress<string> status = new Progress<string>(text => message.Text = text);
-            await Task.Run(() => {
+            string backup = await Task.Run(() => {
                 foreach (var app in Dependency.All) DependencyInstaller.Install(app, status.Report);
                 status.Report("Verifying and preparing the desktop…");
+                if (update) return Deployment.Update(root, path);
                 Setup.InstallFiles(root, path);
+                return null;
             });
             ready = true;
-            message.Text = "YACS is installed. Close any independently running YASB or GlazeWM instances before opening it.";
+            message.Text = backup == null ? "YACS is installed. Close any running YASB or GlazeWM instances before opening it." :
+                "Update complete. Backup: " + backup;
             install.Text = "Open YACS";
             close.Text = "Finish";
         }

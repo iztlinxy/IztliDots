@@ -158,6 +158,7 @@ internal static class Setup
                 @"yasb\fonts\Rubik.ttf", @"yasb\fonts\CaskaydiaCoveNerdFont-Regular.ttf", @"yasb\fonts\MaterialSymbolsRounded.ttf" })
                 if (!File.Exists(Path.Combine(stage, item))) throw new InvalidDataException("Missing " + item);
             File.Copy(executable, Path.Combine(stage, LauncherName));
+            Deployment.Record(stage);
             Directory.Move(stage, root);
         }
         finally

@@ -87,6 +87,15 @@ internal static class TestSetup
                 @"docs\previews", @"docs\releases", @"docs\en", @"docs\es", "tests", "dist" })
                 Require(!File.Exists(Path.Combine(root, item)) && !Directory.Exists(Path.Combine(root, item)), "Exclude " + item);
             Refuse(() => Setup.InstallFiles(root, setup), "Do not overwrite installation");
+            File.WriteAllText(Path.Combine(root, "version.json"), "{\"name\":\"YACS\",\"version\":\"0.0.1\"}");
+            string config = Path.Combine(root, @"yasb\config.yaml");
+            File.WriteAllText(config, "local customization");
+            File.WriteAllText(Path.Combine(root, "personal.txt"), "personal");
+            Require(Deployment.CanUpdate(root), "Recognize an older managed installation");
+            string backup = Deployment.Update(root, setup);
+            Require(Directory.Exists(backup) && File.ReadAllText(config) == "local customization" &&
+                File.ReadAllText(Path.Combine(root, "personal.txt")) == "personal", "Preserve local changes and backup");
+            Require(!Deployment.CanUpdate(root), "Reject same-version updates");
             string original = Environment.GetEnvironmentVariable("YASB_CONFIG_HOME");
             var cmd = Launcher.Command(root, @"C:\a\yasbc.exe", @"C:\b\glazewm.exe", false);
             Require(cmd.EnvironmentVariables["YASB_CONFIG_HOME"] == Path.Combine(root, "yasb") &&
