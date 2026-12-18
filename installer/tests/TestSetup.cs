@@ -44,6 +44,11 @@ internal static class TestSetup
         try
         {
             Setup.CheckSystem();
+            using (var current = Process.GetCurrentProcess())
+            {
+                Require(Launcher.RunningInSession(current.ProcessName, current.SessionId), "Detect a running process in this session");
+                Require(!Launcher.RunningInSession(current.ProcessName, -1), "Ignore processes outside the session");
+            }
             string digest = new string('a', 64);
             string release = "{\"name\":\"YASB 3.0.0 Dev\",\"assets\":[{\"browser_download_url\":\"https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi\",\"digest\":\"sha256:" + digest + "\"}]}";
             Require(DependencyInstaller.YasbDigest(release) == digest, "Verify YASB release digest");
@@ -92,6 +97,10 @@ internal static class TestSetup
             File.WriteAllText(config, "local customization");
             File.WriteAllText(Path.Combine(root, "personal.txt"), "personal");
             Require(Deployment.CanUpdate(root), "Recognize an older managed installation");
+            using (var locked = File.Open(config, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Refuse(() => Deployment.Update(root, setup), "Reject an update with locked files");
+            Require(File.ReadAllText(config) == "local customization" &&
+                !Directory.GetDirectories(dir, "YACS.update-*").Any(), "Clean up failed update without changing the installation");
             string backup = Deployment.Update(root, setup);
             Require(Directory.Exists(backup) && File.ReadAllText(config) == "local customization" &&
                 File.ReadAllText(Path.Combine(root, "personal.txt")) == "personal", "Preserve local changes and backup");
