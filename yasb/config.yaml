@@ -3,11 +3,12 @@ update_check: true
 theme: yasb
 
 bars:
+  # The horizontal edges use an 8 px line and 8 px for the inner curves.
   frame-top:
     layout: minimal
     screens: ["*"]
     edge: top
-    thickness: 28
+    thickness: 16
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true
@@ -20,7 +21,7 @@ bars:
     layout: minimal
     screens: ["*"]
     edge: bottom
-    thickness: 28
+    thickness: 16
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true

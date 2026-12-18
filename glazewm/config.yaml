@@ -43,12 +43,12 @@ gaps:
   # Gap between adjacent windows.
   inner_gap: '20px'
 
-  # Gap between windows and the screen edge.
+  # Align tiles with the visible frame. The horizontal bars reserve 8 px for their curves.
   outer_gap:
-    top: '10px'
-    right: '10px'
-    bottom: '10px'
-    left: '10px'
+    top: '-8px'
+    right: '0px'
+    bottom: '-8px'
+    left: '0px'
 
 window_effects:
   # Visual effects to apply to the focused window.
@@ -67,9 +67,9 @@ window_effects:
     # Change the corner style of the window's frame.
     # ** Exclusive to Windows 11 due to API limitations.
     corner_style:
-      enabled: false
+      enabled: true
       # Allowed values: 'square', 'rounded', 'small_rounded'.
-      style: 'square'
+      style: 'rounded'
 
     # Change the transparency of the window.
     transparency:
@@ -86,8 +86,8 @@ window_effects:
     hide_title_bar:
       enabled: false
     corner_style:
-      enabled: false
-      style: 'square'
+      enabled: true
+      style: 'rounded'
     transparency:
       enabled: false
       opacity: '0%'

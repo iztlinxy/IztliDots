@@ -11,9 +11,9 @@ Some controls and action names are in Spanish.
 
 ## Panels and widgets
 
-Each monitor has a frame that hides in full screen. The left edge is 48 px,
-the right edge 8 px, and the top and bottom reserve 28 px including the curves.
-The visible horizontal line is 8 px.
+Each monitor has a frame that hides in full screen. The left and right edges
+reserve 48 px and 8 px. The top and bottom edges each reserve 16 px for the
+8 px line and the rounded inner corners.
 
 - **Left edge.** Click the nine-dot grid to open the launcher. The active and hovered workspaces show their numbers. A monitor marks occupied workspaces and a dot marks empty ones. Click or scroll to switch. Hover over the vertical window title for a preview. The lower arrow opens the system tray with native menus.
 - **Status.** The bell opens notifications. The keyboard indicator changes with Caps Lock. Hover or click to access audio, microphone, network, Bluetooth and power controls. Battery status is hidden on desktops without batteries. The microphone indicator starts disabled.

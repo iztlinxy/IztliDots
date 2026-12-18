@@ -13,7 +13,7 @@ Item {
     property int hoverDelay: Desktop.hoverDelay
     property int closeDelay: Desktop.closeDelay
     implicitWidth: Math.min(300, bar.width * 0.35)
-    implicitHeight: 28
+    implicitHeight: Desktop.frameLine
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: "Abrir Dashboard"

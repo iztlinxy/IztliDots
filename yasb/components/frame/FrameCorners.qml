@@ -19,10 +19,11 @@ Canvas {
 
     function paintCorner(ctx, sideWidth, line, radius) {
         ctx.fillRect(0, line, sideWidth, height - line)
+        if (radius <= 0) return
         ctx.beginPath()
         ctx.moveTo(sideWidth, line)
         ctx.lineTo(sideWidth + radius, line)
-        ctx.quadraticCurveTo(sideWidth, line, sideWidth, line + radius)
+        ctx.arc(sideWidth + radius, line + radius, radius, -Math.PI / 2, -Math.PI, true)
         ctx.closePath()
         ctx.fill()
     }
