@@ -3,6 +3,7 @@ import QtQuick
 BarPopup {
     id: root
     property bool dockToBottom: false
+    property bool spanFrame: false
     property bool activateOnOpen: true
     readonly property real dockInset: surface.curve
     readonly property bool hovered: hover.hovered
@@ -44,6 +45,7 @@ BarPopup {
         id: surface
         ownerBar: root.ownerBar
         dockToBottom: root.dockToBottom
+        spanFrame: root.spanFrame
         anchors.fill: parent
         HoverHandler {
             id: hover

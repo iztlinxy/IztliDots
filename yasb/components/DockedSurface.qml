@@ -6,6 +6,7 @@ Canvas {
     id: root
     required property BarBase ownerBar
     property bool dockToBottom: false
+    property bool spanFrame: false
     readonly property real curve: 22
     readonly property bool fromLeft: ownerBar.edge === "left"
     readonly property string popupSide: fromLeft ? "right" : "left"
@@ -16,13 +17,15 @@ Canvas {
     function position(panelWidth: real, panelHeight: real, anchorCenter: real, inset: real): point {
         const origin = ownerBar.mapToGlobal(0, 0)
         const x = fromLeft ? origin.x + ownerBar.width - 1 : origin.x - panelWidth + 1
-        const bottom = (dockToBottom ? frameBottom : origin.y + ownerBar.height) - inset
-        const y = dockToBottom ? bottom - panelHeight : Math.min(anchorCenter - panelHeight / 2, bottom - panelHeight)
+        const bottomDocked = dockToBottom || spanFrame
+        const bottom = (bottomDocked ? frameBottom : origin.y + ownerBar.height) - inset
+        const y = bottomDocked ? bottom - panelHeight : Math.min(anchorCenter - panelHeight / 2, bottom - panelHeight)
         return Qt.point(Math.round(x), Math.round(Math.max(origin.y + inset, y)))
     }
 
     onInkChanged: requestPaint()
     onDockToBottomChanged: requestPaint()
+    onSpanFrameChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onVisibleChanged: if (visible) requestPaint()
@@ -34,10 +37,17 @@ Canvas {
         ctx.fillStyle = ink
         ctx.beginPath()
         ctx.moveTo(0, 0)
-        ctx.quadraticCurveTo(0, r, r, r)
-        if (dockToBottom) {
-            ctx.lineTo(w - 2 * r, r)
-            ctx.quadraticCurveTo(w - r, r, w - r, 2 * r)
+        if (spanFrame) {
+            ctx.lineTo(w, 0)
+            ctx.quadraticCurveTo(w - r, 0, w - r, r)
+        } else {
+            ctx.quadraticCurveTo(0, r, r, r)
+        }
+        if (dockToBottom || spanFrame) {
+            if (!spanFrame) {
+                ctx.lineTo(w - 2 * r, r)
+                ctx.quadraticCurveTo(w - r, r, w - r, 2 * r)
+            }
             ctx.lineTo(w - r, h - r)
             ctx.quadraticCurveTo(w - r, h, w, h)
             ctx.lineTo(0, h)

@@ -103,12 +103,12 @@ Item {
         id: panel
         anchor: panelAnchor
         ownerBar: root.bar
-        dockToBottom: true
+        spanFrame: true
         pinned: root.hoverOpened
         onVisibleChanged: if (!visible) root.hoverOpened = false
         title: "Centro de control"
         width: Math.min(388, root.Screen.width - root.bar.width)
-        height: Math.max(0, root.height - 2 * Desktop.frameLine + 1)
+        height: Math.max(0, root.Screen.height - 2 * Desktop.frameLine + 2)
         Loader {
             id: panelContent
             x: panel.dockInset + 12
