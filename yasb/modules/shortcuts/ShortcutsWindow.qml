@@ -10,15 +10,18 @@ import "ShortcutCatalog.js" as Catalog
 Window {
     id: root
     required property Item owner
-    property string sourceFilter: "All"
+    readonly property int columnCount: width >= 1040 ? 3 : width >= 680 ? 2 : 1
+    readonly property var groups: filteredGroups(search.text, sourceMenu.currentText)
+    readonly property var columns: distribute(groups, columnCount)
+    readonly property var arrows: ({left: "←", right: "→", up: "↑", down: "↓", enter: "Enter", escape: "Esc"})
 
     title: "YACS Keyboard Shortcuts"
     transientParent: null
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     screen: Application.screens.find(display => display.name === owner.Screen.name) ?? null
-    width: Math.max(1, Math.min(840, owner.Screen.width - 48))
-    height: Math.max(1, Math.min(610, owner.Screen.height - 72))
+    width: Math.max(1, Math.min(1216, owner.Screen.width - 48))
+    height: Math.max(1, Math.min(756, owner.Screen.height - 72))
     x: owner.Screen.virtualX + Math.round((owner.Screen.width - width) / 2)
     y: owner.Screen.virtualY + Math.round((owner.Screen.height - height) / 2)
 
@@ -27,118 +30,283 @@ Window {
         windows.takeFocus(root)
         search.forceActiveFocus()
     }
-    function formatKey(key: string): string {
-        return key.split("+").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" + ")
+
+    function keyLabel(key: string): string {
+        return arrows[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
     }
-    function matches(entry: var): bool {
-        const query = search.text.trim().toLowerCase()
-        return (sourceFilter === "All" || entry.source === sourceFilter)
-            && (!query || [entry.source, entry.group, entry.description, ...entry.keys].join(" ").toLowerCase().includes(query))
+
+    function filteredGroups(queryText: string, source: string): var {
+        const query = queryText.trim().toLowerCase()
+        const chordQuery = /^(?:[\w←→↑↓]+\s*\+\s*)+[\w←→↑↓]+$/.test(query)
+            ? query.replace(/\s*\+\s*/g, "+") : ""
+        const terms = query.split(/\s+/).filter(Boolean)
+        const groupsByTitle = new Map()
+        for (const entry of Catalog.entries) {
+            if (source !== "All apps" && entry.source !== source) continue
+            const keys = entry.keys.join("+").split("+")
+            const keyLabels = keys.map(key => root.keyLabel(key))
+            const text = [entry.source, entry.group, entry.description, ...entry.commands,
+                ...keys, ...keyLabels].join(" ").toLowerCase()
+            if (chordQuery) {
+                if (!entry.keys.some(chord => {
+                    const labels = chord.split("+").map(key => root.keyLabel(key).toLowerCase()).join("+")
+                    return chord === chordQuery || chord.startsWith(chordQuery + "+")
+                        || labels === chordQuery || labels.startsWith(chordQuery + "+")
+                })) continue
+            } else if (!terms.every(term => text.includes(term))) continue
+
+            const title = entry.mode === "resize" ? "Resize mode" : entry.group
+            const heading = entry.source === title ? title : entry.source + " · " + title
+            if (!groupsByTitle.has(heading)) {
+                const firstGroups = ["YASB · Desktop", "GlazeWM · Window focus", "GlazeWM · Move windows"]
+                const position = firstGroups.indexOf(heading)
+                const order = position >= 0 ? position : firstGroups.length + groupsByTitle.size
+                groupsByTitle.set(heading, {title: heading, order: order, entries: []})
+            }
+            groupsByTitle.get(heading).entries.push(entry)
+        }
+        return Array.from(groupsByTitle.values()).sort((left, right) => left.order - right.order)
     }
+
+    function distribute(groups: var, count: int): var {
+        const columns = Array.from({length: count}, () => ({groups: [], rows: 0}))
+        for (const group of groups) {
+            const column = columns.reduce((shortest, candidate) => candidate.rows < shortest.rows ? candidate : shortest)
+            column.groups.push(group)
+            column.rows += 2 + group.entries.reduce((rows, entry) => rows + entry.keys.length, 0)
+        }
+        return columns
+    }
+
+    onGroupsChanged: if (scroll) scroll.contentY = 0
     Shortcut { sequence: "Escape"; onActivated: root.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
 
     Rectangle {
         anchors.fill: parent
-        radius: 28
-        color: Caelestia.lowest
+        radius: 12
+        color: Caelestia.surface
         border.color: Caelestia.divider
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 22
-            spacing: 12
+            anchors.margins: 1
+            spacing: 0
 
-            RowLayout {
+            GridLayout {
                 Layout.fillWidth: true
-                UiText {
+                Layout.margins: 12
+                columns: root.columnCount > 1 ? 4 : 3
+                columnSpacing: 10
+                rowSpacing: 8
+
+                ShortcutText {
                     Layout.fillWidth: true
+                    Layout.columnSpan: root.columnCount > 1 ? 1 : 3
                     text: "Keyboard shortcuts"
-                    font.pixelSize: 27
+                    font.pixelSize: 17
                     font.weight: Font.DemiBold
                     color: Caelestia.text
                     Accessible.role: Accessible.Heading
                 }
-                Button {
-                    text: "Close"
-                    onClicked: root.close()
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Repeater {
-                    model: ["All", "YASB", "GlazeWM"]
-                    delegate: Button {
-                        id: filterButton
-                        required property string modelData
-                        text: modelData
-                        checkable: true
-                        checked: root.sourceFilter === modelData
-                        onClicked: root.sourceFilter = modelData
+                TextField {
+                    id: search
+                    objectName: "shortcutSearch"
+                    Layout.fillWidth: root.columnCount === 1
+                    Layout.preferredWidth: 280
+                    Layout.preferredHeight: 32
+                    placeholderText: "Filter by key or command"
+                    Accessible.name: placeholderText
+                    color: Caelestia.text
+                    placeholderTextColor: Caelestia.muted
+                    selectionColor: Caelestia.primary
+                    selectedTextColor: Caelestia.primaryInk
+                    font.family: Typography.sans
+                    font.pixelSize: 13
+                    background: Rectangle {
+                        radius: 4
+                        color: Caelestia.card
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: search.activeFocus ? 2 : 1
+                            color: search.activeFocus ? Caelestia.primary : Caelestia.divider
+                        }
                     }
                 }
-                Item { Layout.fillWidth: true }
+                ComboBox {
+                    id: sourceMenu
+                    Layout.preferredWidth: 104
+                    Layout.preferredHeight: 32
+                    model: ["All apps", "YASB", "GlazeWM"]
+                    Accessible.name: "Filter by application"
+                    font.family: Typography.sans
+                    font.pixelSize: 13
+                    palette.buttonText: Caelestia.text
+                    palette.text: Caelestia.text
+                    palette.window: Caelestia.low
+                    palette.base: Caelestia.low
+                    palette.highlight: Caelestia.primaryContainer
+                    palette.highlightedText: Caelestia.text
+                    rightPadding: 24
+                    indicator: MaterialIcon {
+                        x: sourceMenu.width - width - 6
+                        y: Math.round((sourceMenu.height - height) / 2)
+                        text: Symbols.expand_more
+                        color: Caelestia.muted
+                        font.pixelSize: 16
+                    }
+                    background: Rectangle {
+                        radius: 4
+                        color: sourceMenu.hovered ? Caelestia.high : Caelestia.card
+                        border.color: sourceMenu.visualFocus ? Caelestia.primary : Caelestia.divider
+                    }
+                }
+                Button {
+                    id: closeButton
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
+                    text: "×"
+                    Accessible.name: "Close keyboard shortcuts"
+                    font.pixelSize: 20
+                    palette.buttonText: Caelestia.text
+                    onClicked: root.close()
+                    background: Rectangle {
+                        radius: 4
+                        color: closeButton.hovered ? Caelestia.high : "transparent"
+                        border.color: closeButton.visualFocus ? Caelestia.primary : "transparent"
+                    }
+                }
             }
-            TextField {
-                id: search
+            Rectangle {
                 Layout.fillWidth: true
-                placeholderText: "Search keys or actions"
-                onTextChanged: list.positionViewAtBeginning()
+                implicitHeight: 1
+                color: Caelestia.divider
             }
-            ListView {
-                id: list
+
+            Flickable {
+                id: scroll
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                spacing: 6
+                contentWidth: width
+                contentHeight: groupColumns.implicitHeight + 24
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                model: Catalog.entries.filter(entry => root.matches(entry))
-                delegate: Rectangle {
-                    id: row
-                    required property var modelData
-                    width: list.width - 12
-                    height: Math.max(62, details.implicitHeight + 20)
-                    radius: 14
-                    color: Caelestia.card
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 12
-                        UiText {
-                            Layout.preferredWidth: Math.min(210, row.width * 0.38)
-                            text: row.modelData.keys.map(key => root.formatKey(key)).join(" / ")
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                            color: Caelestia.primary
-                            wrapMode: Text.WordWrap
-                        }
-                        ColumnLayout {
-                            id: details
+
+                RowLayout {
+                    id: groupColumns
+                    x: 12
+                    y: 12
+                    width: scroll.width - 28
+                    spacing: 18
+
+                    Repeater {
+                        model: root.columns
+                        delegate: ColumnLayout {
+                            id: groupColumn
+                            required property var modelData
+                            Layout.alignment: Qt.AlignTop
                             Layout.fillWidth: true
-                            spacing: 2
-                            UiText {
-                                Layout.fillWidth: true
-                                text: row.modelData.description
-                                font.pixelSize: 15
-                                color: Caelestia.text
-                                wrapMode: Text.WordWrap
+                            Layout.preferredWidth: 1
+                            Layout.minimumWidth: 0
+                            spacing: 14
+
+                            Repeater {
+                                model: groupColumn.modelData.groups
+                                delegate: ColumnLayout {
+                                    id: section
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    spacing: 3
+
+                                    ShortcutText {
+                                        Layout.fillWidth: true
+                                        text: section.modelData.title
+                                        font.pixelSize: 13
+                                        font.weight: Font.DemiBold
+                                        color: Caelestia.primary
+                                        Accessible.role: Accessible.Heading
+                                    }
+                                    Repeater {
+                                        model: section.modelData.entries
+                                        delegate: ShortcutRow {
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            entry: modelData
+                                        }
+                                    }
+                                }
                             }
-                            UiText {
-                                text: row.modelData.source + " · " + row.modelData.group
-                                    + (row.modelData.mode === "resize" ? " (resize mode)" : "")
-                                font.pixelSize: 12
-                                color: Caelestia.muted
+                        }
+                    }
+                }
+                ShortcutText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 32
+                    visible: root.groups.length === 0
+                    text: "No matching shortcuts."
+                    color: Caelestia.muted
+                }
+            }
+        }
+    }
+
+    component ShortcutText: Text {
+        font.family: Typography.sans
+        font.variableAxes: Typography.sansAxes
+    }
+
+    component ShortcutRow: Rectangle {
+        id: shortcut
+        required property var entry
+        implicitHeight: Math.max(28, row.implicitHeight + 4)
+        radius: 4
+        color: hover.hovered ? Caelestia.low : "transparent"
+        HoverHandler { id: hover }
+        RowLayout {
+            id: row
+            anchors.fill: parent
+            anchors.margins: 2
+            spacing: 8
+
+            Column {
+                Layout.preferredWidth: Math.min(124, shortcut.width * 0.43)
+                spacing: 3
+                Repeater {
+                    model: shortcut.entry.keys
+                    delegate: Row {
+                        id: chord
+                        required property string modelData
+                        spacing: 3
+                        Repeater {
+                            model: chord.modelData.split("+")
+                            delegate: Rectangle {
+                                required property string modelData
+                                implicitWidth: Math.max(22, keyText.implicitWidth + 10)
+                                implicitHeight: 22
+                                radius: 4
+                                color: Caelestia.high
+                                border.color: Caelestia.divider
+                                ShortcutText {
+                                    id: keyText
+                                    anchors.centerIn: parent
+                                    text: root.keyLabel(parent.modelData)
+                                    font.pixelSize: 12
+                                    color: Caelestia.text
+                                }
                             }
                         }
                     }
                 }
             }
-            UiText {
+            ShortcutText {
                 Layout.fillWidth: true
-                visible: list.count === 0
-                text: "No matching shortcuts."
-                color: Caelestia.muted
+                text: shortcut.entry.description
+                font.pixelSize: 13
+                color: Caelestia.text
+                wrapMode: Text.Wrap
             }
         }
     }
