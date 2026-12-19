@@ -80,7 +80,8 @@ internal static class TestSetup
             Require(!Directory.GetFiles(dir, "*.lnk", SearchOption.AllDirectories).Any(), "No shortcuts created");
             foreach (string item in new[] { "version.json", "YACS.exe", "LICENSE", 
                 @"docs\licenses\GPL-3.0.txt", @"docs\licenses\notices.md", @"yasb\config.yaml", @"glazewm\config.yaml",
-                @"yasb\services\Get-Hardware.ps1", @"yasb\settings\qmldir", @"yasb\modules\launcher\Actions.js", @"yasb\modules\dashboard\dashboard-cat.svg" })
+                @"yasb\services\Get-Hardware.ps1", @"yasb\services\Get-YacsReleases.ps1", @"yasb\settings\qmldir",
+                @"yasb\modules\launcher\Actions.js", @"yasb\modules\dashboard\dashboard-cat.svg" })
                 Require(File.Exists(Path.Combine(root, item)), item);
             Require(Directory.GetFiles(root, ".env*", SearchOption.AllDirectories).Length == 0, "Exclude .env files");
             var fonts = Directory.GetFiles(Path.Combine(root, @"yasb\fonts"), "*.ttf", SearchOption.AllDirectories);

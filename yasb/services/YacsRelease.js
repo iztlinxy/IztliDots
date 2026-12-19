@@ -18,7 +18,8 @@ function compareVersions(left, right) {
     return compareNumber(left.beta, right.beta)
 }
 
-function newestRelease(releases, includeBeta, best = null) {
+function newestRelease(releases, includeBeta) {
+    let best = null
     for (const release of releases) {
         if (!release || release.draft || typeof release.tag_name !== "string" || !release.tag_name.startsWith("v"))
             continue

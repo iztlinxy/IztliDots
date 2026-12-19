@@ -8,11 +8,10 @@ QtObject {
     id: root
 
     readonly property string releasesUrl: "https://github.com/iztlinxy/YACS/releases"
-    readonly property string apiUrl: "https://api.github.com/repos/iztlinxy/YACS/releases"
     readonly property bool managedInstall: FileStore.exists(Qt.resolvedUrl("../../.yacs-files").toString())
     readonly property string installedVersion: installed?.value ?? ""
     readonly property string latestVersion: latest?.version.value ?? ""
-    readonly property bool checking: request !== null
+    readonly property bool checking: releaseCheck.running
     readonly property bool updateAvailable: !!installed && !!latest && Release.compareVersions(latest.version, installed) > 0
     readonly property string releaseUrl: latest ? releasesUrl + "/tag/" + latest.tag : releasesUrl
     readonly property string downloadUrl: {
@@ -26,14 +25,28 @@ QtObject {
 
     property var installed: null
     property var latest: null
-    property var request: null
 
-    readonly property Timer timeout: Timer {
-        interval: 15000
-        onTriggered: {
-            const pending = root.request
-            root.finish("The GitHub release check timed out.")
-            pending?.abort()
+    readonly property Process releaseCheck: Process {
+        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+            "-Command", FileStore.read(Qt.resolvedUrl("Get-YacsReleases.ps1").toString())]
+        format: "json"
+        timeout: 65000
+        onFinished: code => {
+            if (code !== 0) {
+                if (!root.error) root.error = "The Windows release check could not read GitHub."
+            } else if (data?.error) {
+                root.error = data.error
+            } else if (!Array.isArray(data?.releases)) {
+                root.error = "The Windows release check returned an unreadable response."
+            } else {
+                root.latest = Release.newestRelease(data.releases, !!root.installed?.beta)
+                root.checked = new Date()
+            }
+        }
+        onFailed: message => {
+            root.error = /timeout|timed out/i.test(message)
+                ? "The Windows release check did not finish in time."
+                : "Could not run the Windows release check."
         }
     }
     Component.onCompleted: check()
@@ -54,56 +67,6 @@ QtObject {
         if (installed?.beta && !version?.beta) latest = null
         installed = version
         error = ""
-        timeout.restart()
-        requestPage(1, null)
-    }
-
-    function finish(message: string) {
-        timeout.stop()
-        error = message
-        request = null
-    }
-
-    function requestPage(page: int, best: var) {
-        const pending = new XMLHttpRequest()
-        request = pending
-        pending.onreadystatechange = () => {
-            if (pending !== root.request || pending.readyState !== XMLHttpRequest.DONE) return
-            if (pending.status !== 200) {
-                root.finish(pending.status === 404 ? "The YACS releases are unavailable on GitHub."
-                    : "Could not check for YACS releases on GitHub.")
-                return
-            }
-
-            let releases
-            try {
-                releases = JSON.parse(pending.responseText)
-            } catch (error) {
-                root.finish("GitHub returned an unreadable release list.")
-                return
-            }
-            if (!Array.isArray(releases)) {
-                root.finish("GitHub returned an unreadable release list.")
-                return
-            }
-
-            const newest = Release.newestRelease(releases, !!root.installed?.beta, best)
-            if (/<[^>]+>;\s*rel="next"/.test(pending.getResponseHeader("Link") || "")) {
-                root.requestPage(page + 1, newest)
-                return
-            }
-            root.latest = newest
-            root.checked = new Date()
-            root.finish("")
-        }
-
-        try {
-            pending.open("GET", apiUrl + "?per_page=100&page=" + page)
-            pending.setRequestHeader("Accept", "application/vnd.github+json")
-            pending.setRequestHeader("User-Agent", "YACS-Updates")
-            pending.send()
-        } catch (error) {
-            finish("Could not check for YACS releases on GitHub.")
-        }
+        releaseCheck.run()
     }
 }
