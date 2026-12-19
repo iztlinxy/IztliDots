@@ -3,12 +3,12 @@ update_check: true
 theme: yasb
 
 bars:
-  # The horizontal edges use an 8 px line and 8 px for the inner curves.
+  # An 8 px line plus a 12 px inner radius, matching an 8 px window radius with a 4 px gap.
   frame-top:
     layout: minimal
     screens: ["*"]
     edge: top
-    thickness: 16
+    thickness: 20
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true
@@ -21,7 +21,7 @@ bars:
     layout: minimal
     screens: ["*"]
     edge: bottom
-    thickness: 16
+    thickness: 20
     reserve_space: true
     always_on_top: true
     hide_on_fullscreen: true

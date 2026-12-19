@@ -5,23 +5,22 @@
 ## First shortcuts
 
 **Alt + Space** opens the launcher and **Esc** closes it. Press **Alt + B**
-for the dashboard or **Alt + C** for the control center. GlazeWM also binds
-**Alt + S**. If it changes workspaces, use the gear or type `>settings` instead.
-Some controls and action names are in Spanish.
+for the dashboard, **Alt + C** for the control center, or **Alt + Z** for
+Settings. **Alt + Shift + B** opens the shortcut guide.
 
 ## Panels and widgets
 
 Each monitor has a frame that hides in full screen. The left and right edges
-reserve 48 px and 8 px. The top and bottom edges each reserve 16 px for the
-8 px line and the rounded inner corners.
+reserve 48 px and 8 px. The top and bottom edges each reserve 20 px for the
+8 px line and the 12 px inner corners.
 
-- **Left edge.** Click the nine-dot grid to open the launcher. The active and hovered workspaces show their numbers. A monitor marks occupied workspaces and a dot marks empty ones. Click or scroll to switch. Hover over the vertical window title for a preview. The lower arrow opens the system tray with native menus.
-- **Status.** The bell opens notifications. The keyboard indicator changes with Caps Lock. Hover or click to access audio, microphone, network, Bluetooth and power controls. Battery status is hidden on desktops without batteries. The microphone indicator starts disabled.
+- **Left edge.** Click the nine-dot grid to open the launcher. Each workspace has a Pac-Man marker with its app icons below it. Click or scroll to switch workspaces. Hover over the vertical window title for a preview. The lower arrow opens the system tray with native menus.
+- **Status.** The bell opens notifications. The keyboard indicator changes with Caps Lock and opens the layout picker. The sound panel shows output, microphone and app volumes. The network panel shows Wi-Fi and Ethernet. Battery status is hidden on desktops without batteries. The microphone indicator starts disabled.
 - **Session.** The bottom button offers lock, sleep, hibernation, sign out, restart and shutdown with confirmation. Hibernation requires Windows support.
 - **Top edge.** Hover at the center or press **Alt + B**. Use the calendar arrows and click the title to return to the current month. The profile shows the Windows picture and uptime. Media controls follow the active session. Search for a city to see a seven-day forecast.
 - **Performance.** Click CPU, RAM or disk rings for GPU, drives, network and battery details. CPU temperature requires a compatible LibreHardwareMonitor or OpenHardwareMonitor sensor. Closing the view stops hardware polling.
-- **Right edge.** Hover or press **Alt + C** for notifications grouped by application and quick controls for Wi-Fi, Bluetooth, audio, microphone and Do Not Disturb. A hover-opened panel closes when the pointer leaves both the panel and trigger. Brightness depends on the display. Volume and brightness changes show a temporary overlay. Microphone feedback is optional. **Mantener activo** keeps the system and display awake for up to one hour.
-- **Recording.** **Grabar** uses the active OBS scene and can launch OBS to record. Enable its local WebSocket server to pause, resume or stop from the panel. **Área → Recortes** opens Snipping Tool for region capture. **Grabaciones** lists recent OBS and Snipping Tool videos. Click a file to open it.
+- **Right edge.** Hover or press **Alt + C** for notifications grouped by application and quick controls for Wi-Fi, Bluetooth, audio, microphone and Do Not Disturb. A hover-opened panel closes when the pointer leaves both the panel and trigger. Brightness depends on the display. Volume and brightness changes show a temporary overlay. Microphone feedback is optional. **Keep awake** keeps the system and display awake for up to one hour.
+- **Recording.** **Record** uses the active OBS scene and can launch OBS to record. Enable its local WebSocket server to pause, resume or stop from the panel. **Area → Snipping Tool** opens Snipping Tool for region capture. **Recordings** lists recent OBS and Snipping Tool videos. Click a file to open it.
 - **Background.** Enable the clock and visualizer independently in preferences. They run behind apps. Show Desktop or animated wallpapers can obscure them.
 
 ## Launcher
@@ -82,7 +81,7 @@ The icon selector lists the available Material Symbols families.
 | Role | Default font |
 | --- | --- |
 | Panels, titles, buttons and text fields | Google Sans Flex with `ROND` set to 25 |
-| Clocks and workspace numbers | Rubik |
+| Clocks | Rubik |
 | Performance and network figures | CaskaydiaCove Nerd Font |
 | Interface icons | Material Symbols Rounded |
 

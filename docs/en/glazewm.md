@@ -18,8 +18,7 @@ YASB starts separately. Its `ignore` rule keeps the frame and panels out of the 
 | Alt + Shift + R | Reload the configuration. |
 | Alt + Shift + P | Pause or resume GlazeWM. |
 
-**Alt + S** is also bound to Settings in YASB. If the shortcut changes
-workspaces, use the control center gear or type `>settings` in the launcher.
+**Alt + Z** opens YACS Settings. **Alt + Shift + B** opens the shortcut guide.
 
 ## Workspaces and borders
 
@@ -27,15 +26,14 @@ Use quoted names such as `- name: '1'` in `workspaces`. Keep `keybindings`
 in sync when adding or removing workspaces. The [workspace catalog](../../yasb/services/WorkspaceCatalog.qml)
 checks the configured list every five seconds and merges it with open workspaces.
 
-The `window_effects` section uses fixed colors matching the initial pink accent
-and outline from [Caelestia.qml](../../yasb/settings/Caelestia.qml).
-Changing the YASB accent affects the panels. To match window borders, edit
-the YAML colors too and reload GlazeWM.
+The `window_effects` section uses the small Windows corner radius. If you
+enable the optional borders, their colors match the initial pink accent and
+outline from [Caelestia.qml](../../yasb/settings/Caelestia.qml).
 
 ## Usable space inside the frame
 
-1. Keep `reserve_space: true` on all four edges in [YASB](../../yasb/config.yaml). Each bar reserves its `thickness`. Top and bottom reserve 16 px each for the 8 px line and the rounded inner corners. Left and right reserve 48 and 8 px. Windows uses its [desktop toolbar area](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars) for normal maximization.
-2. The default `gaps.outer_gap` is −8 px above and below and 0 px on the sides. This brings tiled windows up to the visible lines. Set all four sides to `'0px'` to keep tiles inside the reserved area, or use positive values for more space. The 20 px `inner_gap` separates adjacent windows. See [GlazeWM's workspace calculation](https://github.com/glzr-io/glazewm/blob/v3.10.1/packages/wm/src/models/workspace.rs).
+1. Keep `reserve_space: true` on all four edges in [YASB](../../yasb/config.yaml). Each bar reserves its `thickness`. Top and bottom reserve 20 px each for the 8 px line and the 12 px inner curves. Left and right reserve 48 and 8 px. Windows uses its [desktop toolbar area](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars) for normal maximization.
+2. The default `gaps.outer_gap` adds 6 px above and below tiles and 16 px on each side, measured from the available work area. The 20 px `inner_gap` separates adjacent windows. See [GlazeWM's workspace calculation](https://github.com/glzr-io/glazewm/blob/v3.10.1/packages/wm/src/models/workspace.rs) and [Windows corner radii](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/geometry#rounded-corners).
 3. Run `yasbc reload` after bar changes. Press **Alt + Shift + R** for GlazeWM. Test a tiled window and a normally maximized window on each display.
 
 **Alt + F** uses GlazeWM full screen. Set `window_behavior.state_defaults.fullscreen.maximized`

@@ -43,12 +43,12 @@ gaps:
   # Gap between adjacent windows.
   inner_gap: '20px'
 
-  # Align tiles with the visible frame. The horizontal bars reserve 8 px for their curves.
+  # Inset tiles from the area reserved by the desktop frame.
   outer_gap:
-    top: '-8px'
-    right: '0px'
-    bottom: '-8px'
-    left: '0px'
+    top: '6px'
+    bottom: '6px'
+    right: '16px'
+    left: '16px'
 
 window_effects:
   # Visual effects to apply to the focused window.
@@ -56,7 +56,7 @@ window_effects:
     # Highlight the window with a colored border.
     # ** Exclusive to Windows 11 due to API limitations.
     border:
-      enabled: true
+      enabled: false
       color: '#ffb0ca'
 
     # Remove the title bar from the window's frame. Note that this can
@@ -69,7 +69,7 @@ window_effects:
     corner_style:
       enabled: true
       # Allowed values: 'square', 'rounded', 'small_rounded'.
-      style: 'rounded'
+      style: 'small_rounded'
 
     # Change the transparency of the window.
     transparency:
@@ -81,7 +81,7 @@ window_effects:
   # Visual effects to apply to non-focused windows.
   other_windows:
     border:
-      enabled: true
+      enabled: false
       color: '#514347'
     hide_title_bar:
       enabled: false
