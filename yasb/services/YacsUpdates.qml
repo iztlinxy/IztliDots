@@ -32,14 +32,16 @@ QtObject {
         format: "json"
         timeout: 65000
         onFinished: code => {
+            // Process validated the JSON; parse its text to get JS arrays instead of QVariantLists.
+            const response = JSON.parse(output)
             if (code !== 0) {
                 if (!root.error) root.error = "The Windows release check could not read GitHub."
-            } else if (data?.error) {
-                root.error = data.error
-            } else if (!Array.isArray(data?.releases)) {
+            } else if (response?.error) {
+                root.error = response.error
+            } else if (!Array.isArray(response?.releases)) {
                 root.error = "The Windows release check returned an unreadable response."
             } else {
-                root.latest = Release.newestRelease(data.releases, !!root.installed?.beta)
+                root.latest = Release.newestRelease(response.releases, !!root.installed?.beta)
                 root.checked = new Date()
             }
         }

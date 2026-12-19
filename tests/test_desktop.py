@@ -10,7 +10,7 @@ from pathlib import Path
 
 import PySide6
 import yaml
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QObject, Property, QUrl, Signal
 from PySide6.QtGui import QGuiApplication, QRawFont
 from PySide6.QtQml import QJSEngine, QQmlComponent, QQmlEngine
 
@@ -30,6 +30,8 @@ def settings_engine(folder):
 import QtQml
 QtObject {
     property string data: "invalid"
+    property bool managed: true
+    function exists(path) { return managed }
     function read(path) { return data }
     function write(path, text) { data = text; return true }
 }
@@ -171,6 +173,85 @@ releaseOrder
             "promotion": 1,
             "invalid": True,
         })
+
+    def test_yacs_updates_native_response(self):
+        payload = {"releases": [{
+            "tag_name": "v0.2.0",
+            "assets": [
+                {"name": "YACS-Setup-v0.2.0-x64.exe", "state": "uploaded"},
+                {"name": "YACS-v0.2.0.zip", "state": "uploaded"},
+            ],
+        }]}
+
+        class Response(QObject):
+            changed = Signal()
+            data = Property("QVariant", lambda self: payload, notify=changed)
+            output = Property(str, lambda self: json.dumps(payload), notify=changed)
+
+        response = Response()
+        with tempfile.TemporaryDirectory() as folder:
+            engine = settings_engine(folder)
+            engine.rootContext().setContextProperty("releaseResponse", response)
+            module = Path(folder) / "Yasb"
+            with (module / "qmldir").open("a") as file:
+                file.write("Process 1.0 Process.qml\n")
+            (module / "Process.qml").write_text("""import QtQml
+QtObject {
+    property var command
+    property string format
+    property int timeout
+    property bool running: false
+    property var data: releaseResponse.data
+    property string output: releaseResponse.output
+    signal finished(int code)
+    signal failed(string message)
+    function run() { finished(0) }
+}
+""")
+            services = Path(folder) / "services"
+            services.mkdir()
+            (services / "qmldir").write_text("singleton YacsUpdates 1.0 YacsUpdates.qml\n")
+            for name in ("YacsUpdates.qml", "YacsRelease.js"):
+                (services / name).write_bytes((YASB / "services" / name).read_bytes())
+            probe = QQmlComponent(engine)
+            probe.setData(b"""
+import QtQml
+import Yasb
+import "services" as Services
+QtObject {
+    property var monitor: Services.YacsUpdates
+    function check(managed) {
+        FileStore.managed = managed
+        FileStore.data = '{"name":"YACS","version":"0.1.0"}'
+        monitor.check()
+    }
+}
+""", QUrl.fromLocalFile(str(Path(folder) / "UpdatesProbe.qml")))
+            self.assertTrue(probe.isReady(), probe.errorString())
+            obj = probe.create()
+            self.assertIsNotNone(obj, probe.errorString())
+            monitor = obj.property("monitor")
+            for managed, filename in [
+                (True, "YACS-Setup-v0.2.0-x64.exe"),
+                (False, "YACS-v0.2.0.zip"),
+            ]:
+                with self.subTest(managed=managed):
+                    obj.check(managed)
+                    self.assertEqual(monitor.property("error"), "")
+                    self.assertEqual(monitor.property("latestVersion"), "0.2.0")
+                    self.assertTrue(monitor.property("downloadUrl").endswith("/" + filename))
+                    self.assertTrue(monitor.property("checked").isValid())
+
+            for payload, error in [
+                ({"releases": []}, ""),
+                ({"error": "GitHub rate limit reached."}, "GitHub rate limit reached."),
+                ({"releases": {}}, "The Windows release check returned an unreadable response."),
+            ]:
+                with self.subTest(payload=payload):
+                    response.changed.emit()
+                    obj.check(True)
+                    self.assertEqual(monitor.property("error"), error)
+                    self.assertEqual(monitor.property("downloadUrl"), "")
 
     def test_preferences(self):
         with tempfile.TemporaryDirectory() as folder:
