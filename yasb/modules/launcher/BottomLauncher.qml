@@ -72,7 +72,7 @@ Item {
     }
     function chooseWallpaper(path) {
         if (WallpaperCatalog.setWallpaper(path)) panel.close()
-        else errorMessage = "No se pudo cambiar el fondo. Intenta con otra imagen."
+        else errorMessage = "Could not change the wallpaper. Try another image."
     }
     function dispatch(action) {
         if (!action) return
@@ -80,7 +80,7 @@ Item {
             openWallpapers()
         } else if (action.id === "random") {
             if (WallpaperCatalog.scanning || !WallpaperCatalog.images.length) {
-                errorMessage = WallpaperCatalog.scanning ? "Buscando fondos…" : "No hay fondos disponibles."
+                errorMessage = WallpaperCatalog.scanning ? "Looking for wallpapers…" : "No wallpapers available."
                 return
             }
             chooseWallpaper(WallpaperCatalog.images[Math.floor(Math.random() * WallpaperCatalog.images.length)].path)
@@ -223,7 +223,7 @@ Item {
                             bar: root.bar
                             id: wallpaperRow
                             title: modelData.name
-                            description: "Aplicar como fondo de pantalla"
+                            description: "Set as wallpaper"
                             imageSource: preview.source
                             glyph: Symbols.wallpaper
                             thumbnail: true
@@ -247,7 +247,7 @@ Item {
                             required property var modelData
                             bar: root.bar
                             title: modelData.name
-                            description: "Abrir aplicación"
+                            description: "Open app"
                             imageSource: (modelData.icon || "").replace(/\/\d+$/, "/" + installedApps.iconRevision)
                             selected: ListView.isCurrentItem
                             onClicked: { installedApps.launch(modelData.id); panel.close() }
@@ -259,10 +259,10 @@ Item {
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: root.errorMessage || (root.wallpaperMode
-                        ? WallpaperCatalog.scanning ? "Buscando fondos..." : !wallpaperResults.count ? "No hay fondos. Configura YASB_WALLPAPERS_PATH en .env." : ""
-                        : root.commandMode && !commandResults.count ? "Sin acciones. Escribe > para verlas todas."
-                        : root.homeMode ? installedApps.loading ? "Cargando aplicaciones..." : !installedResults.count ? "No se encontraron aplicaciones instaladas." : ""
-                        : !root.commandMode && !appResults.count ? search.loading ? "Buscando..." : "Sin resultados" : "")
+                        ? WallpaperCatalog.scanning ? "Looking for wallpapers…" : !wallpaperResults.count ? "No wallpapers found. Set YASB_WALLPAPERS_PATH in .env." : ""
+                        : root.commandMode && !commandResults.count ? "No matching actions. Type > to see all actions."
+                        : root.homeMode ? installedApps.loading ? "Loading apps…" : !installedResults.count ? "No installed apps found." : ""
+                        : !root.commandMode && !appResults.count ? search.loading ? "Searching…" : "No results" : "")
                     wrapMode: Text.Wrap
                     font.pixelSize: 12
                     color: root.bar.theme.colors.textSecondary
@@ -283,7 +283,7 @@ Item {
                             font.variableAxes: Typography.iconAxes
                             font.pixelSize: 20
                             palette.buttonText: root.bar.theme.colors.text
-                            Accessible.name: root.wallpaperMode ? "Volver a buscar" : "Buscar"
+                            Accessible.name: root.wallpaperMode ? "Back to search" : "Search"
                             background: Item {}
                             onClicked: {
                                 if (root.wallpaperMode) search.activate(panel.window)
@@ -302,7 +302,7 @@ Item {
                             placeholderTextColor: root.bar.theme.colors.textSecondary
                             selectionColor: root.bar.theme.colors.accent
                             selectedTextColor: root.bar.theme.colors.textOnAccent
-                            placeholderText: root.wallpaperMode ? "Filtrar fondos..." : "Buscar aplicaciones, > acciones, @ ventanas o = calcular"
+                            placeholderText: root.wallpaperMode ? "Filter wallpapers…" : "Search apps, > actions, @ windows, or = calculate"
                             font.pixelSize: 14
                             selectByMouse: true
                             background: Item {}
@@ -322,7 +322,7 @@ Item {
                             font.variableAxes: Typography.iconAxes
                             font.pixelSize: 20
                             palette.buttonText: root.bar.theme.colors.text
-                            Accessible.name: "Cerrar Quick Launch"
+                            Accessible.name: "Close Quick Launch"
                             background: Item {}
                             onClicked: panel.close()
                         }

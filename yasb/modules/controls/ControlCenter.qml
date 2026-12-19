@@ -106,7 +106,7 @@ Item {
         spanFrame: true
         pinned: root.hoverOpened
         onVisibleChanged: if (!visible) root.hoverOpened = false
-        title: "Centro de control"
+        title: "Control Center"
         width: Math.min(388, root.Screen.width - root.bar.width)
         height: Math.max(0, root.Screen.height - 2 * Desktop.frameLine + 2)
         Loader {
@@ -134,12 +134,12 @@ Item {
     }
     AudioOutput {
         id: outputService
-        onVolumeChanged: if (available) osd.announce("Volumen", muted ? Symbols.volume_off : Symbols.volume_up, volume, muted)
+        onVolumeChanged: if (available) osd.announce("Volume", muted ? Symbols.volume_off : Symbols.volume_up, volume, muted)
     }
     AudioInput {
         id: inputService
         onVolumeChanged: if (available && Desktop.enabled("micOsd"))
-            osd.announce("Micrófono", muted ? Symbols.mic_off : Symbols.mic, volume, muted)
+            osd.announce("Microphone", muted ? Symbols.mic_off : Symbols.mic, volume, muted)
     }
     DisplayBrightness {
         id: brightnessService
@@ -148,7 +148,7 @@ Item {
         property int previousLevel: -1
         onChanged: {
             if (available && previousLevel >= 0 && brightness !== previousLevel)
-                osd.announce("Brillo", Symbols.brightness_high, brightness, false)
+                osd.announce("Brightness", Symbols.brightness_high, brightness, false)
             previousLevel = available ? brightness : -1
         }
     }

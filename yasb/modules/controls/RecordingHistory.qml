@@ -30,7 +30,7 @@ ColumnLayout {
         font.family: Typography.sans
         Layout.fillWidth: true
         implicitHeight: 33
-        text: "Grabaciones"
+        text: "Recordings"
         Accessible.expanded: root.expanded
         onClicked: root.expanded = !root.expanded
         background: Rectangle {
@@ -63,8 +63,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 44
         visible: root.expanded && root.recordings.length === 0
-        text: scan.running && !scan.data ? "Buscando grabaciones…"
-            : scan.error && scan.error !== "Stopped" ? "No se pudieron leer las grabaciones" : "No se encontraron grabaciones"
+        text: scan.running && !scan.data ? "Looking for recordings…"
+            : scan.error && scan.error !== "Stopped" ? "Could not read recordings" : "No recordings found"
         color: Caelestia.muted
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter

@@ -67,7 +67,7 @@ Item {
             }
             UiText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "En uso"
+                text: "In use"
                 font.pixelSize: 13
                 color: Caelestia.muted
             }
@@ -95,7 +95,7 @@ Item {
             spacing: 7
             UiText {
                 width: parent.width
-                text: "Almacenamiento"
+                text: "Storage"
                 color: Caelestia.text
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
@@ -120,7 +120,7 @@ Item {
             anchors.bottomMargin: 24
             width: parent.width - 52; height: 39
             enabled: count > 1
-            Accessible.name: "Unidad de almacenamiento"
+            Accessible.name: "Storage drive"
             model: root.drives.map(d => d.name)
             currentIndex: root.selectedIndex
             onActivated: index => root.selectedName = root.drives[index].name
@@ -129,7 +129,7 @@ Item {
                 color: selector.hovered ? Caelestia.highest : Caelestia.high
             }
             contentItem: UiText {
-                text: selector.currentText ? "Unidad " + selector.currentText : "Sin unidades"
+                text: selector.currentText ? "Drive " + selector.currentText : "No drives"
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -165,7 +165,7 @@ Item {
                 width: selector.width - 8; height: 34
                 highlighted: selector.highlightedIndex === index
                 contentItem: UiText {
-                    text: "Unidad " + option.modelData
+                    text: "Drive " + option.modelData
                     color: Caelestia.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -201,7 +201,7 @@ Item {
                 color: Caelestia.text
             }
             UiText {
-                text: "Memoria"
+                text: "Memory"
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
                 color: Caelestia.text
@@ -235,10 +235,10 @@ Item {
         radius: 16
         color: Caelestia.high
         readonly property int charge: Math.max(0, Math.min(100, battery.data.percent ?? 0))
-        readonly property string status: battery.data.charging ? "Cargando"
-            : charge === 100 ? "Completa" : battery.data.pluggedIn ? "Conectada" : "En uso"
+        readonly property string status: battery.data.charging ? "Charging"
+            : charge === 100 ? "Fully charged" : battery.data.pluggedIn ? "Plugged in" : "In use"
         Accessible.role: Accessible.StaticText
-        Accessible.name: "Batería " + charge + "%, " + status
+        Accessible.name: "Battery " + charge + "%, " + status
         component BatteryText: Item {
             required property color ink
             Rectangle {
@@ -249,7 +249,7 @@ Item {
             }
             UiText {
                 x: 13; y: 45
-                text: "Batería"
+                text: "Battery"
                 color: parent.ink
                 font.pixelSize: 16
             }

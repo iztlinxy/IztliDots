@@ -38,7 +38,7 @@ Rectangle {
     UiText {
         x: 70; y: 42
         width: badge.x - x - 6
-        text: root.modelName || "Sin datos"
+        text: root.modelName || "No data"
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.pixelSize: 14
@@ -88,7 +88,7 @@ Rectangle {
     UiText {
         anchors.horizontalCenter: badge.horizontalCenter
         y: 18
-        text: "Uso"
+        text: "Usage"
         font.pixelSize: 14
         color: Caelestia.muted
     }

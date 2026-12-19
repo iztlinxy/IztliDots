@@ -16,7 +16,7 @@ Item {
     implicitHeight: Desktop.frameLine
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "Abrir Dashboard"
+    Accessible.name: "Open Dashboard"
     Accessible.onPressAction: showPanel()
     Keys.onReturnPressed: showPanel()
     Keys.onSpacePressed: showPanel()

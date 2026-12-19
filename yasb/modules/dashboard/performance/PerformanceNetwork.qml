@@ -35,7 +35,7 @@ Rectangle {
     }
     UiText {
         x: 17; y: 15
-        text: "Red"
+        text: "Network"
         color: Caelestia.text
         font.pixelSize: 18
         font.weight: Font.DemiBold
@@ -73,7 +73,7 @@ Rectangle {
         UiText {
             anchors.centerIn: parent
             visible: !root.online
-            text: monitor.loading ? "Conectando…" : monitor.error ? "Sin datos" : "Sin conexión"
+            text: monitor.loading ? "Connecting…" : monitor.error ? "No data" : "Offline"
             color: Caelestia.muted
         }
     }
@@ -82,7 +82,7 @@ Rectangle {
         width: parent.width - 34
         spacing: 7
         Repeater {
-            model: ["Descarga", "Subida", "Total"]
+            model: ["Download", "Upload", "Total"]
             delegate: Item {
                 id: line
                 required property int index

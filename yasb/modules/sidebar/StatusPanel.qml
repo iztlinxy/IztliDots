@@ -43,12 +43,14 @@ Local.SidePanel {
             value: root.dockToBottom ? Item.BottomLeft : Item.Left
         }
 
-        UiText {
+        Text {
             width: parent.width
             text: root.heading
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
+            font.family: Typography.sans
             font.pixelSize: 14
+            font.variableAxes: Typography.sansAxes
             color: root.theme.colors.text
         }
         Column {

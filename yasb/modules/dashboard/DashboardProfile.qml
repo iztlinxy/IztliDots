@@ -109,7 +109,7 @@ Rectangle {
     }
     UiText {
         x: 151; y: 81; width: 152
-        text: "Activo " + root.uptime(session.uptime)
+        text: "Uptime " + root.uptime(session.uptime)
         elide: Text.ElideRight
         font.pixelSize: 15
         color: Caelestia.muted

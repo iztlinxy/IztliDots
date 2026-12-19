@@ -36,7 +36,7 @@ QtObject {
         onFinished: code => {
             switch (code) {
             case 0:
-                if (!root.recorder.recording.active) root.obsStartMessage = "OBS recibió la orden de grabar."
+                if (!root.recorder.recording.active) root.obsStartMessage = "OBS received the recording request."
                 root.obsConfigRefresh.restart()
                 break
             case 2:
@@ -47,14 +47,14 @@ QtObject {
                 }
                 break
             case 3:
-                root.obsStartMessage = "No se encontró OBS Studio."
+                root.obsStartMessage = "OBS Studio was not found."
                 break
             default:
-                root.obsStartMessage = "No se pudo iniciar OBS Studio."
+                root.obsStartMessage = "Could not start OBS Studio."
                 break
             }
         }
-        onFailed: root.obsStartMessage = "No se pudo iniciar OBS Studio."
+        onFailed: root.obsStartMessage = "Could not start OBS Studio."
     }
     readonly property Timer obsConfigRefresh: Timer {
         interval: 2000
@@ -63,8 +63,8 @@ QtObject {
     readonly property Timer obsStartWait: Timer {
         interval: 5000
         onTriggered: {
-            root.obsStartMessage = root.waitingForObs ? "Conecta el servidor WebSocket de OBS."
-                : "OBS no confirmó el inicio de la grabación."
+            root.obsStartMessage = root.waitingForObs ? "Connect to the OBS WebSocket server."
+                : "OBS did not confirm that recording started."
             root.waitingForObs = false
         }
     }

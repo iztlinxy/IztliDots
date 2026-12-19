@@ -12,7 +12,7 @@ Builtin.Battery {
     settings.blinkCharging: false
     activeFocusOnTab: shown
     Accessible.role: Accessible.Button
-    Accessible.name: `Batería ${info.percent} %`
+    Accessible.name: `Battery ${info.percent}%`
     Accessible.expanded: panel.visible
     Accessible.onPressAction: togglePopup()
     Keys.onReturnPressed: togglePopup()
@@ -30,8 +30,8 @@ Builtin.Battery {
         id: panel
         ownerBar: root.bar
         anchor: root
-        title: "Batería"
-        heading: title + " · " + root.info.percent + " %"
+        title: "Battery"
+        heading: title + " · " + root.info.percent + "%"
 
         Rectangle {
             width: parent.width
@@ -39,12 +39,14 @@ Builtin.Battery {
             radius: height / 2
             color: root.bar.theme.colors.card
 
-            UiText {
+            Text {
                 anchors.fill: parent
                 anchors.leftMargin: 16
                 anchors.rightMargin: 16
-                text: root.info.charging ? "Cargando" : root.pluggedIn ? "Conectada a la corriente" : "En batería"
+                text: root.info.charging ? "Charging" : root.pluggedIn ? "Plugged in" : "On battery"
                 color: root.bar.theme.colors.text
+                font.family: Typography.sans
+                font.variableAxes: Typography.sansAxes
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }

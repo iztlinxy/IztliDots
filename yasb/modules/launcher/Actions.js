@@ -1,17 +1,30 @@
 // Only these actions can be dispatched. Search text is never passed to a shell.
 const actions = [
-    { id: "wallpapers", title: "Fondos", description: "Elegir un fondo de pantalla", symbol: "wallpaper" },
-    { id: "random", title: "Fondo aleatorio", description: "Usar una imagen de la biblioteca", symbol: "shuffle" },
-    { id: "settings", title: "Personalizar", description: "Acento, widgets, reloj e indicadores", symbol: "tune" },
-    { id: "controls", title: "Controles", description: "Audio, brillo y conectividad", symbol: "tune" },
-    { id: "dashboard", title: "Dashboard", description: "Resumen del escritorio", symbol: "dashboard", page: 0 },
-    { id: "media", title: "Música", description: "Abrir el reproductor", symbol: "library_music", page: 1 },
-    { id: "performance", title: "Rendimiento", description: "CPU, memoria, GPU, discos y red", symbol: "speed", page: 2 },
-    { id: "weather", title: "Clima", description: "Buscar una ciudad y ver el pronóstico", symbol: "cloud", page: 3 },
-    { id: "windows", title: "Ventanas", description: "Cambiar de ventana", symbol: "desktop_windows", prefix: "@ " },
-    { id: "calculator", title: "Calculadora", description: "Escribir una operación", symbol: "calculate", prefix: "= " },
-    { id: "units", title: "Conversor", description: "Convertir unidades", symbol: "straighten", prefix: "~ " }
+    { id: "wallpapers", title: "Wallpapers", description: "Choose a wallpaper", symbol: "wallpaper" },
+    { id: "random", title: "Random wallpaper", description: "Use an image from the library", symbol: "shuffle" },
+    { id: "settings", title: "Personalize", description: "Accent colors, widgets, clock and indicators", symbol: "tune" },
+    { id: "controls", title: "Controls", description: "Audio, brightness and connectivity", symbol: "tune" },
+    { id: "dashboard", title: "Dashboard", description: "Desktop overview", symbol: "dashboard", page: 0 },
+    { id: "media", title: "Music", description: "Open the media player", symbol: "library_music", page: 1 },
+    { id: "performance", title: "Performance", description: "CPU, memory, GPU, disks and network", symbol: "speed", page: 2 },
+    { id: "weather", title: "Weather", description: "Find a city and view its forecast", symbol: "cloud", page: 3 },
+    { id: "windows", title: "Windows", description: "Switch windows", symbol: "desktop_windows", prefix: "@ " },
+    { id: "calculator", title: "Calculator", description: "Enter a calculation", symbol: "calculate", prefix: "= " },
+    { id: "units", title: "Unit converter", description: "Convert units", symbol: "straighten", prefix: "~ " }
 ]
+
+const searchAliases = {
+    wallpapers: "fondos",
+    random: "fondo aleatorio",
+    settings: "personalizar",
+    controls: "controles",
+    media: "musica",
+    performance: "rendimiento",
+    weather: "clima",
+    windows: "ventanas",
+    calculator: "calculadora",
+    units: "conversor"
+}
 
 function normalize(value) {
     return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -19,5 +32,6 @@ function normalize(value) {
 
 function matching(query) {
     const term = normalize(query)
-    return actions.filter(action => action.id.includes(term) || normalize(action.title).includes(term))
+    return actions.filter(action => action.id.includes(term) || normalize(action.title).includes(term)
+        || searchAliases[action.id]?.includes(term))
 }

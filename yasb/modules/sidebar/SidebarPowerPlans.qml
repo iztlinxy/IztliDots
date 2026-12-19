@@ -15,14 +15,15 @@ Button {
     padding: 0
     hoverEnabled: true
     readonly property var mainPlans: [
-        { id: "a1841308-3541-4fab-bc81-f71556f20b4a", name: "Economizador", icon: "saver" },
-        { id: "381b4222-f694-41f0-9685-ff5bb260df2e", name: "Equilibrado", icon: "balanced" },
-        { id: "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", name: "Alto rendimiento", icon: "performance" }
+        { id: "a1841308-3541-4fab-bc81-f71556f20b4a", name: "Power saver", icon: "saver" },
+        { id: "381b4222-f694-41f0-9685-ff5bb260df2e", name: "Balanced", icon: "balanced" },
+        { id: "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", name: "High performance", icon: "performance" }
     ]
-    readonly property string activePlan: PowerPlans.plans.find(plan => plan.id === PowerPlans.activeId)?.name || "Desconocido"
     readonly property int activeIndex: mainPlans.findIndex(plan => plan.id === PowerPlans.activeId)
+    readonly property string activePlan: mainPlans[activeIndex]?.name
+        || PowerPlans.plans.find(plan => plan.id === PowerPlans.activeId)?.name || "Unknown"
     readonly property string activeIcon: mainPlans[activeIndex]?.icon || "performance"
-    Accessible.name: "Planes de energía. Perfil actual: " + activePlan
+    Accessible.name: "Power plans. Current profile: " + activePlan
     Accessible.expanded: panel.visible
     onClicked: togglePopup()
     Component.onCompleted: if (!PowerPlans.loading) PowerPlans.refresh()
@@ -50,7 +51,7 @@ Button {
         id: panel
         ownerBar: root.bar
         anchor: root
-        title: "Perfil de energía"
+        title: "Power profile"
         heading: title + ": " + root.activePlan
 
         Rectangle {
@@ -120,7 +121,7 @@ Button {
             font.family: Typography.sans
             width: parent.width
             visible: PowerPlans.loading || PowerPlans.error !== ""
-            text: PowerPlans.error || "Actualizando planes..."
+            text: PowerPlans.error || "Refreshing power plans…"
             wrapMode: Text.Wrap
             color: root.bar.theme.colors.text
         }

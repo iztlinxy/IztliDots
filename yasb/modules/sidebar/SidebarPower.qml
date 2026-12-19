@@ -11,7 +11,7 @@ T.Button {
     implicitHeight: 28
     implicitWidth: 28
     hoverEnabled: true
-    Accessible.name: "Sesión y energía"
+    Accessible.name: "Session and power"
     Accessible.expanded: panel.visible
     onClicked: panel.toggle()
     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -30,8 +30,8 @@ T.Button {
         id: panel
         ownerBar: root.bar
         anchor: root
-        title: "Sesión"
-        heading: actions.pending ? "¿" + actions.pending.label + "?" : title
+        title: "Session"
+        heading: actions.pending ? actions.pending.label + "?" : title
         width: 324
         onVisibleChanged: if (!visible) actions.pending = null
         SessionMenu {

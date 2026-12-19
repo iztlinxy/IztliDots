@@ -21,8 +21,8 @@ Column {
     ControlCard {
         width: root.width
         glyph: Symbols.lightbulb
-        title: "Mantener activo"
-        subtitle: Utilities.awake.running ? "Suspensión desactivada por 1 h" : "Suspensión normal"
+        title: "Keep awake"
+        subtitle: Utilities.awake.running ? "Sleep disabled for 1 hour" : "Normal sleep settings"
         highlighted: Utilities.awake.running
         action: ActionTile {
             id: stayAwake
@@ -30,7 +30,7 @@ Column {
             implicitHeight: 30
             iconOnly: true
             selected: Utilities.awake.running
-            text: selected ? "Permitir reposo" : "Mantener pantalla y equipo activos una hora"
+            text: selected ? "Allow sleep" : "Keep the screen and computer awake for one hour"
             Accessible.role: Accessible.CheckBox
             Accessible.checked: selected
             onClicked: selected ? Utilities.awake.kill() : Utilities.awake.run()
@@ -91,7 +91,7 @@ Column {
             spacing: 10
 
             UiText {
-                text: "Accesos rápidos"
+                text: "Quick controls"
                 color: Caelestia.text
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
@@ -117,26 +117,26 @@ Column {
                     onClicked: bluetooth.setRadio(!bluetooth.radioOn)
                 }
                 QuickToggle {
-                    text: "Micrófono"
+                    text: "Microphone"
                     glyph: selected ? Symbols.mic : Symbols.mic_off
                     selected: root.input.available && !root.input.muted
                     enabled: root.input.available
                     onClicked: root.input.toggleMute()
                 }
                 QuickToggle {
-                    text: "Ajustes"
+                    text: "Settings"
                     glyph: Symbols.settings
                     onClicked: root.settingsRequested()
                 }
                 QuickToggle {
-                    text: selected ? "Sonido" : "Silenciado"
+                    text: selected ? "Sound" : "Muted"
                     glyph: selected ? Symbols.volume_up : Symbols.volume_off
                     selected: root.output.available && !root.output.muted
                     enabled: root.output.available
                     onClicked: root.output.toggleMute()
                 }
                 QuickToggle {
-                    text: "No molestar"
+                    text: "Do not disturb"
                     glyph: Symbols.do_not_disturb_on
                     enabled: focusMode.available
                     selected: focusMode.active
@@ -149,7 +149,7 @@ Column {
         width: parent.width
         visible: !!text
         text: wifi.error || bluetooth.error || (Utilities.awake.error && Utilities.awake.error !== "Stopped"
-            ? "No se pudo mantener el equipo activo." : "")
+            ? "Could not keep the computer awake." : "")
         textFormat: Text.PlainText
         color: Caelestia.error
         wrapMode: Text.WordWrap

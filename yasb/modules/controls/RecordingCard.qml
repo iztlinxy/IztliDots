@@ -17,9 +17,9 @@ ControlCard {
     readonly property bool useObs: recording || !regionSelected
 
     glyph: Symbols.screen_record
-    title: "Grabación de pantalla"
-    subtitle: recording ? (paused ? "En pausa" : "En curso")
-        : !useObs ? "Selecciona un área" : Utilities.obsStarting ? "Iniciando grabación" : "Lista para grabar"
+    title: "Screen recording"
+    subtitle: recording ? (paused ? "Paused" : "Recording")
+        : !useObs ? "Select an area" : Utilities.obsStarting ? "Starting recording" : "Ready to record"
     accentIcon: true
     action: sourcePicker
     details: ColumnLayout {
@@ -57,9 +57,9 @@ ControlCard {
             leftPadding: 27
             rightPadding: 25
             enabled: !root.recording && !Utilities.obsStarting
-            model: ["Escena OBS", "Área"]
+            model: ["OBS scene", "Area"]
             currentIndex: root.useObs ? 0 : 1
-            Accessible.name: "Origen de grabación"
+            Accessible.name: "Recording source"
             onActivated: index => root.regionSelected = index === 1
             background: Rectangle {
                 radius: 12
@@ -149,9 +149,9 @@ ControlCard {
                 implicitHeight: 36
                 selected: true
                 enabled: !root.useObs || !Utilities.obsStarting
-                text: root.useObs ? "Grabar" : "Recortes"
+                text: root.useObs ? "Record" : "Snipping Tool"
                 glyph: root.useObs ? Symbols.screen_record : Symbols.crop
-                Accessible.name: root.useObs ? "Iniciar grabación en OBS" : "Abrir grabación por área en Recortes"
+                Accessible.name: root.useObs ? "Start recording in OBS" : "Open area recording in Snipping Tool"
                 onClicked: root.useObs ? Utilities.startObsRecording() : root.openRegion()
             }
         }
@@ -176,7 +176,7 @@ ControlCard {
             }
             UiText {
                 Layout.fillWidth: true
-                text: `${root.paused ? "En pausa" : "Grabando"} · ${root.clock(Utilities.recorder.recording.duration ?? 0)}`
+                text: `${root.paused ? "Paused" : "Recording"} · ${root.clock(Utilities.recorder.recording.duration ?? 0)}`
                 elide: Text.ElideRight
                 color: Caelestia.text
                 font.pixelSize: 13
@@ -186,7 +186,7 @@ ControlCard {
                 implicitWidth: 34
                 implicitHeight: 36
                 iconOnly: true
-                text: root.paused ? "Reanudar grabación" : "Pausar grabación"
+                text: root.paused ? "Resume recording" : "Pause recording"
                 glyph: root.paused ? Symbols.play_arrow : Symbols.pause
                 selected: root.paused
                 onClicked: Utilities.recorder.toggleRecordPause()
@@ -197,7 +197,7 @@ ControlCard {
                 implicitHeight: 36
                 iconOnly: true
                 glyphColor: Caelestia.surface
-                text: "Detener grabación"
+                text: "Stop recording"
                 glyph: Symbols.stop
                 onClicked: Utilities.recorder.toggleRecord()
                 background: Rectangle {

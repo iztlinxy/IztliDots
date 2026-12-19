@@ -27,7 +27,7 @@ Rectangle {
 
     function age(timestamp: real): string {
         const minutes = Math.max(0, Math.floor((now - timestamp) / 60000))
-        if (minutes < 1) return "Ahora"
+        if (minutes < 1) return "Now"
         if (minutes < 60) return `${minutes} min`
         if (minutes < 1440) return `${Math.floor(minutes / 60)} h`
         return `${Math.floor(minutes / 1440)} d`
@@ -44,7 +44,7 @@ Rectangle {
 
         UiText {
             Layout.fillWidth: true
-            text: center.count === 1 ? "1 notificación" : `${center.count} notificaciones`
+            text: center.count === 1 ? "1 notification" : `${center.count} notifications`
             color: Caelestia.muted
             font.pixelSize: 15
             font.weight: Font.DemiBold
@@ -62,7 +62,7 @@ Rectangle {
             UiText {
                 anchors.centerIn: parent
                 visible: notifications.count === 0
-                text: center.allowed ? "No hay notificaciones" : "Notificaciones no disponibles"
+                text: center.allowed ? "No notifications" : "Notifications unavailable"
                 color: Caelestia.muted
                 font.pixelSize: 13
             }
@@ -132,7 +132,7 @@ Rectangle {
                                 implicitHeight: 22
                                 leftPadding: 6
                                 rightPadding: 6
-                                Accessible.name: group.expanded ? "Contraer notificaciones" : "Expandir notificaciones"
+                                Accessible.name: group.expanded ? "Collapse notifications" : "Expand notifications"
                                 Accessible.expanded: group.expanded
                                 onClicked: root.expandedApp = group.expanded ? "" : group.modelData.key
                                 background: Rectangle {
@@ -167,7 +167,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 padding: 2
                                 implicitHeight: Math.max(20, contentItem.implicitHeight + 2 * padding)
-                                text: [modelData.title, modelData.body].filter(Boolean).join(" · ").replace(/\s+/g, " ") || "Notificación"
+                                text: [modelData.title, modelData.body].filter(Boolean).join(" · ").replace(/\s+/g, " ") || "Notification"
                                 background: Rectangle {
                                     radius: 6
                                     color: notice.hovered || notice.visualFocus ? Caelestia.highest : "transparent"
@@ -198,7 +198,7 @@ Rectangle {
             implicitHeight: 42
             visible: center.allowed && center.count > 0
             iconOnly: true
-            text: "Borrar todas las notificaciones"
+            text: "Clear all notifications"
             glyph: Symbols.delete_sweep
             selected: true
             glyphColor: Caelestia.primaryInk

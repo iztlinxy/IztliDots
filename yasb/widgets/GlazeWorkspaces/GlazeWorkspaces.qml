@@ -67,6 +67,8 @@ Local.BarItem {
                     required property var modelData
                     readonly property bool current: modelData.focused
                     readonly property bool populated: modelData.windowCount > 0
+                    readonly property string windowCountText: modelData.windowCount === 1 ? "1 window"
+                        : modelData.windowCount + " windows"
                     readonly property color foreground: current ? root.activeIconColor : root.iconColor
                     readonly property color surface: current ? root.activeColor
                         : hovered ? Qt.alpha(root.iconColor, 0.12) : "transparent"
@@ -75,14 +77,14 @@ Local.BarItem {
                     padding: 0
                     enabled: glaze.connected
                     hoverEnabled: true
-                    Accessible.name: "Escritorio " + modelData.name + ", " + modelData.windowCount + " ventanas"
+                    Accessible.name: "Workspace " + modelData.name + ", " + windowCountText
                     onActiveFocusChanged: {
                         if (activeFocus) viewport.contentY = Math.min(y, Math.max(0, viewport.contentHeight - viewport.height))
                     }
                     ToolTip.visible: hovered
-                    ToolTip.text: (modelData.displayName || "Escritorio " + modelData.name)
-                        + (modelData.focused ? " · activo" : modelData.displayed ? " · visible en otro monitor" : "")
-                        + (glaze.connected ? " · " + modelData.windowCount + " ventanas" : " · GlazeWM desconectado")
+                    ToolTip.text: (modelData.displayName || "Workspace " + modelData.name)
+                        + (modelData.focused ? " · active" : modelData.displayed ? " · visible on another monitor" : "")
+                        + (glaze.connected ? " · " + windowCountText : " · GlazeWM disconnected")
                     onClicked: glaze.activateWorkspace(modelData.name)
                     background: Rectangle {
                         anchors.centerIn: parent

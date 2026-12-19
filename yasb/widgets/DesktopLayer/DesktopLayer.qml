@@ -43,7 +43,7 @@ Item {
                         enabled: false
                         padding: 0
                         horizontalAlignment: Text.AlignHCenter
-                        settings.locale: "es_MX"
+                        settings.locale: Desktop.localeName
                         settings.format: Desktop.enabled("clock24") ? "HH:mm" : "hh:mm AP"
                         settings.font.family: Typography.clock
                         settings.font.pixelSize: 38
@@ -59,8 +59,8 @@ Item {
                         enabled: false
                         padding: 0
                         horizontalAlignment: Text.AlignHCenter
-                        settings.locale: "es_MX"
-                        settings.format: "dddd d 'de' MMMM"
+                        settings.locale: Desktop.localeName
+                        settings.format: "dddd, MMMM d"
                         settings.font.family: Typography.clock
                         settings.font.pixelSize: 16
                         color: Caelestia.text

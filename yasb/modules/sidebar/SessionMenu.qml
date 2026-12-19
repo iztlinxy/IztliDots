@@ -18,12 +18,12 @@ Column {
         visible: !root.pending
         Repeater {
             model: [
-                { action: "lock", label: "Bloquear", glyph: Symbols.lock },
-                { action: "sleep", label: "Suspender", glyph: Symbols.bedtime },
-                { action: "hibernate", label: "Hibernar", glyph: Symbols.mode_standby },
-                { action: "signout", label: "Cerrar sesión", glyph: Symbols.logout },
-                { action: "restart", label: "Reiniciar", glyph: Symbols.restart_alt },
-                { action: "shutdown", label: "Apagar", glyph: Symbols.power_settings_new }
+                { action: "lock", label: "Lock", glyph: Symbols.lock },
+                { action: "sleep", label: "Sleep", glyph: Symbols.bedtime },
+                { action: "hibernate", label: "Hibernate", glyph: Symbols.mode_standby },
+                { action: "signout", label: "Sign out", glyph: Symbols.logout },
+                { action: "restart", label: "Restart", glyph: Symbols.restart_alt },
+                { action: "shutdown", label: "Shut down", glyph: Symbols.power_settings_new }
             ]
             delegate: ActionTile {
                 required property var modelData
@@ -38,10 +38,10 @@ Column {
     Row {
         spacing: root.tileGap
         visible: !!root.pending
-        ActionTile { width: root.tileWidth; text: "Cancelar"; glyph: Symbols.close; onClicked: root.pending = null }
+        ActionTile { width: root.tileWidth; text: "Cancel"; glyph: Symbols.close; onClicked: root.pending = null }
         ActionTile {
             width: root.tileWidth
-            text: "Confirmar"
+            text: "Confirm"
             glyph: Symbols.check
             selected: true
             onClicked: {

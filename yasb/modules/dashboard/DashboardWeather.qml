@@ -12,6 +12,7 @@ Item {
     signal requested()
     width: expanded ? 768 : 251
     height: expanded ? 410 : 121
+    readonly property var locale: Qt.locale(Desktop.localeName)
     readonly property bool picking: expanded && field.text.trim().length > 1
     onExpandedChanged: if (!expanded) field.clear()
 
@@ -39,7 +40,7 @@ Item {
         }
         TapHandler { enabled: !root.expanded; onTapped: root.requested() }
         Accessible.role: Accessible.Button
-        Accessible.name: "Clima. " + temperature.text + " " + conditionText.text
+        Accessible.name: "Weather. " + temperature.text + " " + conditionText.text
         Accessible.onPressAction: root.requested()
         SkyIcon {
             x: root.expanded ? 60 : 46
@@ -73,8 +74,8 @@ Item {
             UiText {
                 id: conditionText
                 width: parent.width
-                text: !root.weather.hasLocation ? "Elegir ciudad" : root.weather.ready
-                    ? root.weather.values.condition_text : root.weather.loading ? "Cargando…" : "Sin datos"
+                text: !root.weather.hasLocation ? "Choose a city" : root.weather.ready
+                    ? root.weather.values.condition_text : root.weather.loading ? "Loading…" : "No data"
                 font.pixelSize: root.expanded ? 19 : 15
                 color: Caelestia.muted
                 horizontalAlignment: temperature.horizontalAlignment
@@ -84,8 +85,8 @@ Item {
             }
             UiText {
                 visible: root.expanded && root.weather.ready
-                text: "Sensación " + root.weather.values.feelslike + "    Humedad " + root.weather.values.humidity
-                    + "    Viento " + root.weather.values.wind
+                text: "Feels like " + root.weather.values.feelslike + "    Humidity " + root.weather.values.humidity
+                    + "    Wind " + root.weather.values.wind
                 color: Caelestia.muted
                 font.pixelSize: 15
             }
@@ -99,8 +100,8 @@ Item {
             id: field
             font.family: Typography.sans
             width: 709; height: 48
-            placeholderText: "Buscar ciudad…"
-            Accessible.name: "Buscar ciudad"
+            placeholderText: "Search for a city…"
+            Accessible.name: "Search for a city"
             leftPadding: 18
             verticalAlignment: TextInput.AlignVCenter
             font.pixelSize: 16
@@ -116,7 +117,7 @@ Item {
         DashboardButton {
             x: 720
             width: 48; height: 48
-            text: "Actualizar clima"
+            text: "Refresh weather"
             glyph: Symbols.refresh
             filled: true
             enabled: root.weather.hasLocation && !root.weather.loading
@@ -127,7 +128,7 @@ Item {
             width: parent.width
             visible: !root.weather.hasLocation && !root.picking
             color: Caelestia.muted
-            text: "Busca tu ciudad y selecciónala para ver el pronóstico de siete días."
+            text: "Search for your city to see the seven-day forecast."
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 15
         }
@@ -164,7 +165,7 @@ Item {
                         spacing: 9
                         UiText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: daily.index ? Qt.locale("es_MX").dayName(daily.modelData.weekday, Locale.ShortFormat) : "Hoy"
+                            text: daily.index ? root.locale.dayName(daily.modelData.weekday, Locale.ShortFormat) : "Today"
                             color: Caelestia.text; font.pixelSize: 15
                         }
                         SkyIcon {
@@ -184,9 +185,9 @@ Item {
         UiText {
             anchors.bottom: parent.bottom
             width: parent.width
-            text: root.picking ? root.weather.searchError || (root.weather.searching ? "Buscando…"
-                : !root.weather.searchResults.length ? "Sin resultados" : "")
-                : root.weather.error || (root.weather.ready ? "Pronóstico de Open-Meteo" : "")
+            text: root.picking ? root.weather.searchError || (root.weather.searching ? "Searching…"
+                : !root.weather.searchResults.length ? "No results" : "")
+                : root.weather.error || (root.weather.ready ? "Forecast from Open-Meteo" : "")
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             color: Caelestia.muted; font.pixelSize: 13

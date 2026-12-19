@@ -30,6 +30,7 @@ QtObject {
     readonly property int closeDelay: 450
     readonly property int osdDuration: 2000
     readonly property int volumeStep: 5
+    readonly property string localeName: "en_US"
     readonly property string launcherKey: "alt+space"
     readonly property string controlsKey: "alt+c"
     readonly property string dashboardKey: "alt+b"

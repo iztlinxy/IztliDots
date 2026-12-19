@@ -86,8 +86,8 @@ Rectangle {
             width: parent.width - 24
             spacing: 6
             Repeater {
-                model: [player.title || player.appName || "Sin música", player.artist || "Sin artista",
-                        player.albumTitle || player.appName || "Sin álbum"]
+                model: [player.title || player.appName || "No music", player.artist || "Unknown artist",
+                        player.albumTitle || player.appName || "Unknown album"]
                 delegate: UiText {
                     required property string modelData
                     required property int index
@@ -105,7 +105,7 @@ Rectangle {
         TrackSlider {
             visible: root.expanded
             enabled: player.canSeek && player.duration > 0
-            Accessible.name: "Posición de reproducción"
+            Accessible.name: "Playback position"
             width: parent.width - 62
             anchors.horizontalCenter: parent.horizontalCenter
             y: 178
@@ -120,20 +120,20 @@ Rectangle {
             scale: root.expanded ? 1.25 : 1
             DashboardButton {
                 width: 42; height: 42; filled: true
-                glyph: Symbols.skip_previous; text: "Anterior"
+                glyph: Symbols.skip_previous; text: "Previous"
                 enabled: player.canPrevious
                 onClicked: player.previous()
             }
             DashboardButton {
                 width: 62; height: 42; filled: true
                 glyph: player.playing ? Symbols.pause : Symbols.play_arrow
-                text: player.playing ? "Pausar" : "Reproducir"
+                text: player.playing ? "Pause" : "Play"
                 enabled: player.canPlayPause
                 onClicked: player.playPause()
             }
             DashboardButton {
                 width: 42; height: 42; filled: true
-                glyph: Symbols.skip_next; text: "Siguiente"
+                glyph: Symbols.skip_next; text: "Next"
                 enabled: player.canNext
                 onClicked: player.next()
             }

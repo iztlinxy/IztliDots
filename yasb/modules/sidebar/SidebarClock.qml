@@ -26,7 +26,7 @@ Column {
         wrapMode: Text.NoWrap
         lineHeightMode: Text.FixedHeight
         lineHeight: root.compact ? 18 : 20
-        settings.locale: "es_MX"
+        settings.locale: Desktop.localeName
         textFormat: Text.RichText
         settings.format: Desktop.enabled("clock24") ? "HH'<br/>'mm" : "hh'<br/>'mm'<br/><span style=\"font-size:10px\">'AP'</span>'"
         settings.alternateFormat: "dd'<br/>'MMM"

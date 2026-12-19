@@ -8,7 +8,7 @@ Rectangle {
     id: root
     required property date today
     property int offset: 0
-    readonly property var locale: Qt.locale("es_MX")
+    readonly property var locale: Qt.locale(Desktop.localeName)
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1)
     readonly property string month: locale.standaloneMonthName(first.getMonth())
     width: 347; height: 278
@@ -18,14 +18,14 @@ Rectangle {
     DashboardButton {
         x: 16; y: 16
         glyph: Symbols.chevron_left; size: 18
-        text: "Mes anterior"
+        text: "Previous month"
         onClicked: root.offset--
     }
     DashboardButton {
         x: 52; y: 16
         width: parent.width - 104
-        text: root.month.charAt(0).toUpperCase() + root.month.slice(1) + " " + root.first.getFullYear()
-        Accessible.name: text + ". Volver al mes actual"
+        text: root.month + " " + root.first.getFullYear()
+        Accessible.name: text + ". Return to the current month"
         size: 17
         onClicked: root.offset = 0
     }
@@ -34,7 +34,7 @@ Rectangle {
         anchors.rightMargin: 16
         y: 16
         glyph: Symbols.chevron_right; size: 18
-        text: "Mes siguiente"
+        text: "Next month"
         onClicked: root.offset++
     }
     DayOfWeekRow {
@@ -45,7 +45,7 @@ Rectangle {
         padding: 0
         delegate: UiText {
             required property string shortName
-            text: shortName.charAt(0).toUpperCase() + shortName.slice(1,3)
+            text: shortName
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 15

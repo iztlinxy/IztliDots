@@ -13,7 +13,7 @@ Local.BarItem {
     implicitHeight: 28
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "Abrir Quick Launch"
+    Accessible.name: "Open Quick Launch"
     function toggleLauncher() {
         launcher.active = true
         const popup = launcher.item as Launcher.BottomLauncher

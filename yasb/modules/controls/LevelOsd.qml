@@ -51,7 +51,7 @@ Window {
             anchors.right: parent.right
             anchors.rightMargin: 17
             y: 12
-            text: root.muted ? "Silencio" : root.percent + " %"
+            text: root.muted ? "Muted" : root.percent + " %"
             color: Caelestia.muted
             font.pixelSize: 14
         }

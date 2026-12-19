@@ -38,7 +38,7 @@ Item {
         radius: 16
     }
     Repeater {
-        model: root.expanded ? [] : ["CPU", "RAM", "Disco"]
+        model: root.expanded ? [] : ["CPU", "RAM", "Disk"]
         delegate: Item {
             id: stat
             required property int index

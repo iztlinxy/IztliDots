@@ -26,8 +26,8 @@ Item {
             model: [
                 { name: "Dashboard", glyph: Symbols.dashboard },
                 { name: "Media", glyph: Symbols.library_music },
-                { name: "Rendimiento", glyph: Symbols.speed },
-                { name: "Clima", glyph: Symbols.cloud }
+                { name: "Performance", glyph: Symbols.speed },
+                { name: "Weather", glyph: Symbols.cloud }
             ]
             delegate: T.Button {
                 id: tab

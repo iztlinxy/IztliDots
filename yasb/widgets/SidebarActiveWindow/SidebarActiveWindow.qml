@@ -21,7 +21,7 @@ Button {
     enabled: shown
     padding: 0
     hoverEnabled: true
-    Accessible.name: "Ventana activa: " + tracker.text
+    Accessible.name: "Active window: " + tracker.text
     Accessible.expanded: panel.visible
     onClicked: panel.visible ? panel.close() : showPreview()
     onShownChanged: if (!shown) panel.hide()
@@ -107,7 +107,7 @@ Button {
         anchor: root
         activateOnOpen: false
         pinned: true
-        title: "Vista previa de la ventana activa"
+        title: "Active window preview"
         width: Math.min(380, root.Screen.width - root.bar.width - 16)
         height: panelBody.implicitHeight + 24 + 2 * dockInset
 
@@ -119,7 +119,7 @@ Button {
             Button {
                 font.family: Typography.sans
                 width: parent.width; height: 44; padding: 0
-                Accessible.name: "Activar " + tracker.text
+                Accessible.name: "Activate " + tracker.text
                 onClicked: root.activateWindow()
                 background: Item {}
                 contentItem: Item {

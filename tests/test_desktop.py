@@ -133,6 +133,7 @@ Item {
         for term, first in [
             ("musica", "media"), (" FONDOS ", "wallpapers"), ("weather", "weather"),
             ("CALCULADORA", "calculator"), ("ventanas", "windows"),
+            ("Music", "media"), ("Random wallpaper", "random"), ("Unit converter", "units"),
         ]:
             self.assertEqual(result.call([term]).toVariant()[0]["id"], first)
         self.assertEqual(result.call(["shutdown"]).toVariant(), [])

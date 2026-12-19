@@ -14,7 +14,7 @@ Button {
     implicitHeight: 28
     padding: 0
     hoverEnabled: true
-    Accessible.name: "Bandeja del sistema"
+    Accessible.name: "System tray"
     Accessible.expanded: panel.visible
     onClicked: panel.toggle()
 
@@ -93,7 +93,7 @@ Button {
         id: panel
         ownerBar: root.bar
         anchor: root
-        title: "Bandeja del sistema"
+        title: "System tray"
         pinned: tray.menuOpen
         readonly property int iconCount: pinnedIcons.count + otherIcons.count
         readonly property int columns: Math.max(1, Math.min(5, iconCount))
@@ -118,11 +118,13 @@ Button {
                     delegate: TrayIcon {}
                 }
             }
-            UiText {
+            Text {
                 anchors.centerIn: parent
                 visible: panel.iconCount === 0
-                text: "Sin iconos"
+                text: "No icons"
                 color: root.bar.theme.colors.textSecondary
+                font.family: Typography.sans
+                font.variableAxes: Typography.sansAxes
             }
         }
     }
