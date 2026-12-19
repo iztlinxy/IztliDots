@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import Yasb
 import "../../components"
+import "../../services" as Services
 import "../../settings"
 
 Window {
@@ -19,7 +20,7 @@ Window {
         { page: networkPage, title: "Network", glyph: Symbols.wifi, description: "Wi-Fi and Ethernet" },
         { page: devicesPage, title: "Connected devices", glyph: Symbols.devices, description: "Bluetooth, pairing" },
         { page: audioPage, title: "Audio", glyph: Symbols.volume_up, description: "App volumes, sound devices" },
-        { title: "Updates", glyph: Symbols.system_update_alt, description: "System updates" },
+        { page: updatesPage, title: "Updates", glyph: Symbols.system_update_alt, description: "Windows and app updates" },
         { title: "Plugins", glyph: Symbols.extension, description: "Manage plugins" },
         { title: "Panels", glyph: Symbols.desktop_windows, description: "Dashboard, taskbar, launcher, sidebar" },
         { title: "Apps", glyph: Symbols.apps, description: "Default apps, favourites, hidden apps" },
@@ -82,6 +83,13 @@ Window {
         AudioPage {
             output: root.output
             input: root.input
+            onRevealRequested: item => page.reveal(item)
+        }
+    }
+    Component {
+        id: updatesPage
+        UpdatesPage {
+            monitor: Services.SystemUpdates
             onRevealRequested: item => page.reveal(item)
         }
     }

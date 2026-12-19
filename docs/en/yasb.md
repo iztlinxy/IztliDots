@@ -61,9 +61,10 @@ points to `obs64.exe` for a custom installation. Keep credentials and `.env` fil
 **Network** scans for Wi-Fi networks and displays the Ethernet connection.
 **Connected devices** manages saved Bluetooth devices. **Audio** selects devices,
 adjusts levels and controls mute. Use **App volumes** to refresh the application
-list and mix sessions independently. The sections from **Updates** through
-**About** are under development. User preferences are stored in
-`%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`.
+list and mix sessions independently. **Updates** checks Windows Update and
+installed package managers and shows when Windows needs a restart. The sections
+from **Plugins** through **About** are under development. User preferences
+are stored in `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`.
 
 ![Audio mixer with example devices](../previews/ajustes.png)
 
