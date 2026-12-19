@@ -96,23 +96,7 @@ Rectangle {
         }
         Icon {
             active: Desktop.enabled("network")
-            sourceComponent: Builtin.Network {
-                bar: root.bar
-                settings.popupTitleFont: root.panelTitleFont
-                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
-                settings.label: ""
-                settings.hideIfEthernet: false
-                settings.wifiIcons: Symbols.wifiLevels
-                settings.mobileIcons: Symbols.cellularLevels
-                settings.ethernetIcon: Symbols.lan
-                settings.otherIcon: Symbols.globe
-                settings.disconnectedIcon: Symbols.wifi_off
-                settings.noInternetIcon: Symbols.public_off
-                settings.popupIcons.refresh: Symbols.refresh
-                settings.popupIcons.wifi: Symbols.wifi
-                settings.popupIcons.secured: [Symbols.wifi_lock]
-                settings.popupIcons.unsecured: Symbols.wifiLevels
-            }
+            sourceComponent: SidebarNetwork { bar: root.bar }
         }
         Icon {
             active: Desktop.enabled("bluetooth")

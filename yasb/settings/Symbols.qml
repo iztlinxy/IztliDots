@@ -66,6 +66,8 @@ QtObject {
     readonly property string laptop: "\ue31e"
     readonly property string library_music: "\ue030"
     readonly property string lightbulb: "\ue90f"
+    readonly property string link: "\ue157"
+    readonly property string link_off: "\ue16f"
     readonly property string lock: "\ue899"
     readonly property string logout: "\ue9ba"
     readonly property string memory: "\ue322"
