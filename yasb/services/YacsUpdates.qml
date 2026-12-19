@@ -7,8 +7,8 @@ import "YacsRelease.js" as Release
 QtObject {
     id: root
 
-    readonly property string releasesUrl: "https://github.com/iztlinxy/IztliDots/releases"
-    readonly property string apiUrl: "https://api.github.com/repos/iztlinxy/IztliDots/releases"
+    readonly property string releasesUrl: "https://github.com/iztlinxy/YACS/releases"
+    readonly property string apiUrl: "https://api.github.com/repos/iztlinxy/YACS/releases"
     readonly property bool managedInstall: FileStore.exists(Qt.resolvedUrl("../../.yacs-files").toString())
     readonly property string installedVersion: installed?.value ?? ""
     readonly property string latestVersion: latest?.version.value ?? ""
