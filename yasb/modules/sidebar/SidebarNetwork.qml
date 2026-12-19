@@ -121,12 +121,6 @@ Button {
                     color: Caelestia.muted
                 }
             }
-            NetworkLabel {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.primary.ipAddress ? "IP address  " + root.primary.ipAddress : ""
-                color: Caelestia.muted
-            }
             NetworkAction {
                 Layout.fillWidth: true
                 text: root.kind === "ethernet" || root.kind === "none" ? "Ethernet settings" : "Network settings"
