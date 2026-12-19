@@ -49,17 +49,7 @@ Rectangle {
         }
         Icon {
             active: Desktop.enabled("keyboard")
-            sourceComponent: Builtin.Language {
-                bar: root.bar
-                settings.popupTitleFont: root.panelTitleFont
-                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
-                settings.label: ""
-                settings.alternateLabel: ""
-                settings.icon: Symbols.keyboard
-                settings.popupIcons.layout: Symbols.keyboard
-                settings.popupIcons.open: Symbols.chevron_right
-                settings.capsLockColor: Caelestia.tertiary
-            }
+            sourceComponent: SidebarKeyboard { bar: root.bar }
         }
         Icon {
             active: Desktop.enabled("volume") || Desktop.enabled("microphone")
