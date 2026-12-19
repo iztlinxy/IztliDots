@@ -93,6 +93,7 @@ Button {
         id: panel
         ownerBar: root.bar
         anchor: root
+        dockToBottom: false
         title: "System tray"
         pinned: tray.menuOpen
         readonly property int iconCount: pinnedIcons.count + otherIcons.count

@@ -62,6 +62,7 @@ Button {
         id: panel
         ownerBar: root.bar
         anchor: root
+        dockToBottom: false
         title: "Keyboard Layouts"
         heading: ""
         width: 368
