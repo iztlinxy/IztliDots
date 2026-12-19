@@ -19,7 +19,6 @@ QtObject {
 
     readonly property string sans: selectedFamily("fontInterface", textFamilies) || google.name || "Segoe UI"
     readonly property string clock: selectedFamily("fontClock", textFamilies) || rubik.name || sans
-    readonly property string workspaces: clock
     readonly property string mono: selectedFamily("fontMetrics", textFamilies) || caskaydia.name || sans
     readonly property string icon: selectedFamily("fontIcons", iconFamilies) || material.name
     readonly property var sansAxes: sans === google.name ? ({ ROND: 25 }) : ({})

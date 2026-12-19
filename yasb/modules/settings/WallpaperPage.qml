@@ -164,7 +164,7 @@ Column {
                     id: fontRepeater
                     model: [
                         { usage: "Interface", role: "sans", key: "fontInterface", loader: Typography.google },
-                        { usage: "Clocks and workspace numbers", role: "clock", key: "fontClock", loader: Typography.rubik },
+                        { usage: "Clocks", role: "clock", key: "fontClock", loader: Typography.rubik },
                         { usage: "Performance and network metrics", role: "mono", key: "fontMetrics", loader: Typography.caskaydia },
                         { usage: "Icons", role: "icon", key: "fontIcons", loader: Typography.material }
                     ]

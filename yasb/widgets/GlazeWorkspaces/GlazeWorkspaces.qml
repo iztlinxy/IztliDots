@@ -2,13 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../settings"
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Yasb.Bar
 import "../../services" as Services
-import "../../components" as Local
 
-Local.BarItem {
+Item {
     id: root
+    required property BarBase bar
     readonly property color capsuleColor: bar.theme.colors.card
     readonly property color activeColor: bar.theme.colors.accent
     readonly property color iconColor: bar.theme.colors.text
@@ -34,6 +34,7 @@ Local.BarItem {
 
     Services.WorkspaceCatalog {
         id: glaze
+        showAppIcons: true
         onWorkspacesChanged: Qt.callLater(root.revealFocused)
     }
     Rectangle {
@@ -63,70 +64,67 @@ Local.BarItem {
                 model: glaze.workspaces
                 delegate: Button {
                     id: workspace
-                    font.family: Typography.workspaces
                     required property var modelData
                     readonly property bool current: modelData.focused
                     readonly property bool populated: modelData.windowCount > 0
+                    readonly property var appIcons: modelData.icons ?? []
                     readonly property string windowCountText: modelData.windowCount === 1 ? "1 window"
                         : modelData.windowCount + " windows"
                     readonly property color foreground: current ? root.activeIconColor : root.iconColor
                     readonly property color surface: current ? root.activeColor
                         : hovered ? Qt.alpha(root.iconColor, 0.12) : "transparent"
                     width: viewport.width
-                    height: 24
+                    height: workspaceIcons.implicitHeight + topPadding + bottomPadding
                     padding: 0
+                    topPadding: 5
+                    bottomPadding: 5
                     enabled: glaze.connected
                     hoverEnabled: true
-                    Accessible.name: "Workspace " + modelData.name + ", " + windowCountText
+                    Accessible.name: (modelData.displayName || "Workspace " + modelData.name) + ", " + windowCountText
+                    Accessible.selected: current
                     onActiveFocusChanged: {
                         if (activeFocus) viewport.contentY = Math.min(y, Math.max(0, viewport.contentHeight - viewport.height))
                     }
-                    ToolTip.visible: hovered
-                    ToolTip.text: (modelData.displayName || "Workspace " + modelData.name)
-                        + (modelData.focused ? " · active" : modelData.displayed ? " · visible on another monitor" : "")
-                        + (glaze.connected ? " · " + windowCountText : " · GlazeWM disconnected")
                     onClicked: glaze.activateWorkspace(modelData.name)
                     background: Rectangle {
                         anchors.centerIn: parent
-                        width: 24; height: 24
+                        width: 24
+                        height: parent.height
                         radius: width / 2
                         color: workspace.surface
+                        border.width: workspace.visualFocus ? 1 : 0
+                        border.color: workspace.foreground
                     }
-                    contentItem: Item {
-                        UiText {
-                            id: number
-                            anchors.centerIn: parent
-                            visible: workspace.current || workspace.hovered || workspace.visualFocus
-                            text: workspace.modelData.name
-                            font.family: Typography.workspaces
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                            color: workspace.foreground
+                    contentItem: Column {
+                        id: workspaceIcons
+                        spacing: 4
+                        WorkspaceMark {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            ink: workspace.current || workspace.populated || workspace.modelData.displayed
+                                || workspace.hovered || workspace.visualFocus ? workspace.foreground : root.emptyColor
                         }
-                        MaterialIcon {
-                            anchors.centerIn: parent
-                            visible: !number.visible && workspace.populated
-                            text: Symbols.desktop_windows
-                            font.pixelSize: 15
-                            color: workspace.foreground
+                        Repeater {
+                            model: workspace.appIcons
+                            delegate: WorkspaceAppIcon {
+                                required property var modelData
+                                imageSource: modelData.source || ""
+                                ink: workspace.foreground
+                            }
                         }
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 4; height: 4; radius: 2
-                            visible: !number.visible && !workspace.populated
-                            color: root.emptyColor
+                        WorkspaceAppIcon {
+                            visible: workspace.populated && workspace.appIcons.length === 0
+                            ink: workspace.foreground
                         }
                     }
                 }
             }
         }
     }
-    UiText {
-        font.family: Typography.workspaces
+    WorkspaceMark {
         anchors.centerIn: parent
-        text: "—"
-        color: root.emptyColor
+        ink: root.emptyColor
         visible: !glaze.connected && glaze.workspaces.length === 0
+        Accessible.name: "GlazeWM disconnected"
     }
     WheelHandler {
         enabled: glaze.connected
@@ -135,6 +133,54 @@ Local.BarItem {
                 glaze.step(event.angleDelta.y > 0 ? -1 : 1)
                 event.accepted = true
             }
+        }
+    }
+
+    component WorkspaceMark: Canvas {
+        id: mark
+        required property color ink
+        width: 14
+        height: 14
+        onInkChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            const center = width / 2
+            const mouth = Math.PI / 5
+            ctx.reset()
+            ctx.fillStyle = ink
+            ctx.beginPath()
+            ctx.moveTo(center, center)
+            ctx.arc(center, center, center - 1, mouth, 2 * Math.PI - mouth)
+            ctx.closePath()
+            ctx.fill()
+            ctx.globalCompositeOperation = "destination-out"
+            ctx.beginPath()
+            ctx.arc(center + 0.5, center - 2.7, 0.85, 0, 2 * Math.PI)
+            ctx.fill()
+        }
+    }
+
+    component WorkspaceAppIcon: Item {
+        id: app
+        required property color ink
+        property url imageSource
+        width: 14
+        height: 14
+        anchors.horizontalCenter: parent?.horizontalCenter
+        Image {
+            id: artwork
+            anchors.fill: parent
+            source: app.imageSource
+            sourceSize: Qt.size(28, 28)
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+        }
+        MaterialIcon {
+            anchors.fill: parent
+            visible: artwork.status !== Image.Ready
+            text: Symbols.desktop_windows
+            font.pixelSize: 14
+            color: app.ink
         }
     }
 }
