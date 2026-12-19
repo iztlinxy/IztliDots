@@ -141,6 +141,37 @@ Item {
         self.assertEqual({a["page"] for a in actions if "page" in a}, set(range(4)))
         self.assertEqual(len(actions), len({a["id"] for a in actions}))
 
+    def test_yacs_release_order(self):
+        engine = QJSEngine()
+        script = (YASB / "services/YacsRelease.js").read_text(encoding="utf-8")
+        result = engine.evaluate(script + """
+const recent = [
+    { tag_name: "v0.9.0" },
+    { tag_name: "v1.0.0-beta.10", prerelease: true },
+    { tag_name: "v1.0.0-beta.2", prerelease: true },
+    { tag_name: "v3.0.0", draft: true },
+    { tag_name: "v2.0.0-rc.1", prerelease: true },
+    { tag_name: "v2.00.0" }
+]
+const older = newestRelease(recent, false)
+const stable = newestRelease([{ tag_name: "v0.10.0" }], false, older)
+const beta = newestRelease(recent, true)
+const releaseOrder = {
+    stable: stable.tag,
+    beta: beta.tag,
+    promotion: compareVersions(parseVersion("1.0.0"), beta.version),
+    invalid: parseVersion("1.0.0" + String.fromCharCode(10)) === null
+}
+releaseOrder
+""")
+        self.assertFalse(result.isError(), result.toString())
+        self.assertEqual(result.toVariant(), {
+            "stable": "v0.10.0",
+            "beta": "v1.0.0-beta.10",
+            "promotion": 1,
+            "invalid": True,
+        })
+
     def test_preferences(self):
         with tempfile.TemporaryDirectory() as folder:
             engine = settings_engine(folder)

@@ -2,36 +2,32 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Yasb
 import "../../components"
 import "../../settings"
 
 ColumnLayout {
     id: root
-    required property AvailableUpdates monitor
+    required property var monitor
     signal revealRequested(Item item)
-    readonly property var sources: monitor.sources.filter(source => source.installed)
-    readonly property bool installing: sources.some(source => source.installing)
-    readonly property bool checkFailed: sources.some(source => !!source.error)
-    readonly property bool busy: monitor.checking || installing
     readonly property string lastChecked: {
         const checked = monitor.checked
         return checked instanceof Date && !isNaN(checked)
             ? Qt.formatDateTime(checked, Qt.locale(Desktop.localeName), Locale.ShortFormat) : ""
     }
     readonly property string summary: {
-        if (installing) return "Installing app updates…"
-        if (monitor.checking) return "Checking for updates…"
-        if (checkFailed) return "Some update sources reported a problem"
-        if (monitor.count > 0) return monitor.count === 1 ? "1 update available" : monitor.count + " updates available"
-        return lastChecked ? "No updates found" : "Ready to check for updates"
+        if (monitor.checking) return "Checking for YACS updates…"
+        if (monitor.error) return "YACS update check failed"
+        if (!monitor.installedVersion) return "Installed YACS version unavailable"
+        if (monitor.updateAvailable) return "YACS " + monitor.latestVersion + " is available"
+        if (!monitor.latestVersion) return "No published YACS release found"
+        if (monitor.installedVersion !== monitor.latestVersion) return "Your YACS version is ahead of the latest release"
+        return "YACS is up to date"
     }
     property string launchError: ""
     spacing: 12
 
-    function openWindowsUpdate() {
-        if (Qt.openUrlExternally("ms-settings:windowsupdate")) root.Window.window?.close()
-        else launchError = "Could not open Windows Update."
+    function openLink(url: string) {
+        launchError = Qt.openUrlExternally(url) ? "" : "Could not open GitHub in your browser."
     }
 
     UpdateCard {
@@ -46,10 +42,11 @@ ColumnLayout {
                 color: Caelestia.primaryContainer
                 MaterialIcon {
                     anchors.fill: parent
-                    text: root.checkFailed && !root.busy ? Symbols.info
-                        : root.lastChecked && !root.busy && root.monitor.count === 0 ? Symbols.check : Symbols.system_update_alt
+                    text: root.monitor.error ? Symbols.info
+                        : !root.monitor.checking && root.monitor.latestVersion
+                            && root.monitor.installedVersion === root.monitor.latestVersion ? Symbols.check : Symbols.system_update_alt
                     font.pixelSize: 22
-                    color: root.checkFailed && !root.busy ? Caelestia.error : Caelestia.primary
+                    color: root.monitor.error ? Caelestia.error : Caelestia.primary
                 }
             }
             ColumnLayout {
@@ -79,134 +76,70 @@ ColumnLayout {
                 implicitWidth: 184
                 text: "Check for updates"
                 glyph: Symbols.refresh
-                selected: true
-                enabled: !root.busy
-                onClicked: root.monitor.check("")
+                selected: !root.monitor.downloadUrl
+                enabled: !root.monitor.checking
+                onClicked: {
+                    root.launchError = ""
+                    root.monitor.check()
+                }
             }
             UpdateAction {
                 width: Math.min(actions.width, implicitWidth)
-                implicitWidth: 208
-                text: "Open Windows Update"
+                implicitWidth: 170
+                text: root.monitor.latestVersion ? "View release" : "Browse releases"
                 glyph: Symbols.open_in_new
-                onClicked: root.openWindowsUpdate()
+                onClicked: root.openLink(root.monitor.releaseUrl)
             }
         }
         UpdateText {
             Layout.fillWidth: true
-            visible: root.launchError !== ""
-            text: root.launchError
+            visible: text !== ""
+            text: [root.monitor.error, root.launchError].filter(Boolean).join("\n")
             color: Caelestia.error
         }
     }
 
     UpdateCard {
         Layout.fillWidth: true
-        visible: root.monitor.restartRequired
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            MaterialIcon {
-                text: Symbols.restart_alt
-                font.pixelSize: 20
-                color: Caelestia.tertiary
-            }
-            UpdateText {
+        Repeater {
+            model: [
+                { label: "Installed version", version: root.monitor.installedVersion || "Unavailable" },
+                { label: "Latest published version", version: root.monitor.latestVersion || "Unavailable" }
+            ]
+            delegate: RowLayout {
+                id: versionRow
+                required property var modelData
                 Layout.fillWidth: true
-                text: "Restart your PC to finish installing Windows updates."
-                color: Caelestia.tertiary
+                spacing: 10
+                UpdateText {
+                    Layout.fillWidth: true
+                    text: versionRow.modelData.label
+                    color: Caelestia.muted
+                }
+                UpdateText {
+                    text: versionRow.modelData.version
+                    font.weight: Font.DemiBold
+                }
             }
         }
     }
 
-    Repeater {
-        model: root.sources
-        delegate: UpdateCard {
-            id: sourceCard
-            required property var modelData
-            readonly property bool windows: modelData.id === "windows"
-            readonly property var items: root.monitor.updates.filter(update => update.source === modelData.id)
+    UpdateCard {
+        Layout.fillWidth: true
+        visible: !!root.monitor.downloadUrl
+        UpdateText {
             Layout.fillWidth: true
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                UpdateText {
-                    Layout.fillWidth: true
-                    text: sourceCard.modelData.name
-                    font.weight: Font.DemiBold
-                    font.pixelSize: 16
-                }
-                UpdateText {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: {
-                        const source = sourceCard.modelData
-                        if (source.installing) return "Updating…"
-                        if (source.checking) return "Checking…"
-                        if (sourceCard.items.length > 0)
-                            return sourceCard.items.length === 1 ? "1 update available" : sourceCard.items.length + " updates available"
-                        if (source.error) return ""
-                        return root.lastChecked ? "No updates found" : "Waiting for first check"
-                    }
-                    font.pixelSize: 12
-                    color: Caelestia.muted
-                }
-            }
-            UpdateText {
-                Layout.fillWidth: true
-                visible: !!sourceCard.modelData.error
-                text: sourceCard.modelData.error || ""
-                color: Caelestia.error
-            }
-            Repeater {
-                model: sourceCard.items
-                delegate: ColumnLayout {
-                    id: entry
-                    required property var modelData
-                    readonly property string name: modelData.name || modelData.id
-                    readonly property string details: sourceCard.windows
-                        ? [modelData.kb, modelData.category, modelData.severity,
-                            modelData.downloaded ? "Downloaded" : ""].filter(Boolean).join(" · ")
-                        : (modelData.installedVersion || "Unknown version") + " → " + modelData.availableVersion
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 1
-                        color: Caelestia.divider
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
-                            UpdateText {
-                                Layout.fillWidth: true
-                                text: entry.name
-                            }
-                            UpdateText {
-                                Layout.fillWidth: true
-                                visible: text !== ""
-                                text: entry.details
-                                font.pixelSize: 12
-                                color: Caelestia.muted
-                            }
-                        }
-                        UpdateAction {
-                            visible: !sourceCard.windows
-                            iconOnly: root.width < 300
-                            Layout.preferredWidth: iconOnly ? 38 : 112
-                            glyph: Symbols.system_update_alt
-                            text: iconOnly ? "Update " + entry.name : "Update"
-                            Accessible.name: "Update " + entry.name
-                            enabled: !root.busy && !!entry.modelData.id
-                            onClicked: root.monitor.install(sourceCard.modelData.id, [entry.modelData.id])
-                        }
-                    }
-                }
-            }
+            text: root.monitor.managedInstall ? "Choose your current YACS folder in the installer."
+                : "The ZIP contains the updated YACS configuration files."
+            color: Caelestia.muted
+        }
+        UpdateAction {
+            Layout.preferredWidth: Math.min(180, root.width - 28)
+            text: root.monitor.managedInstall ? "Download installer" : "Download ZIP"
+            glyph: Symbols.system_update_alt
+            selected: true
+            enabled: !root.monitor.checking
+            onClicked: root.openLink(root.monitor.downloadUrl)
         }
     }
 

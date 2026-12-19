@@ -61,8 +61,8 @@ points to `obs64.exe` for a custom installation. Keep credentials and `.env` fil
 **Network** scans for Wi-Fi networks and displays the Ethernet connection.
 **Connected devices** manages saved Bluetooth devices. **Audio** selects devices,
 adjusts levels and controls mute. Use **App volumes** to refresh the application
-list and mix sessions independently. **Updates** checks Windows Update and
-installed package managers and shows when Windows needs a restart. The sections
+list and mix sessions independently. **Updates** compares the local YACS version
+with published YACS releases and links to the installer or ZIP. The sections
 from **Plugins** through **About** are under development. User preferences
 are stored in `%LOCALAPPDATA%\YASB\data\IztliDots\preferences.json`.
 
