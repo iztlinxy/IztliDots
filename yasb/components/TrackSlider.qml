@@ -7,6 +7,10 @@ T.Slider {
     property bool muted: false
     property bool prominent: false
     property real trackY: height / 2
+    property real trackThickness: prominent ? 18 : 8
+    property real thumbWidth: prominent ? 5 : 12
+    property real thumbHeight: prominent ? 30 : 20
+    property real thumbBorderWidth: prominent ? 1 : 2
     implicitHeight: 36
     focusPolicy: Qt.StrongFocus
     leftPadding: 6
@@ -17,8 +21,8 @@ T.Slider {
         x: root.leftPadding
         y: root.trackY - height / 2
         width: root.availableWidth
-        height: root.prominent ? 18 : 8
-        radius: root.prominent ? 6 : 4
+        height: root.trackThickness
+        radius: root.prominent ? 6 : height / 2
         color: Caelestia.highest
         Rectangle {
             width: root.visualPosition * parent.width
@@ -28,13 +32,13 @@ T.Slider {
         }
     }
     handle: Rectangle {
-        width: root.prominent ? 5 : 12
-        height: (root.prominent ? 30 : 20) + (root.pressed || root.visualFocus ? 6 : 0)
+        width: root.thumbWidth
+        height: root.thumbHeight + (root.pressed || root.visualFocus ? 6 : 0)
         radius: width / 2
         x: root.leftPadding + root.visualPosition * root.availableWidth - width / 2
         y: root.trackY - height / 2
         color: Caelestia.primary
-        border.width: root.prominent ? 1 : 2
+        border.width: root.thumbBorderWidth
         border.color: Caelestia.surface
     }
 }

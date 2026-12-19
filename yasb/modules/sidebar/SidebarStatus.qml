@@ -62,36 +62,11 @@ Rectangle {
             }
         }
         Icon {
-            active: Desktop.enabled("volume")
-            sourceComponent: Builtin.Volume {
+            active: Desktop.enabled("volume") || Desktop.enabled("microphone")
+            height: (item as Item)?.implicitHeight ?? 22
+            sourceComponent: SidebarAudio {
                 bar: root.bar
-                settings.popupTitleFont: root.panelTitleFont
-                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
-                settings.label: ""
-                settings.scrollStep: Desktop.volumeStep
-                settings.icons: [Symbols.volume_mute, Symbols.volume_down, Symbols.volume_down_alt, Symbols.volume_up]
-                settings.mutedIcon: Symbols.volume_off
-                settings.popupIcons.device: Symbols.speaker
-                settings.popupIcons.check: Symbols.check
-                settings.popupIcons.open: Symbols.chevron_right
-                settings.popupIcons.expand: Symbols.expand_more
-                settings.popupIcons.collapse: Symbols.expand_less
-            }
-        }
-        Icon {
-            active: Desktop.enabled("microphone")
-            sourceComponent: Builtin.Microphone {
-                bar: root.bar
-                settings.popupTitleFont: root.panelTitleFont
-                settings.popupSecondaryBackgroundColor: root.bar.theme.colors.card
-                settings.label: ""
-                settings.icon: Symbols.mic
-                settings.mutedIcon: Symbols.mic_off
-                settings.popupIcons.device: Symbols.mic
-                settings.popupIcons.check: Symbols.check
-                settings.popupIcons.open: Symbols.chevron_right
-                settings.popupIcons.expand: Symbols.expand_more
-                settings.popupIcons.collapse: Symbols.expand_less
+                spacing: status.spacing
             }
         }
         Icon {

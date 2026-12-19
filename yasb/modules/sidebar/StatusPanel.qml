@@ -45,6 +45,7 @@ Local.SidePanel {
 
         Text {
             width: parent.width
+            visible: text !== ""
             text: root.heading
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
